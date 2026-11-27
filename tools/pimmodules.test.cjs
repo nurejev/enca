@@ -1,5 +1,6 @@
 // 🧩 PIM modules — Remote Help, Remote Help unattended, Windows 365 (beta 4.0). Offline.
 // Run: node --test tools/pimmodules.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

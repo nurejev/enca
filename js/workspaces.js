@@ -33,7 +33,7 @@
     toolDeploy: 'Prepare a rollout using the existing guided workflow.',
     toolSmsVoice: 'Assess the impact of SMS and voice retirement.',
     toolMemberOf: 'Find memberOf rules and their dependent services.',
-    toolPimBaseline: 'Match this tenant’s PIM role settings and PIM groups against the CloudFellows PIM framework.',
+    toolPimBaseline: 'Match this tenant’s PIM role settings and PIM groups against the ' + BASELINE_BRAND + ' PIM framework.',
     toolPimDesigner: 'A customer’s variant of the framework — tiers, a role’s tier, mailbox, approvers — that Baseline compares against and Deploy imports.',
     toolPimDeploy: 'Import the framework into this tenant from the browser: pick, WhatIf, type the domain, apply — nothing removed.',
     toolPimDoc: 'The handover of the framework for this tenant — the model, tiers, groups, approvers, the activation guide, every workload and the regions — readable here, downloadable as Markdown; as designed, or with what the tenant has beside it.',
@@ -69,7 +69,7 @@
   const PLATFORM_GROUP = { group: '❓ Help', tools: PLATFORM.map(id => ({ id })) };
   const PIM_ONLY = new Set(['toolPimBaseline', 'toolPimReport', 'toolPimDoc', 'toolIntuneRbac', 'toolPimRoles', 'toolPimDeploy', 'toolPimDesigner']);
   const PIM_ROSTER = [
-    { group: '🧬 Compare against the CloudFellows PIM framework', tools: [
+    { group: '🧬 Compare against the ' + BASELINE_BRAND + ' PIM framework', tools: [
       { id: 'toolPimBaseline', blurb: blurbs.toolPimBaseline },
       { id: 'toolPimReport', blurb: blurbs.toolPimReport },
       { id: 'toolPimDoc', blurb: blurbs.toolPimDoc },
@@ -126,7 +126,7 @@
       // then what to change (Baseline, CA groups, Building blocks).
       shortcuts: [['toolPolicies','🗂','Policies'],['toolSignins','🚦','Sign-ins'],['toolWhoIs','🕵','Who is…'],['toolGapCheck','🛡','Checks'],['toolBaseline','🧬','Baseline'],['toolCaGroups','👥','CA groups'],['toolLocations','🧩','Building blocks']] },
     pim: { num: '02', name: 'PIM-buddy', title: 'Privileged access overview', context: 'Privileged Identity Management / Workspace 02',
-      lead: 'Who can become what, under which rules, and whether this tenant still matches the CloudFellows PIM framework. Onboarding runs here, in the browser: 🚀 Deploy imports from the baseline after a WhatIf and the tenant\'s domain typed out.',
+      lead: 'Who can become what, under which rules, and whether this tenant still matches the ' + BASELINE_BRAND + ' PIM framework. Onboarding runs here, in the browser: 🚀 Deploy imports from the baseline after a WhatIf and the tenant\'s domain typed out.',
       // Same work order: see it (Baseline), the groups that carry it, who
       // holds it, what is wrong with it, then what to protect and what changed.
       shortcuts: [['toolPimBaseline','🧬','Baseline'],['toolPimReport','📋','Report'],['toolPimDoc','📄','Docs'],['toolIntuneRbac','📱','Intune'],['toolPimRoles','🎖','Roles'],['toolCaGroups','👥','PIM groups'],['toolGroupUse','🔗','Who holds…'],['toolGapCheck','🛡','Checks'],['toolRmau','🛡','Admin units'],['toolPimDeploy','🚀','Deploy'],['toolAudit','🕓','Changes']] },

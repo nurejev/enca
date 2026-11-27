@@ -121,11 +121,11 @@ const Baseline = (() => {
       // watch snapshots key on, so renaming it would orphan every stored
       // comparison taken before the baseline was renamed to CloudFellows.
       // Display name everywhere, identifiers nowhere.
-      id: "limonit", label: "CloudFellows", icon: "🧬", source: "bundled",
+      id: "limonit", label: "" + BASELINE_BRAND + "", icon: "🧬", source: "bundled",
       // `revised` marks a re-cut of the same release (documented fixes folded
       // back in) — worth showing, because a tenant on the older patch versions
       // is not out of release, only out of revision.
-      release: BASELINE.release, line: BASELINE.line, author: "CloudFellows",
+      release: BASELINE.release, line: BASELINE.line, author: "" + BASELINE_BRAND + "",
       released: BASELINE.revised || null,
       url: null, policies: BASELINE.policies,
       breakGlassGroup: "CAB-SEC-U-BreakGlass",
@@ -884,7 +884,7 @@ const Baseline = (() => {
       <div style="text-align:right">
         <div style="font-size:26px;font-weight:700">${res.coverage}%<span class="mini" style="font-weight:400"> coverage</span></div>
         <div class="mini">${res.covered} of ${res.baselineTotal} expected policies present</div>
-        ${res.shared ? `<div class="mini" title="Emergency access is expected whichever baseline a tenant deploys; only the CloudFellows catalog writes these policies out, so they are listed under every catalog.">${res.baselineTotal - res.shared} of ${esc(res.catalog.label)} + ${esc(sharedText(res.rows))}</div>` : ""}
+        ${res.shared ? `<div class="mini" title="Emergency access is expected whichever baseline a tenant deploys; only the ${BASELINE_BRAND} catalog writes these policies out, so they are listed under every catalog.">${res.baselineTotal - res.shared} of ${esc(res.catalog.label)} + ${esc(sharedText(res.rows))}</div>` : ""}
         <div class="mini"><b>${res.toImport.length}</b> to import${gap.length ? ` (${gap.join(" + ")})` : ""}${res.toImportShared && res.toImportShared.length ? ` · +${esc(sharedText(res.toImportShared))} from ENCA's own copy` : ""}</div>
         ${res.catalog.note ? `<div class="mini" style="max-width:280px;margin-top:6px">${esc(res.catalog.note)}</div>` : ""}
       </div>
@@ -1050,7 +1050,7 @@ const Baseline = (() => {
           <div class="mini">Break-glass group (📘 MS Learn fix): ${esc(p.from.breakGlass)} → <b>${esc(p.to.breakGlass)}</b></div>
           <div class="mini">Fallback unit ⑥ Protect offers to create: ${esc(p.from.defaultAu)} → <b>${esc(p.to.defaultAu)}</b></div>
           <div class="mini">🏷 Group personas (R28): the ${p.from.mapCount} mapping${p.from.mapCount === 1 ? "" : "s"} for ${esc(p.from.label)} stay saved but out of view; ${p.to.mapCount ? `<b>${p.to.mapCount}</b> already waiting` : "none yet"} for ${esc(p.to.label)}.</div>
-          <div class="mini">📖 Baseline guide reads ${esc(p.to.label)}'s objects${p.to.id === "joey" ? "; its step prose stays written for CloudFellows and says so" : ""}.</div>
+          <div class="mini">📖 Baseline guide reads ${esc(p.to.label)}'s objects${p.to.id === "joey" ? "; its step prose stays written for " + BASELINE_BRAND + " and says so" : ""}.</div>
         </div>
       </div>
       <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -1342,7 +1342,7 @@ const Baseline = (() => {
         const n = perGroup.get(g), col = isCollapsed(g);
         body += `<tr class="grouprow${col ? " collapsed" : ""}" data-blgroup="${esc(g)}"><td colspan="6">
           <span class="caret">▶</span> <b>${esc(g)}</b>
-          <span class="mini">${n} ${n === 1 ? "policy" : "policies"}${sharedGroup.has(g) ? " · expected under every baseline — the emergency-access policies come from the CloudFellows catalog" : ""}${col ? " · click to expand" : ""}</span></td></tr>`;
+          <span class="mini">${n} ${n === 1 ? "policy" : "policies"}${sharedGroup.has(g) ? " · expected under every baseline — the emergency-access policies come from the " + BASELINE_BRAND + " catalog" : ""}${col ? " · click to expand" : ""}</span></td></tr>`;
         lastGroup = g;
       }
       if (isCollapsed(g)) continue;
@@ -1425,7 +1425,7 @@ const Baseline = (() => {
     L.push(Brand.generatedBy());
     if (res.catalog.url) L.push(`Baseline source: ${res.catalog.url}`);
     L.push("");
-    L.push(`- Baseline coverage: **${res.coverage}%** — ${res.covered} of ${res.baselineTotal} baseline policies present in the tenant${res.shared ? ` (incl. ${res.shared} E-Admins policies shared by every baseline, defined by the CloudFellows catalog)` : ""}.`);
+    L.push(`- Baseline coverage: **${res.coverage}%** — ${res.covered} of ${res.baselineTotal} baseline policies present in the tenant${res.shared ? ` (incl. ${res.shared} E-Admins policies shared by every baseline, defined by the ${BASELINE_BRAND} catalog)` : ""}.`);
     ["missing", "conflict", "outdated", "ok", "present", "ahead", "unversioned", "extra"].forEach((k) => {
       if (res.counts[k]) L.push(`- ${STATUS[k].label}: **${res.counts[k]}**`);
     });

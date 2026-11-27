@@ -124,7 +124,7 @@ const GroupsView = (() => {
   // Global Secure Access — as badges above the detail, whatever the scope,
   // so a group two workloads use reads as one. ctx.usesOf is app.js's; a
   // model without it (the tests, an older caller) shows no badge.
-  const USE_LABEL = { ca: ["CA", "Named by a Conditional Access policy"], pim: ["PIM", "A PIM-SG group of the CloudFellows PIM framework"], gsa: ["GSA", "Used by Global Secure Access — assigned on the Microsoft traffic profile or targeted by a compliant-network policy"] };
+  const USE_LABEL = { ca: ["CA", "Named by a Conditional Access policy"], pim: ["PIM", "A PIM-SG group of the " + BASELINE_BRAND + " PIM framework"], gsa: ["GSA", "Used by Global Secure Access — assigned on the Microsoft traffic profile or targeted by a compliant-network policy"] };
   function useBadges(r, ctx) {
     const u = ctx.usesOf ? ctx.usesOf(r) : [];
     // 32611: in the PIM-buddy scope, which baseline designs carry the group

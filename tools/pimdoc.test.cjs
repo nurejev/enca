@@ -2,6 +2,7 @@
 // offline: every profile builds, the chapters follow the profile, the page
 // and the Markdown carry the same chapters and diagrams, names are escaped.
 // Run: node --test tools/pimdoc.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

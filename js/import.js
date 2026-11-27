@@ -769,7 +769,7 @@ const Importer = (() => {
         termsOfUse: merge(t.termsOfUse, pick(source && source.termsOfUse)),
         forceOff: [...new Set([...(t.forceOff || []), ...add.map((p) => p.displayName)
           .filter((n) => !Array.isArray(opts.forceOff) || opts.forceOff.some((x) => cleanName(x) === cleanName(n)))])],
-        sharedFrom: opts.label || t.sharedFrom || "a CloudFellows backup",
+        sharedFrom: opts.label || t.sharedFrom || "a " + BASELINE_BRAND + " backup",
         sharedRenamed: rename ? { from: opts.breakGlassFrom, to } : (t.sharedRenamed || null),
         prepared: false,
       },

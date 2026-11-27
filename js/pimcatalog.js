@@ -199,7 +199,7 @@ const PimCatalog = (() => {
   }
   const show = (v) => (v === null || v === undefined ? "—" : Array.isArray(v) ? v.join(", ") || "none" : typeof v === "boolean" ? (v ? "on" : "off") : String(v));
   function toMd(res, prop, tenant, date) {
-    const L = [`# 🧱 CloudFellows PIM framework — catalog revision from ${tenant || "cloudfellows.dev"}`, "", `${date}. ${prop.changes.length} value${prop.changes.length === 1 ? "" : "s"} follow the portal.`, "", "| Where | Setting | Catalog | cloudfellows.dev | Read from |", "|---|---|---|---|---|", ...prop.changes.map((c) => `| ${c.path} | ${c.key} | ${show(c.from)} | ${show(c.to)} | ${c.scope} |`)];
+    const L = [`# 🧱 ${BASELINE_BRAND} PIM framework — catalog revision from ${tenant || "cloudfellows.dev"}`, "", `${date}. ${prop.changes.length} value${prop.changes.length === 1 ? "" : "s"} follow the portal.`, "", "| Where | Setting | Catalog | cloudfellows.dev | Read from |", "|---|---|---|---|---|", ...prop.changes.map((c) => `| ${c.path} | ${c.key} | ${show(c.from)} | ${show(c.to)} | ${c.scope} |`)];
     if (prop.notes.length) L.push("", "## To decide", "", ...prop.notes.map((n) => `- ${n}`));
     return L.join("\n");
   }

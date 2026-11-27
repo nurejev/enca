@@ -770,6 +770,9 @@
     // showing the deployment's own logo under an override.
     Brand.setActive(B);
     const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+    // The bundled baselines' published name (branding.js BASELINE_BRAND): the
+    // static Help and tile text carries it as <span class="bb-name">, filled here.
+    document.querySelectorAll(".bb-name").forEach((el) => { el.textContent = BASELINE_BRAND; });
     document.title = Brand.pageTitle;
     // The publisher's beta host wears the BETA edition of the DEFAULT mark
     // (branding.js betaLogo/betaFavicon). Not under an override or a
@@ -4516,7 +4519,7 @@
       <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;align-items:center">
         ${nEa ? `<button class="btn sm primary" id="imEaCreate">＋ Create the ${nEa} E-Admins policies</button>` : ""}
         <span class="mini muted">or take a newer copy from</span>
-        <button class="btn sm" id="imEaZip">a CloudFellows backup ZIP</button>
+        <button class="btn sm" id="imEaZip">a ${BASELINE_BRAND} backup ZIP</button>
         <button class="btn sm" id="imEaFolder">an extracted backup folder</button>
       </div>
     </div>`;
@@ -4578,7 +4581,7 @@
         const cf = Baseline.catalog("limonit");
         const m = Importer.mergeShared(imRaw, src, { label, breakGlassFrom: cf && cf.breakGlassGroup, breakGlassTo: toCat && toCat.breakGlassGroup });
         if (!m.found) {
-          imEa = { label, error: `${label} holds no E-Admins policies (CA1100–CA1105) — pick the CloudFellows baseline backup.` };
+          imEa = { label, error: `${label} holds no E-Admins policies (CA1100–CA1105) — pick the ${BASELINE_BRAND} baseline backup.` };
           imRenderList();
           return;
         }
@@ -4878,7 +4881,7 @@
       <ul class="plist2" style="border:1px solid var(--border);border-radius:8px">` +
       imPlan.map((p, i) => `<li data-imrow="${i}" data-imkey="${esc(imPersonaKey(p))}"><label class="chk" style="margin:0">
         <input type="checkbox" data-imp="${i}" ${p.exists || imWidBlocked(p) ? "disabled" : "checked"}>
-        ${p.exists ? '<span class="tag">skip</span>' : imWidBlocked(p) ? `<span class="tag block" title="${esc(imRequirement(p).reason)}">licence evidence required</span>` : p.upgrade ? '<span class="tag grant">update</span>' : p.asIs && p.forceOff ? '<span class="tag new" title="Taken from a CloudFellows backup into this import — lands Off">🚨 E-Admins · Off</span>' : p.asIs ? '<span class="tag new">as-is</span>' : `<span class="tag grant">import</span>`}
+        ${p.exists ? '<span class="tag">skip</span>' : imWidBlocked(p) ? `<span class="tag block" title="${esc(imRequirement(p).reason)}">licence evidence required</span>` : p.upgrade ? '<span class="tag grant">update</span>' : p.asIs && p.forceOff ? '<span class="tag new" title="Taken from a ' + BASELINE_BRAND + ' backup into this import — lands Off">🚨 E-Admins · Off</span>' : p.asIs ? '<span class="tag new">as-is</span>' : `<span class="tag grant">import</span>`}
         ${p.agent && !p.exists ? '<span class="tag" title="Conditional Access for agents (preview) — the tenant needs Microsoft Entra Agent ID: Entra ID P1 or P2 with a Microsoft Agent 365 licence">🤖 preview</span>' : ""}
         ${p.needsTou ? '<span class="tag block" title="Grants a Terms of use — create the ToU in the portal first, then re-import; unresolved controls stop the import">📜 needs ToU</span>' : ""}
         ${esc(p.name)}
@@ -5302,7 +5305,7 @@
     const expectedTotal = keep.filter((r) => r.status === "present" || r.status === "missing").length;
     const otherOnly = d === "every" ? 0 : cgRes.rows.filter((r) => r.status === "present" && !designsOf(r).includes(d) && designsOf(r).length).length;
     const label = d === "every" ? "every design" : ((PIM_BASELINE.profiles[d] || {}).label || d);
-    return Object.assign({}, cgRes, { rows: keep, counts, expectedTotal, present: counts.present || 0, coverage: expectedTotal ? Math.round(((counts.present || 0) / expectedTotal) * 100) : 100, design: d, designLabel: label, otherOnly, frame: `CloudFellows PIM framework ${PIM_BASELINE.release} · ${label}` });
+    return Object.assign({}, cgRes, { rows: keep, counts, expectedTotal, present: counts.present || 0, coverage: expectedTotal ? Math.round(((counts.present || 0) / expectedTotal) * 100) : 100, design: d, designLabel: label, otherOnly, frame: `${BASELINE_BRAND} PIM framework ${PIM_BASELINE.release} · ${label}` });
   }
   function cgSyncDesignSel() {
     const wrap = $("cgDesignWrap"), sel = $("cgDesign"); if (!wrap || !sel) return;
@@ -5357,7 +5360,7 @@
           scope: cgScope, expect: cgScope === "pim" ? cgPimAllNames() : null, ids: cgScope === "gsa" ? (cgGsaIds() || []) : null,
           onStatus: (m, done, total) => { const h = $("cgHead"); if (h) h.innerHTML = `<p class="mini">${esc(m)}</p>` + progInline(done, total); },
         });
-        if (cgScope === "pim") { try { const c = pmbCat(); cgRes.frame = `CloudFellows PIM framework ${PIM_BASELINE.release}${c.profile ? ` · ${c.profile.label || c.profile}` : ""}`; } catch { /* label only */ } }
+        if (cgScope === "pim") { try { const c = pmbCat(); cgRes.frame = `${BASELINE_BRAND} PIM framework ${PIM_BASELINE.release}${c.profile ? ` · ${c.profile.label || c.profile}` : ""}`; } catch { /* label only */ } }
         if (cgScope === "gsa") { try { cgRes.gsaAt = GsaTool.readLabel(); } catch { /* label only */ } }
       } catch (e) {
         console.error(e);
@@ -12734,7 +12737,7 @@ This is a directory write. Nothing else changes.`)) return;
       const points = c.id === "smb"
         ? [`No personas — ${(c.adminRoles || []).length} admin roles, break-glass ${c.breakGlassGroup}`, "Security defaults as Conditional Access, plus Global Secure Access, stricter admins and a break-glass policy", "Carried by ENCA — an exclusion group per policy, a restricted unit per section"]
         : c.id === "limonit"
-        ? [`Persona model — ${(c.personaGroups || []).length} persona groups, break-glass ${c.breakGlassGroup}`, "Loaded from your CloudFellows baseline backup ZIP, the six 🚨 E-Admins included"]
+        ? [`Persona model — ${(c.personaGroups || []).length} persona groups, break-glass ${c.breakGlassGroup}`, "Loaded from your " + BASELINE_BRAND + " baseline backup ZIP, the six 🚨 E-Admins included"]
         : ["Fewer, broader policies — his groups created by name", "Fetched live from his GitHub repository", `The six 🚨 E-Admins policies are created with it, from ENCA's own copy`];
       if (secCaps && secCaps.p2 === false && p2) points.push(`${p2} risk ${p2 === 1 ? "policy needs" : "policies need"} Entra ID P2 — held back here`);
       if (secCaps && secCaps.purview !== true && pv) points.push(`${pv} insider-risk ${pv === 1 ? "policy needs" : "policies need"} Purview Insider Risk Management — held back unless it is present`);
@@ -12809,7 +12812,7 @@ This is a directory write. Nothing else changes.`)) return;
       return;
     }
     $("toolImport").click(); imLand = RO;
-    $("imDesc").textContent = "Step ① of moving off security defaults: choose the CloudFellows baseline backup ZIP. Every policy is listed for review and lands Report-only — nothing changes for users until ⇄ on the 🧬 Baseline screen.";
+    $("imDesc").textContent = "Step ① of moving off security defaults: choose the " + BASELINE_BRAND + " baseline backup ZIP. Every policy is listed for review and lands Report-only — nothing changes for users until ⇄ on the 🧬 Baseline screen.";
     $("imZip").value = "";
     $("imZip").click();
   }
@@ -14241,7 +14244,7 @@ This is a directory write. Nothing else changes.`)) return;
     $("ruHead").innerHTML = `<div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap">
       <div style="flex:1;min-width:260px">
         ${toolHead("toolRmau")}
-        ${prlOn() ? `<p style="margin-bottom:4px"><b>PIM lens (Workspace 02).</b> The CloudFellows PIM framework keeps executives, their devices and sensitive groups that are not role-assignable in <b>AU-RM-Executives</b>, with a named desk scoped on it — and keeps every PIM object <b>out</b> of restricted units: a role-assignable group protects itself, and inside a restricted unit PIM, access reviews and lifecycle workflows stop working.</p>` : ""}
+        ${prlOn() ? `<p style="margin-bottom:4px"><b>PIM lens (Workspace 02).</b> The ${BASELINE_BRAND} PIM framework keeps executives, their devices and sensitive groups that are not role-assignable in <b>AU-RM-Executives</b>, with a named desk scoped on it — and keeps every PIM object <b>out</b> of restricted units: a role-assignable group protects itself, and inside a restricted unit PIM, access reviews and lifecycle workflows stop working.</p>` : ""}
         <p style="margin-bottom:4px">Every administrative unit in the tenant, restricted and regular: what it holds, who can act inside it, and what it holds that it should not. A <b>regular</b> unit hands whoever holds a role at its scope the objects inside it; a <b>restricted</b> one shuts tenant-wide roles out, so its members answer <b>only</b> to roles scoped to that unit — the vaults that shield CA exclusion groups.</p>
         <p class="mini muted" style="margin:0">The <code>isMemberManagementRestricted</code> flag is <b>immutable</b> — set at creation, never changeable, so a regular unit is never made restricted: its objects are moved into a restricted one. Creating a restricted unit needs <b>Privileged Role Administrator</b>; touching members of one needs a role <b>scoped to it</b> — a 403 there is the shield working, not a fault. Every write asks for its permission on the click.</p>
       </div>
@@ -16411,7 +16414,7 @@ This is a directory write. Nothing else changes.`)) return;
       <p style="margin-bottom:4px">The deployment order with the <b>reason</b> for each step, not just the sequence — and, once the tenant has been read, a readiness check per step that says what is missing <b>before</b> you run it instead of after.</p>
       <p class="mini muted" style="margin:0">Reads only — nothing is written. Every step links the tool that does the work. The guide ends where <a href="#" class="md-tool" data-tool="toolImpact">🎚 Report-only impact</a> begins.</p>
       <p style="margin:8px 0 0">${Baseline.activeChip()}</p>
-      ${Guide.activeId() === "smb" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the CloudFellows deployment. Under SMB Basic there are no persona or deploy groups: the readiness checks read its own groups (one exclusion group per policy, the break-glass group) and its four units (CA-RMAU-SMB-BASE, -ADM, -CN and CA-RMAU-BreakGlass). Skip the persona and deploy-group steps.</p>` : ""}${Guide.activeId() === "joey" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the CloudFellows deployment. The <b>readiness checks</b> read the active baseline — Joey Verlinden's groups, his persona units and his policies — but his persona model is Global / Admins / Internals / Service accounts / Guests / Agents, and his CA300 block is service accounts, not externals. Read the ranges in step 1 as his catalog lists them, not as the prose describes them.</p>` : ""}`;
+      ${Guide.activeId() === "smb" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the ${BASELINE_BRAND} deployment. Under SMB Basic there are no persona or deploy groups: the readiness checks read its own groups (one exclusion group per policy, the break-glass group) and its four units (CA-RMAU-SMB-BASE, -ADM, -CN and CA-RMAU-BreakGlass). Skip the persona and deploy-group steps.</p>` : ""}${Guide.activeId() === "joey" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the ${BASELINE_BRAND} deployment. The <b>readiness checks</b> read the active baseline — Joey Verlinden's groups, his persona units and his policies — but his persona model is Global / Admins / Internals / Service accounts / Guests / Agents, and his CA300 block is service accounts, not externals. Read the ranges in step 1 as his catalog lists them, not as the prose describes them.</p>` : ""}`;
     if (ugBusy) return;   // the run panel owns ugBody until the read finishes
 
     if (!ugRes) {
@@ -24262,8 +24265,8 @@ This is a directory write. Nothing else changes.`)) return;
     // they were read in — a read in flight is stopped and its result dropped.
     try { if (ruInv.busy) ruInv.stop = true; ruList = null; ruDetails = {}; ruInvReset(); } catch { /* not declared yet */ }
   }
-  const PMB_HEAD_TEXT = `<p class="mini" style="margin:6px 0 0">This tenant's Privileged Identity Management against the <b>CloudFellows PIM framework ${esc(PIM_BASELINE.release)}</b>, authored in <b>cloudfellows.dev</b>, in the profile you pick: Small business, Large · one region, or Large · multi-region. The model: people are <b>active members</b> of persona groups for at most a year, each group is <b>eligible</b> for its roles, and a person activates the role under the role's own tier; Intune and Defender XDR roles go to access groups (PIM-SG-INT-*, PIM-SG-XDR-*) whose members are eligible — the Defender roles themselves are made in the Defender portal and never read here. Setting by setting, and every group as a model matched by id — present once, role-assignable, carrying exactly its roles at tenant scope. <b>Members are never compared.</b> Nothing that could not be read is shown as a match. Read-only here: <b>🚀 Import ticked →</b> takes the ticked rows (and, on 🗺 Regions, the regions) into <b>🚀 Deploy</b>, which imports them from the browser after a WhatIf — no script to run. <b>⋯ EasyPIM file</b> and <b>📄 EasyPIM samples</b> are for customers who run PIM as code themselves.</p>`;
-  const PMB_INT_HEAD_TEXT = `<p class="mini" style="margin:6px 0 0">Intune has no administrative units and no PIM of its own, so the <b>CloudFellows PIM framework ${esc(PIM_BASELINE.release)}</b> draws the same boundaries with Intune's objects: <b>role assignments</b> whose members are the PIM-SG-INT-* access groups (eligible members — activating the group is the gate; a persona group never sits in one), <b>scope groups</b> for who and what an assignment reaches, <b>scope tags</b> for what an admin sees, and one <b>custom role</b>, INT-ROLE-Regional-Ops. Central assignments come from the profile, regional ones from the regions file (🗺 Regions). Read-only through Microsoft Graph (DeviceManagementRBAC.Read.All, consented once); 🚀 Deploy applies what is missing. Defender XDR and Purview RBAC stay outside.</p>`;
+  const PMB_HEAD_TEXT = `<p class="mini" style="margin:6px 0 0">This tenant's Privileged Identity Management against the <b>${BASELINE_BRAND} PIM framework ${esc(PIM_BASELINE.release)}</b>, authored in <b>cloudfellows.dev</b>, in the profile you pick: Small business, Large · one region, or Large · multi-region. The model: people are <b>active members</b> of persona groups for at most a year, each group is <b>eligible</b> for its roles, and a person activates the role under the role's own tier; Intune and Defender XDR roles go to access groups (PIM-SG-INT-*, PIM-SG-XDR-*) whose members are eligible — the Defender roles themselves are made in the Defender portal and never read here. Setting by setting, and every group as a model matched by id — present once, role-assignable, carrying exactly its roles at tenant scope. <b>Members are never compared.</b> Nothing that could not be read is shown as a match. Read-only here: <b>🚀 Import ticked →</b> takes the ticked rows (and, on 🗺 Regions, the regions) into <b>🚀 Deploy</b>, which imports them from the browser after a WhatIf — no script to run. <b>⋯ EasyPIM file</b> and <b>📄 EasyPIM samples</b> are for customers who run PIM as code themselves.</p>`;
+  const PMB_INT_HEAD_TEXT = `<p class="mini" style="margin:6px 0 0">Intune has no administrative units and no PIM of its own, so the <b>${BASELINE_BRAND} PIM framework ${esc(PIM_BASELINE.release)}</b> draws the same boundaries with Intune's objects: <b>role assignments</b> whose members are the PIM-SG-INT-* access groups (eligible members — activating the group is the gate; a persona group never sits in one), <b>scope groups</b> for who and what an assignment reaches, <b>scope tags</b> for what an admin sees, and one <b>custom role</b>, INT-ROLE-Regional-Ops. Central assignments come from the profile, regional ones from the regions file (🗺 Regions). Read-only through Microsoft Graph (DeviceManagementRBAC.Read.All, consented once); 🚀 Deploy applies what is missing. Defender XDR and Purview RBAC stay outside.</p>`;
   function pmbTenantNote() {
     if (isDemo) return "";
     return isBaselineTenant() ? `<span class="tag ok" title="This is the tenant the catalog is authored in">🧱 baseline tenant</span>` : "";
@@ -25176,7 +25179,7 @@ This is a directory write. Nothing else changes.`)) return;
   let prr = { raw: null, model: null, err: null, busy: false, tab: "roles", filter: "all", q: "", open: new Set(), run: 0 };
   const prrProg = makeProgress("prr"); prrProg.by = "🎖 Roles & assignments"; prrProg.stoppable = true;
   const PRR_READ = [...PIM_READ, "AdministrativeUnit.Read.All", "PrivilegedAssignmentSchedule.Read.AzureADGroup", "PrivilegedEligibilitySchedule.Read.AzureADGroup"];
-  const PRR_HEAD = `<p class="mini" style="margin:6px 0 0">Every Entra role anybody holds in this tenant, and per assignment: <b>who</b> (a person, a group, an app), <b>how</b> (eligible · active, permanent or until a date · activated right now), <b>where</b> (tenant-wide or one administrative unit) and <b>until when</b>. A group that holds a role is opened up: its active and eligible members are rows <b>through</b> it. The tier is the CloudFellows PIM framework's; a role the framework does not list has none. Read-only.</p>`;
+  const PRR_HEAD = `<p class="mini" style="margin:6px 0 0">Every Entra role anybody holds in this tenant, and per assignment: <b>who</b> (a person, a group, an app), <b>how</b> (eligible · active, permanent or until a date · activated right now), <b>where</b> (tenant-wide or one administrative unit) and <b>until when</b>. A group that holds a role is opened up: its active and eligible members are rows <b>through</b> it. The tier is the ${BASELINE_BRAND} PIM framework's; a role the framework does not list has none. Read-only.</p>`;
   // 32614: a ceiling on the instance reads — a tenant with more is said, not a
   // read that grows until the tab gives up
   const PRR_CAP = 20000;
@@ -25508,7 +25511,7 @@ This is a directory write. Nothing else changes.`)) return;
   function pdcReset() { pdc = { source: "designed", chapters: null, pick: false, doc: null }; }
   // 32617: one line, the rest behind About this tool (the header diet of the
   // 21 Sep layout audit) — the document below is what the screen is for.
-  const PDC_HEAD = `<p class="mini" style="margin:6px 0 0">The handover of the <b>CloudFellows PIM framework ${esc(PIM_BASELINE.release)}</b> for this tenant, built from the profile picked on 🧬 PIM baseline.</p><details class="pdoc-about"><summary class="mini">About this tool</summary><p class="mini" style="margin:6px 0 0">The catalog in that profile is the source — the customer's variant, the modules switched on and the regions file folded in. <b>📐 As designed</b> is what a new tenant is deployed to; <b>🔎 + as found</b> adds an <i>In this tenant</i> column from 🧬 PIM baseline's last read. Tick the chapters, read it here, or <b>⤓ Markdown</b> for one file with the contents page and every diagram embedded. Nothing is read from or written to the tenant.</p></details>`;
+  const PDC_HEAD = `<p class="mini" style="margin:6px 0 0">The handover of the <b>${BASELINE_BRAND} PIM framework ${esc(PIM_BASELINE.release)}</b> for this tenant, built from the profile picked on 🧬 PIM baseline.</p><details class="pdoc-about"><summary class="mini">About this tool</summary><p class="mini" style="margin:6px 0 0">The catalog in that profile is the source — the customer's variant, the modules switched on and the regions file folded in. <b>📐 As designed</b> is what a new tenant is deployed to; <b>🔎 + as found</b> adds an <i>In this tenant</i> column from 🧬 PIM baseline's last read. Tick the chapters, read it here, or <b>⤓ Markdown</b> for one file with the contents page and every diagram embedded. Nothing is read from or written to the tenant.</p></details>`;
   function openPimDoc() {
     crumb("📄 PIM documentation");
     show("screen-pimdoc");
@@ -25618,7 +25621,7 @@ This is a directory write. Nothing else changes.`)) return;
   // ======================================================================
   let pdp = { step: 1, sel: null, only: null, onlyOn: false, plan: null, restore: null, busy: false, err: null, userIds: {}, members: {}, verify: null, applied: null };
   function pdpReset() { pdp = { step: 1, sel: null, only: null, onlyOn: false, plan: null, restore: null, busy: false, err: null, userIds: {}, members: {}, verify: null, applied: null }; }
-  const PDP_HEAD = `<p class="mini" style="margin:6px 0 0"><b>Onboarding from the browser.</b> Take the <b>CloudFellows PIM framework ${esc(PIM_BASELINE.release)}</b> into this tenant in its profile: pick what to import, read the WhatIf — every operation in the order it runs, what changes for people, how to put it back — type the tenant's domain and apply. No local scripts are needed for the operations offered here. Nothing is removed; duplicate names or an incompatible role-assignable flag block Apply. Approval is enabled only after an existing approver group is read with at least two user members. Eligibilities are capped by the role settings. Persona membership remains separate; regional approvers can be added from the selected regions file. Signed in as the tenant's own admin (Privileged Role Administrator for groups, roles and units; an Intune role for Intune).</p>`;
+  const PDP_HEAD = `<p class="mini" style="margin:6px 0 0"><b>Onboarding from the browser.</b> Take the <b>${BASELINE_BRAND} PIM framework ${esc(PIM_BASELINE.release)}</b> into this tenant in its profile: pick what to import, read the WhatIf — every operation in the order it runs, what changes for people, how to put it back — type the tenant's domain and apply. No local scripts are needed for the operations offered here. Nothing is removed; duplicate names or an incompatible role-assignable flag block Apply. Approval is enabled only after an existing approver group is read with at least two user members. Eligibilities are capped by the role settings. Persona membership remains separate; regional approvers can be added from the selected regions file. Signed in as the tenant's own admin (Privileged Role Administrator for groups, roles and units; an Intune role for Intune).</p>`;
   function openPimDeploy(fromT48) {
     crumb("🚀 Deploy");
     show("screen-pimdeploy");
@@ -25822,7 +25825,7 @@ This is a directory write. Nothing else changes.`)) return;
     pdp.plan = null;
     pdsPaint();
   }
-  const PDS_HEAD = `<p class="mini" style="margin:6px 0 0">The <b>CloudFellows PIM framework ${esc(PIM_BASELINE.release)}</b> is the baseline. A <b>variant</b> holds only what a customer needs different — a tier's settings (never role by role), a role in another tier, their alert mailbox, their authentication context, their approver groups. <b>Use for this tenant</b> and 🧬 PIM baseline compares against it, 🎖 Roles &amp; assignments shows its tiers and 🚀 Deploy imports it. Kept in this browser for this tenant; ⬇ Variant file takes it to the next one. Nothing here touches the tenant.</p>`;
+  const PDS_HEAD = `<p class="mini" style="margin:6px 0 0">The <b>${BASELINE_BRAND} PIM framework ${esc(PIM_BASELINE.release)}</b> is the baseline. A <b>variant</b> holds only what a customer needs different — a tier's settings (never role by role), a role in another tier, their alert mailbox, their authentication context, their approver groups. <b>Use for this tenant</b> and 🧬 PIM baseline compares against it, 🎖 Roles &amp; assignments shows its tiers and 🚀 Deploy imports it. Kept in this browser for this tenant; ⬇ Variant file takes it to the next one. Nothing here touches the tenant.</p>`;
   function openPimDesigner() {
     crumb("🧾 Designer");
     show("screen-pimdesigner");
@@ -25956,7 +25959,7 @@ This is a directory write. Nothing else changes.`)) return;
   // under the tool's head (js/pimlens.js); the tool below works as in 01.
   // show() calls pimLensPaint for every screen.
   // ======================================================================
-  const LENS = { "screen-gapcheck": ["checks", "🛡 PIM checks", "The PIM-only catalogue: the checks the CloudFellows PIM framework cares about, from the reads PIM-buddy makes."], "screen-audit": ["audit", "🕓 PIM changes", "Role settings, assignments and activations from the directory audit log (the PIM service), last 30 days."], "screen-signins": ["acts", "🚦 Activations & approvals", "Every role activation request: who, which role, why, and how it ended — granted, waiting for approval, denied or failed."], "screen-groupuse": ["whois", "🔗 Who holds what", "One person or group: every Entra role, directly or through which group, at which scope, until when — and the Conditional Access policies that gate a Tier 0 activation."] };
+  const LENS = { "screen-gapcheck": ["checks", "🛡 PIM checks", "The PIM-only catalogue: the checks the " + BASELINE_BRAND + " PIM framework cares about, from the reads PIM-buddy makes."], "screen-audit": ["audit", "🕓 PIM changes", "Role settings, assignments and activations from the directory audit log (the PIM service), last 30 days."], "screen-signins": ["acts", "🚦 Activations & approvals", "Every role activation request: who, which role, why, and how it ended — granted, waiting for approval, denied or failed."], "screen-groupuse": ["whois", "🔗 Who holds what", "One person or group: every Entra role, directly or through which group, at which scope, until when — and the Conditional Access policies that gate a Tier 0 activation."] };
   let plx = { open: {}, audit: null, auditErr: null, auditBusy: false, auditF: "all", acts: null, actsErr: null, actsBusy: false, whoQ: "", busy: false };
   function plxReset() { plx = { open: plx.open, audit: null, auditErr: null, auditBusy: false, auditF: "all", acts: null, actsErr: null, actsBusy: false, whoQ: "", busy: false }; }
   function pimLensPaint(id) {
@@ -32609,7 +32612,7 @@ This is a directory write. Nothing else changes.`)) return;
       }
       else if (name === "cloudfellows") {
         $("toolImport").click();
-        $("imDesc").textContent = "Choose the CloudFellows baseline backup ZIP. Its policies and dependencies will be listed for review before import.";
+        $("imDesc").textContent = "Choose the " + BASELINE_BRAND + " baseline backup ZIP. Its policies and dependencies will be listed for review before import.";
         $("imZip").value = "";
         $("imZip").click();
       }

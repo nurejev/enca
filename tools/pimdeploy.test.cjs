@@ -3,6 +3,7 @@
 // approvers exist before approval is switched on, placeholders for what the
 // same run makes, eligibilities capped, new groups' policies deferred.
 // Run: node --test tools/pimdeploy.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

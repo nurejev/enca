@@ -97,6 +97,26 @@ const BRANDING = {
 };
 
 // ======================================================================
+// BASELINE_BRAND — the name the bundled baselines are published under.
+//
+// Not branding in the sense above (a fork's logo and organisation): this is
+// CONTENT, the name of the Conditional Access baseline catalog
+// (js/baselineData.js) and of the PIM framework (js/pimBaselineData.js). It
+// sits here only because this file loads first, so every other script can
+// read it at load time.
+//
+// History: Limon-IT until beta 25151 (R35), CloudFellows from 25151, Limon-IT
+// again from beta 33702 — "for now". Switching it back is THIS ONE LINE: the
+// tool header, the gap report, the Help text (spans with class bb-name, filled
+// by applyBranding), the PIM framework's label and the descriptions ENCA writes
+// into tenants all read it. Identifiers do NOT follow it: the catalog id stays
+// `limonit` (saved state and Drift snapshots key on it), the E-Admins family
+// key stays "CloudFellows", and tenant names (CloudFellows, cloudfellows.dev)
+// are tenants, not the baseline.
+// ======================================================================
+const BASELINE_BRAND = "Limon-IT";
+
+// ======================================================================
 // Per-audience looks. A deployment can serve more than one organisation:
 // when the signed-in account's UPN matches an override, the app's CHROME
 // (header, colours, login screen, favicon) switches to that audience's

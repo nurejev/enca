@@ -1,5 +1,6 @@
 // 🧾 T50 Designer (js/pimdesigner.js), offline.
 // Run: node --test tools/pimdesigner.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

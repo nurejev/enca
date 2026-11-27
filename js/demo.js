@@ -811,7 +811,7 @@ DEMO_DATA.pim = (() => {
   const builtin = (id, displayName) => ({ id, displayName, isBuiltIn: true, rolePermissions: [] });
   const intune = {
     roles: [builtin(IR.ppm, "Policy and Profile manager"), builtin(IR.am, "Application Manager"), builtin(IR.hdo, "Help Desk Operator"), builtin(IR.esm, "Endpoint Security Manager"), builtin(IR.roo, "Read Only Operator"),
-      { id: IR.reg, displayName: "INT-ROLE-Regional-Ops", isBuiltIn: false, description: "CloudFellows PIM framework: regional second line.", rolePermissions: [{ resourceActions: [{ allowedResourceActions: regionalHas, notAllowedResourceActions: [] }] }] }],
+      { id: IR.reg, displayName: "INT-ROLE-Regional-Ops", isBuiltIn: false, description: "" + BASELINE_BRAND + " PIM framework: regional second line.", rolePermissions: [{ resourceActions: [{ allowedResourceActions: regionalHas, notAllowedResourceActions: [] }] }] }],
     tags: [{ id: "0", displayName: "Default", isBuiltIn: true }, { id: "1", displayName: "INT-TAG-EU-NL" }],
     tagTargets: { "0": [], "1": [{ target: { "@odata.type": "#microsoft.graph.groupAssignmentTarget", groupId: G.nlDev } }] },
     assignments: [

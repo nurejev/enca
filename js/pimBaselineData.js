@@ -141,7 +141,7 @@
 // ======================================================================
 const PIM_BASELINE = {
   id: "cloudfellows-pim",
-  label: "CloudFellows PIM framework",
+  label: "" + BASELINE_BRAND + " PIM framework",
   icon: "🧬",
   release: "5.1",
   revised: "2026-10-28",
@@ -495,9 +495,9 @@ const PIM_BASELINE = {
         { name: "PIM-SG-INT-RH-Elevation", scope: "rh", persona: "Remote Help elevation", template: "GroupJITApproval", description: "Eligible members activate, with approval, for four hours to enter UAC credentials on a sharer's Windows device during Remote Help." },
       ],
       roleDefs: [
-        { name: "INT-ROLE-RH-View", description: "CloudFellows PIM framework: Remote Help, view the sharer's screen.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_RemoteAssistanceApp_ViewScreen", "Microsoft.Intune_RemoteAssistance_ViewReports"], notAllowed: ["take full control", "Elevation", "unattended control"] },
-        { name: "INT-ROLE-RH-Full", description: "CloudFellows PIM framework: Remote Help, view and take full control.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_RemoteAssistanceApp_ViewScreen", "Microsoft.Intune_RemoteAssistanceApp_TakeFullControl", "Microsoft.Intune_RemoteAssistance_ViewReports"], notAllowed: ["Elevation", "unattended control"] },
-        { name: "INT-ROLE-RH-Elevation", description: "CloudFellows PIM framework: Remote Help Elevation, UAC credentials on the sharer's Windows device. Behind approval.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_RemoteAssistanceApp_Elevation"], notAllowed: ["unattended control"] },
+        { name: "INT-ROLE-RH-View", description: "" + BASELINE_BRAND + " PIM framework: Remote Help, view the sharer's screen.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_RemoteAssistanceApp_ViewScreen", "Microsoft.Intune_RemoteAssistance_ViewReports"], notAllowed: ["take full control", "Elevation", "unattended control"] },
+        { name: "INT-ROLE-RH-Full", description: "" + BASELINE_BRAND + " PIM framework: Remote Help, view and take full control.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_RemoteAssistanceApp_ViewScreen", "Microsoft.Intune_RemoteAssistanceApp_TakeFullControl", "Microsoft.Intune_RemoteAssistance_ViewReports"], notAllowed: ["Elevation", "unattended control"] },
+        { name: "INT-ROLE-RH-Elevation", description: "" + BASELINE_BRAND + " PIM framework: Remote Help Elevation, UAC credentials on the sharer's Windows device. Behind approval.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_RemoteAssistanceApp_Elevation"], notAllowed: ["unattended control"] },
       ],
       byProfile: {
         small: {
@@ -550,8 +550,8 @@ const PIM_BASELINE = {
         { name: "PIM-SG-INT-RH-Unattended-Android", scope: "rh", persona: "Remote Help Android unattended", template: "GroupJITApproval", description: "Eligible members activate, with approval, for four hours to start Remote Help on Android Enterprise dedicated devices without the sharer. Use sparingly." },
       ],
       roleDefs: [
-        { name: "INT-ROLE-RH-Unattended-Win", description: "CloudFellows PIM framework: Remote Help Windows unattended control remote sign-in (physical corporate devices). Behind approval and context c1.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_ManagedDevices_Read", "Microsoft.Intune_RemoteAssistanceApp_WindowsUnattended"], notAllowed: ["Elevation", "Android unattended control"] },
-        { name: "INT-ROLE-RH-Unattended-Android", description: "CloudFellows PIM framework: Remote Help Android unattended control (dedicated devices). Behind approval.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_ManagedDevices_Read", "Microsoft.Intune_RemoteAssistanceApp_Unattended"], notAllowed: ["Elevation", "Windows unattended control"] },
+        { name: "INT-ROLE-RH-Unattended-Win", description: "" + BASELINE_BRAND + " PIM framework: Remote Help Windows unattended control remote sign-in (physical corporate devices). Behind approval and context c1.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_ManagedDevices_Read", "Microsoft.Intune_RemoteAssistanceApp_WindowsUnattended"], notAllowed: ["Elevation", "Android unattended control"] },
+        { name: "INT-ROLE-RH-Unattended-Android", description: "" + BASELINE_BRAND + " PIM framework: Remote Help Android unattended control (dedicated devices). Behind approval.", allowed: ["Microsoft.Intune_RemoteTasks_RequestRemoteAssistance", "Microsoft.Intune_RemoteAssistance_Read", "Microsoft.Intune_ManagedDevices_Read", "Microsoft.Intune_RemoteAssistanceApp_Unattended"], notAllowed: ["Elevation", "Windows unattended control"] },
       ],
       byProfile: {
         large: {
@@ -807,7 +807,7 @@ const PIM_BASELINE = {
   // only when every entry resolves. Mobile apps has no View reports action
   // (cloudfellows.dev, 28 Sep 2026: five ids of 2.0 were unknown there).
   intuneRoles: [
-    { name: "INT-ROLE-Regional-Ops", description: "CloudFellows PIM framework: regional second line. Act on the region's devices, assign central policies and apps to the region's groups; never author a policy, never touch roles, tags or tenant settings.",
+    { name: "INT-ROLE-Regional-Ops", description: "" + BASELINE_BRAND + " PIM framework: regional second line. Act on the region's devices, assign central policies and apps to the region's groups; never author a policy, never touch roles, tags or tenant settings.",
       allowed: [
         "Microsoft.Intune_ManagedDevices_Read", "Microsoft.Intune_ManagedDevices_Update", "Microsoft.Intune_ManagedDevices_Delete", "Microsoft.Intune_ManagedDevices_SetPrimaryUser", "Microsoft.Intune_ManagedDevices_ViewReports",
         "Microsoft.Intune_RemoteTasks_SyncDevice", "Microsoft.Intune_RemoteTasks_RebootNow", "Microsoft.Intune_RemoteTasks_SetDeviceName", "Remote tasks/Collect diagnostics", "Microsoft.Intune_RemoteTasks_Wipe", "Microsoft.Intune_RemoteTasks_Retire", "Microsoft.Intune_RemoteTasks_RotateBitLockerKeys", "Microsoft.Intune_RemoteTasks_RotateLocalAdminPassword", "Microsoft.Intune_RemoteTasks_RemoteLock", "Microsoft.Intune_RemoteTasks_LocateDevice", "Microsoft.Intune_RemoteTasks_EnableLostMode", "Microsoft.Intune_RemoteTasks_DisableLostMode",
@@ -822,7 +822,7 @@ const PIM_BASELINE = {
     // (read on cloudfellows.dev and gimi), so the first line held them with no approval. The first line of the framework is this
     // role: every permission of the built-in role (95 on cloudfellows.dev, 12 Oct 2026) except those two. Elevation and
     // unattended control are roles of the Remote Help module, behind approval.
-    { name: "INT-ROLE-HelpDesk", description: "CloudFellows PIM framework: first line. Everything the built-in Help Desk Operator does except Remote Help Elevation and Android unattended control, which are separate roles behind approval.",
+    { name: "INT-ROLE-HelpDesk", description: "" + BASELINE_BRAND + " PIM framework: first line. Everything the built-in Help Desk Operator does except Remote Help Elevation and Android unattended control, which are separate roles behind approval.",
       allowed: [
         "Microsoft.Intune_MobileApps_Read", "Microsoft.Intune_MobileApps_Assign", "Microsoft.Intune_DeploymentPlans_Read",
         "Microsoft.Intune_ManagedApps_Read", "Microsoft.Intune_ManagedApps_Assign", "Microsoft.Intune_ManagedApps_Wipe",

@@ -3,6 +3,7 @@
 // own failure scenarios (25 Sep 2026): each must give a precise finding, never
 // a false pass.
 // Run: node --test tools/pimbaseline.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

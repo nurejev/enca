@@ -1,5 +1,6 @@
 // PIM lenses on the carried-over tools and T49's Azure tab (js/pimlens.js), offline.
 // Run: node --test tools/pimlens.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

@@ -182,6 +182,26 @@ const PROMOTE = {
 
   items: [
     {
+      n: 398,
+      ws: "platform",
+      title: "🧬 The baselines are called Limon-IT again — the CA baseline and the PIM framework, the name in one place (BASELINE_BRAND in js/branding.js)",
+      tools: ["Baseline", "PIM baseline"],
+      builds: [33702],
+      risk: "low",
+      what: "js/branding.js gains BASELINE_BRAND = Limon-IT, the name the bundled baselines are published under; every display string that said CloudFellows for the CA baseline catalog or the PIM framework reads it (baseline.js label and author, Import, the E-Admins panel, Guided rollout, cagroups, gsa notes, the PIM-buddy heads, pimBaselineData label and the Intune role descriptions, pimrmau, intunerbac, pimplan, pimscript, pimcatalog). index.html carries the name as span.bb-name, filled by applyBranding. README says Limon-IT. Kept on purpose: the catalog id limonit, the E-Admins family key CloudFellows (baseline.js shared), isCloudFellows in cagroups, the data-rollout-action cloudfellows, the schema id cloudfellows-pim-config, the tenants CloudFellows and cloudfellows.dev, the R35 roadmap history. Tests read the name through tools/brand-global.cjs; tools/pim regenerated (name only).",
+      why: "Mihai, 27 Nov 2026: for now the baseline naming goes back from CloudFellows to Limon-IT; he chose both the CA baseline and the PIM framework, and one setting so switching back is one line. Low: display text and descriptions only, nothing compares on a name or a description.",
+      test: [
+        "Demo (?demo=1) or any tenant, 🧬 Baseline: the toolbar picker reads Baseline: Limon-IT | Joey Verlinden | SMB Basic, the summary card and ⬇ the Markdown gap report say Limon-IT; no CloudFellows anywhere on the screen.",
+        "A browser that saved CloudFellows as its active baseline before this build: the Limon-IT one is still active after reload (the id limonit did not change), and 📉 Drift watch still compares against its stored snapshot.",
+        "📥 Import → 🚨 E-Admins panel: the button reads a Limon-IT backup ZIP; Guided rollout's first card is titled Limon-IT with Choose ZIP.",
+        "02 PIM-buddy: 🧬 PIM baseline head, 📄 PIM documentation, 🚀 Deploy and the Intune tab say the Limon-IT PIM framework; 🚀 Deploy's WhatIf shows Limon-IT PIM framework in the descriptions and justifications it will write.",
+        "On a tenant deployed earlier (role descriptions still say CloudFellows PIM framework): the Intune custom roles still read Match, not Differs.",
+        "Help: the Baseline section and the PIM sections say Limon-IT; the R35 roadmap card still tells the history (Limon-IT, then CloudFellows).",
+        "The tenants keep their names: the ENCA access list still shows CloudFellows and CloudFellows (dev), and the baseline tenant is still cloudfellows.dev.",
+        "Switch test: set BASELINE_BRAND to CloudFellows in js/branding.js locally, reload: every place above follows; set it back."
+      ],
+    },
+    {
       n: 395,
       ws: "ca",
       requires: [394],

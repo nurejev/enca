@@ -4,11 +4,12 @@
 // looked up once, so the Design picker narrows without a second read.
 // No credentials, external packages or network.
 // Run: node --test tools/cagroups-design.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const ctx = vm.createContext({ console });
+const ctx = vm.createContext(Object.assign({ console }, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
 vm.runInContext(fs.readFileSync(path.join(root, 'js/groupsview.js'), 'utf8') + ';globalThis.GroupsView = GroupsView;', ctx);
 const row = (name) => ({ name, status: 'missing', sources: ['PIM framework'], id: null, refs: { include: [], exclude: [] }, refCount: 0, members: null, memberTotal: null, basis: 'pim' });
 
@@ -25,7 +26,7 @@ test('without the designs hook there is no design badge', () => {
 });
 
 test('the three designs together name more groups than any one of them', () => {
-  const c2 = vm.createContext({ console, window: {} });
+  const c2 = vm.createContext(Object.assign({ console, window: {} }, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   for (const f of ['js/pimBaselineData.js', 'js/pimmodules.js', 'js/pimbaseline.js']) vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c2);
   vm.runInContext('globalThis.__pb = PIM_BASELINE; globalThis.__pbl = PimBaseline;', c2);
   const ids = Object.keys(c2.__pb.profiles);

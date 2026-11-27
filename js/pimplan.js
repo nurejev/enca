@@ -256,7 +256,7 @@ const PimPlan = (() => {
   }
   // The eligibility request body for a principal at a scope.
   function eligibility({ principalId, roleDefinitionId, scope, duration, justification, permanent }) {
-    return { action: "adminAssign", principalId, roleDefinitionId, directoryScopeId: scope || "/", justification: justification || "CloudFellows PIM framework", scheduleInfo: { expiration: permanent ? { type: "noExpiration" } : { type: "afterDuration", duration: duration || "P365D" } } };
+    return { action: "adminAssign", principalId, roleDefinitionId, directoryScopeId: scope || "/", justification: justification || "" + BASELINE_BRAND + " PIM framework", scheduleInfo: { expiration: permanent ? { type: "noExpiration" } : { type: "afterDuration", duration: duration || "P365D" } } };
   }
   const mailNickname = (n) => String(n).replace(/[^A-Za-z0-9]/g, "").toLowerCase().slice(0, 60) || "pimgroup";
 

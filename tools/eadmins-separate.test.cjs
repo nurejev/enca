@@ -8,6 +8,7 @@
 // a backup ZIP they may not even be in.
 // No credentials, external packages or network.
 // Run: node --test tools/eadmins-separate.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -21,7 +22,7 @@ function world() {
   const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, URL, structuredClone, JSON, Date, Math, encodeURIComponent, decodeURIComponent, setTimeout, toolHeadTail: () => '',
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)) }, document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup }, AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, Brand: { generatedBy: () => 'ENCA' } };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['groupTemplates.js', 'baselineData.js', 'baselineJoeyData.js', 'joeyPlusData.js', 'baselineSmbData.js', 'eadminsData.js', 'baseline.js', 'import.js']
     .map((f) => read(f)).join('\n;\n');
   vm.runInContext(`${src}\n;globalThis.B = Baseline; globalThis.CF = BASELINE; globalThis.S = BASELINE_SMB; globalThis.I = Importer; globalThis.EA = E_ADMINS;`, box);

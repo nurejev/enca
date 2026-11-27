@@ -254,7 +254,7 @@ const IntuneRbac = (() => {
     res.items.filter((i) => i.kind === "tag").forEach((t) => {
       if (t.id) tagRef[t.name] = t.id;
       if (t.status === "missing" && take(`tag:${t.name}`)) {
-        PimPlan.add(P, { key: `tag:${t.name}`, method: "POST", url: `${BETA}/deviceManagement/roleScopeTags`, produces: `tag:${t.name}`, needs: W, section: "intune", summary: `create Intune scope tag ${t.name}`, body: { displayName: t.name, description: `CloudFellows PIM framework${t.where !== "central" ? `: ${t.where}` : ""}` } });
+        PimPlan.add(P, { key: `tag:${t.name}`, method: "POST", url: `${BETA}/deviceManagement/roleScopeTags`, produces: `tag:${t.name}`, needs: W, section: "intune", summary: `create Intune scope tag ${t.name}`, body: { displayName: t.name, description: `${BASELINE_BRAND} PIM framework${t.where !== "central" ? `: ${t.where}` : ""}` } });
         tagRef[t.name] = `{{tag:${t.name}}}`;
         const from = t.autoAssignFrom ? ref(t.autoAssignFrom) : null;
         if (t.autoAssignFrom && from) PimPlan.add(P, { key: `tagassign:${t.name}`, method: "POST", url: `${BETA}/deviceManagement/roleScopeTags/{{tag:${t.name}}}/assign`, needs: W, section: "intune", summary: `auto-assign ${t.name} from ${t.autoAssignFrom}`, body: { assignments: [target(from)] } });
@@ -285,7 +285,7 @@ const IntuneRbac = (() => {
       if ([...mem, ...scp, ...tags].some((x) => !x)) { P.findings.push(`${a.name} (${s.role}): left out — a member, scope group or tag it names does not exist and is not planned`); return; }
       PimPlan.add(P, { key: `intassign:${a.key}`, method: "POST", url: `${BETA}/deviceManagement/roleAssignments`, needs: W, section: "intune", summary: `create Intune assignment ${a.name}: ${s.role} · members ${s.members.join(", ")} · ${s.scopeType === "resourceScope" ? `scope ${s.scopeGroups.join(", ")}` : SCOPE_TXT[s.scopeType]} · tags ${s.tags.join(", ")}`,
         roleName: builtIn,
-        body: { "@odata.type": "#microsoft.graph.deviceAndAppManagementRoleAssignment", displayName: s.name, description: `CloudFellows PIM framework${s.where !== "central" ? `: ${s.where}` : ""}`, members: mem, resourceScopes: s.scopeType === "resourceScope" ? scp : [], scopeType: s.scopeType, roleScopeTagIds: tags, "roleDefinition@odata.bind": rref.startsWith("builtin:") ? rref : `${BETA}/deviceManagement/roleDefinitions/${rref}` } });
+        body: { "@odata.type": "#microsoft.graph.deviceAndAppManagementRoleAssignment", displayName: s.name, description: `${BASELINE_BRAND} PIM framework${s.where !== "central" ? `: ${s.where}` : ""}`, members: mem, resourceScopes: s.scopeType === "resourceScope" ? scp : [], scopeType: s.scopeType, roleScopeTagIds: tags, "roleDefinition@odata.bind": rref.startsWith("builtin:") ? rref : `${BETA}/deviceManagement/roleDefinitions/${rref}` } });
     });
     return P;
   }

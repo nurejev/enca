@@ -131,7 +131,7 @@ const PimRmau = (() => {
       let auRef = u.id;
       if (u.status === "missing" && unitSel) {
         PimPlan.add(P, { key: `au:${u.name}`, method: "POST", url: `${PimPlan.V1}/directory/administrativeUnits`, produces: `au:${u.name}`, needs: ["AdministrativeUnit.ReadWrite.All"], section: "units", summary: `create restricted unit ${u.name}`,
-          body: { displayName: u.name, description: `CloudFellows PIM framework: ${u.holds}`.slice(0, 1024), isMemberManagementRestricted: true } });
+          body: { displayName: u.name, description: `${BASELINE_BRAND} PIM framework: ${u.holds}`.slice(0, 1024), isMemberManagementRestricted: true } });
         auRef = `{{au:${u.name}}}`;
       }
       u.scoped.forEach((s) => {
@@ -143,7 +143,7 @@ const PimRmau = (() => {
         const dur = PimPlan.eligibilityDuration((d.policies || {})[s.role], "P365D");
         if (dur.capped) P.findings.push(`${s.role} allows eligibility for at most ${dur.duration}; ${s.group} gets that`);
         PimPlan.add(P, { key: `elig:${s.role}:${s.group}:${u.name}`, kind: "request", url: `${PimPlan.V1}/roleManagement/directory/roleEligibilityScheduleRequests`, needs: ["RoleManagement.ReadWrite.Directory"], section: "scoped", summary: `${s.group} eligible for ${s.role} at ${u.name} (${dur.duration})`,
-          body: PimPlan.eligibility({ principalId: s.groupId, roleDefinitionId: rid, scope: `/administrativeUnits/${auRef}`, duration: dur.duration, justification: `CloudFellows PIM framework: ${s.group} carries ${s.role} in ${u.name}` }) });
+          body: PimPlan.eligibility({ principalId: s.groupId, roleDefinitionId: rid, scope: `/administrativeUnits/${auRef}`, duration: dur.duration, justification: `${BASELINE_BRAND} PIM framework: ${s.group} carries ${s.role} in ${u.name}` }) });
       });
     });
     res.violations.forEach((v) => {

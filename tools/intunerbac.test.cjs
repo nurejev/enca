@@ -1,5 +1,6 @@
 // 📱 T53 Intune RBAC (js/intunerbac.js), offline, against the demo tenant.
 // Run: node --test tools/intunerbac.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

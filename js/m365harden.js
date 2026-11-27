@@ -775,7 +775,7 @@ const M365Harden = (() => {
       const bad = other.length + Math.max(0, permGA.length - 2);
       return { st: bad ? "fail" : spNoEnd.length ? "part" : "pass", now: `${perm.length} standing user/group assignment${perm.length === 1 ? "" : "s"} (${permGA.length} GA)${spNoEnd.length ? ` · ${spNoEnd.length} service principal${spNoEnd.length === 1 ? "" : "s"} without end date` : ""}`,
         items: [...other, ...permGA].map((i) => `${(i.principal || {}).displayName || i.principalId} — ${priv.get(i.roleDefinitionId)}`).concat(spNoEnd.map((i) => `${(i.principal || {}).displayName || i.principalId} (service principal) — ${priv.get(i.roleDefinitionId)}`)) }; },
-    go: "02 PIM-buddy → 🎖 Roles converts standing assignments to eligible; the CloudFellows PIM framework does it for the whole tenant." });
+    go: "02 PIM-buddy → 🎖 Roles converts standing assignments to eligible; the " + BASELINE_BRAND + " PIM framework does it for the whole tenant." });
   const reviewOk = (d, roleId) => {
     const s = d.settings || {}, rec = s.recurrence || {}, pat = lc((rec.pattern || {}).type), rng = lc((rec.range || {}).type);
     const scopeTxt = JSON.stringify(d.scope || {}) + JSON.stringify(d.instanceEnumerationScope || {});
@@ -798,7 +798,7 @@ const M365Harden = (() => {
       const s = (d.rule || {}).setting || {}; const ap = ((s.approvalStages || [])[0] || {}).primaryApprovers || [];
       return { st: s.isApprovalRequired && ap.length ? "pass" : "fail", now: s.isApprovalRequired ? `approval on · ${ap.length} approver${ap.length === 1 ? "" : "s"}` : "no approval" }; },
     fix: { scopes: [W.pim], role: "Privileged Role Administrator", input: { kind: "group", label: "Approvers (a group)" },
-      impact: `Activating ${roleName} in PIM waits for an approver from the group you pick (single stage, one day). Break-glass accounts hold the role permanently and do not activate, so they are not affected. On a tenant that follows the CloudFellows PIM framework this is the same rule 02 PIM-buddy deploys — compare there first.`,
+      impact: `Activating ${roleName} in PIM waits for an approver from the group you pick (single stage, one day). Break-glass accounts hold the role permanently and do not activate, so they are not affected. On a tenant that follows the ${BASELINE_BRAND} PIM framework this is the same rule 02 PIM-buddy deploys — compare there first.`,
       back: "PATCH the approval rule back from the snapshot.",
       ops: (S, input) => { const d = S[key].data, rule = d.rule || {};
         return [op({ method: "PATCH", url: `${V1}/policies/roleManagementPolicies/${d.policyId}/rules/Approval_EndUser_Assignment`, source: key, seed: () => ({ "@odata.type": "#microsoft.graph.unifiedRoleManagementPolicyApprovalRule", id: "Approval_EndUser_Assignment", target: clone(rule.target || {}) }),

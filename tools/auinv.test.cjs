@@ -1,4 +1,5 @@
 // js/auinv.js — 🛡 Administrative units, the inventory (T27 2.0, 32435).
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs"), path = require("node:path");

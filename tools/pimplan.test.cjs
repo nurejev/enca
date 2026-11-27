@@ -4,6 +4,7 @@
 // rule-by-rule PATCHes, deferred membership policies, nothing run that
 // depends on a create that did not happen.
 // Run: node --test tools/pimplan.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

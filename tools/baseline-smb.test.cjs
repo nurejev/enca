@@ -2,6 +2,7 @@
 // place among the catalogs, the security-defaults switch it feeds, and the
 // import of ENCA's own copy into a fake tenant. No credentials, external
 // packages or network. Run: node --test tools/baseline-smb.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -56,7 +57,7 @@ function world(opts = {}) {
   const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, URL, TextDecoder, structuredClone, JSON, Date, Math, encodeURIComponent, decodeURIComponent, setTimeout, toolHeadTail: () => "",
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)) }, document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup }, AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, Graph, Assign };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['groupTemplates.js', 'baselineData.js', 'baselineJoeyData.js', 'baselineSmbData.js', 'baseline.js', 'import.js', 'secdefaults.js']
     .map((f) => read(f)).join('\n;\n');
   vm.runInContext(`${src}\n;globalThis.I = Importer; globalThis.B = Baseline; globalThis.S = BASELINE_SMB; globalThis.SD = SecDefaults;`, box);
@@ -241,7 +242,7 @@ test('32817 under SMB Basic the CA-number blocks are its sections — in the Pol
   const ls = new Map();
   const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, JSON, Date, Math, structuredClone, encodeURIComponent, decodeURIComponent,
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)) }, document: { dispatchEvent() {}, createElement: () => ({}) }, CustomEvent: class {} };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['render.js', 'baselineData.js', 'baselineJoeyData.js', 'baselineSmbData.js', 'baseline.js'].map((f) => read(f)).join('\n;\n');
   vm.runInContext(`${src}\n;globalThis.R = Render; globalThis.B = Baseline;`, box);
   const { R, B } = box;
@@ -259,7 +260,7 @@ test('32817 gap matrix under SMB Basic: sections, not CloudFellows personas — 
     const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, JSON, Math, Date, Array, Object, Number, String, RegExp, Error,
       Render: { caGroup }, Brand: { generatedBy: () => '' }, toolHead: () => '',
       Baseline: { activeCatalogId: () => active } };
-    vm.createContext(box);
+    vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
     vm.runInContext(`${read('gapcheck.js')}\n;globalThis.G = GapCheck;`, box);
     const { S } = world();
     const raws = S.bundle().policies.map((p, i) => ({ ...p, id: `p${i}`, state: 'enabled' }));
@@ -344,7 +345,7 @@ test('ENCA\'s own checks on SMB Basic: 🛡 Bypass & Swiss cheese and 📘 MS Le
   const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, JSON, Date, Math, structuredClone, encodeURIComponent, decodeURIComponent, Array, Object, Number, String, RegExp, Error,
     Render: { caGroup }, Brand: { generatedBy: () => '' }, toolHead: () => '',
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)) }, document: { dispatchEvent() {} }, CustomEvent: class {} };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['baselineData.js', 'baselineJoeyData.js', 'baselineSmbData.js', 'baseline.js', 'gapcheck.js', 'mslearn.js'].map((f) => read(f)).join('\n;\n');
   vm.runInContext(`${src}\n;Baseline.setActive('smb'); globalThis.G = GapCheck; globalThis.M = MSLearn; globalThis.S = BASELINE_SMB;`, box);
   const { G, M, S } = box;
@@ -382,7 +383,7 @@ test('1.0.4 CA009: app protection on iOS and Android, with the exclusions it nee
 
 test('📘 the new MS Learn check: app protection on all resources without Azure Credential Configuration Endpoint Service is a finding, with a fix', () => {
   const box = { console, Set, Map, JSON, Math, Date, Array, Object, Number, String, RegExp, Error };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   vm.runInContext("const Baseline = undefined; function toolHead(){ return ''; }", box);
   vm.runInContext(read('mslearn.js') + '\n;globalThis.M = MSLearn;', box);
   const { M } = box;
@@ -399,7 +400,7 @@ test('📘 the new MS Learn check: app protection on all resources without Azure
 
 test('33005: CAB-SEC-U-TeamsSharedDevices is created dynamic on the CloudFellows rule — the same rule 📞 Teams devices and the template carry', async () => {
   const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, JSON, Date, Math, structuredClone, Array, Object, Number, String, RegExp, Error, encodeURIComponent, decodeURIComponent };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   vm.runInContext(read('groupTemplates.js') + '\n;' + read('baselineSmbData.js') + '\n;globalThis.S = BASELINE_SMB; globalThis.T = GROUP_TEMPLATES;', box);
   const g = box.S.bundle().groups.find((x) => x.displayName === 'CAB-SEC-U-TeamsSharedDevices');
   const tpl = box.T.find((x) => x.displayName === 'CAB-SEC-U-TeamsSharedDevices');

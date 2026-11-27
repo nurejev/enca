@@ -29,6 +29,14 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 33702, date: "2026-11-27", title: "The baselines are called Limon-IT again",
+    items: [
+      { kind: "improved", tool: "Baseline", text: "For now the bundled Conditional Access baseline is published as the Limon-IT baseline again, as it was until beta 25151. The baseline picker, the summary card, the Markdown gap report, Import and its E-Admins panel, Guided rollout and the Help text all say Limon-IT. The catalog itself and every version in it are unchanged, and so are the CAB-SEC / CAD-SEC group names — only the name it goes by." },
+      { kind: "improved", tool: "PIM baseline", text: "The PIM framework is the Limon-IT PIM framework — on every PIM-buddy screen, in the handover and the plan script, and in the descriptions 🚀 Deploy writes into a tenant. Nothing compares a description, so a tenant deployed under the old name still reads Match." },
+      { kind: "improved", tool: "General", text: "The name lives in ONE place, BASELINE_BRAND in js/branding.js, so switching it later is a one-line change. Identifiers do not follow it: the catalog id stays limonit (saved choices and Drift watch snapshots keep matching) and the tenants CloudFellows and cloudfellows.dev keep their names." },
+    ],
+  },
+  {
     build: 33701, date: "2026-11-26", title: "Production is build 336 (v2.0.14)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 336, ENCA v2.0.14: 🕵 Who is … to CA 1.7.0 from beta 33607 and 33608 — the 🌐 IP addresses card for a user, 🤖 A service principal as the fourth subject, and the 🛡 Read identity risk fix. The 📊 Deployment dashboard work of 33601–33606 stays on beta. This channel moves to cycle 337 (v2.0.15-beta.N)." },

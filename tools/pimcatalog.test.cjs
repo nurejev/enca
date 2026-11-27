@@ -2,6 +2,7 @@
 // the proposal puts each value where the catalog keeps it, and the edit of
 // js/pimBaselineData.js changes exactly those values and nothing else.
 // Run: node --test tools/pimcatalog.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

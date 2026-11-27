@@ -18,6 +18,7 @@
 //   regions.cloudfellows.dev.json     the same, as ENCA's regions file
 //   pim-roles.json                    every framework role's template id and former
 //                                     names — the scripts match built-in roles on it
+require("../brand-global.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..", "..");

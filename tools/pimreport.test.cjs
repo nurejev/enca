@@ -4,6 +4,7 @@
 // to an empty group, the baseline tenant carrying every profile, and the
 // export carrying its picture inside the file.
 // Run: node --test tools/pimreport.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

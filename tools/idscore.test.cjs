@@ -1,4 +1,5 @@
 // js/idscore.js — the Entra Identity Secure Score tab and dashboard pieces.
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs"), path = require("node:path");
