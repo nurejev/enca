@@ -1,10 +1,10 @@
 {
  "schema": "enca-learn-feed/1",
- "generated": "2026-11-23T04:24:41.244Z",
+ "generated": "2026-11-30T04:25:33.367Z",
  "windowDays": 60,
  "source": {
   "repo": "MicrosoftDocs/entra-docs",
-  "head": "3413d1589f",
+  "head": "9a99e0c869",
   "paths": [
    "identity/conditional-access/",
    "id-protection/",
@@ -14,13 +14,41 @@
   ]
  },
  "counts": {
-  "docs": 29,
-  "newDocs": 5,
-  "substantive": 17,
+  "docs": 25,
+  "newDocs": 4,
+  "substantive": 14,
   "watched": 17,
   "unwatched": 5
  },
  "docs": [
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/concept-identity-protection-unified-risk",
+   "path": "docs/id-protection/concept-identity-protection-unified-risk.md",
+   "title": "Unified user risk signals in Microsoft Entra ID Protection",
+   "kind": "changed",
+   "lastChange": "2026-11-23T12:44:17-05:00",
+   "lines": 24,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "296f875b8a",
+     "date": "2026-11-23T12:44:17-05:00",
+     "subject": "Rename unified risk signals to unified user risk signals (#14909)",
+     "add": 11,
+     "del": 11,
+     "bulk": false
+    },
+    {
+     "sha": "fb3cbd9035",
+     "date": "2026-10-06T10:34:14-05:00",
+     "subject": "Remove straggler ms.author and author fields for MSec files (#14465)",
+     "add": 0,
+     "del": 2,
+     "bulk": true
+    }
+   ]
+  },
   {
    "url": "https://learn.microsoft.com/entra/id-protection/concept-identity-protection-risks",
    "path": "docs/id-protection/concept-identity-protection-risks.md",
@@ -451,9 +479,9 @@
    "title": "Token Protection Deployment Guide - Windows",
    "kind": "changed",
    "lastChange": "2026-11-02T12:53:04-08:00",
-   "lines": 10,
+   "lines": 2,
    "bulkOnly": false,
-   "minor": false,
+   "minor": true,
    "commits": [
     {
      "sha": "9bd474d0ff",
@@ -461,14 +489,6 @@
      "subject": "Clarify Office perpetual client support for Token Protection",
      "add": 1,
      "del": 1,
-     "bulk": false
-    },
-    {
-     "sha": "669e5943d6",
-     "date": "2026-09-24T11:26:07-07:00",
-     "subject": "Update deployment-guide-token-protection-windows.md (#14422)",
-     "add": 6,
-     "del": 2,
      "bulk": false
     }
    ]
@@ -539,7 +559,7 @@
    "title": "Secure autonomous agents with Conditional Access",
    "kind": "changed",
    "lastChange": "2026-10-07T12:26:12-04:00",
-   "lines": 274,
+   "lines": 11,
    "bulkOnly": false,
    "minor": false,
    "commits": [
@@ -566,14 +586,6 @@
      "add": 3,
      "del": 2,
      "bulk": false
-    },
-    {
-     "sha": "eb917151ba",
-     "date": "2026-09-30T12:17:39-04:00",
-     "subject": "Reframe Conditional Access for agents guidance to a scenario-based pattern (#13987)",
-     "add": 90,
-     "del": 173,
-     "bulk": false
     }
    ]
   },
@@ -583,7 +595,7 @@
    "title": "Conditional Access for Agents in Microsoft Entra",
    "kind": "changed",
    "lastChange": "2026-10-06T11:34:14-04:00",
-   "lines": 105,
+   "lines": 10,
    "bulkOnly": false,
    "minor": false,
    "commits": [
@@ -608,114 +620,6 @@
      "date": "2026-10-05T11:26:47-04:00",
      "subject": "  Clarify: OBO agent traffic is not included in a policy that targets agent identities.",
      "add": 1,
-     "del": 1,
-     "bulk": false
-    },
-    {
-     "sha": "eb917151ba",
-     "date": "2026-09-30T12:17:39-04:00",
-     "subject": "Reframe Conditional Access for agents guidance to a scenario-based pattern (#13987)",
-     "add": 59,
-     "del": 36,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/id-protection/concept-identity-protection-unified-risk",
-   "path": "docs/id-protection/concept-identity-protection-unified-risk.md",
-   "title": "Unified risk signals in Microsoft Entra ID Protection",
-   "kind": "changed",
-   "lastChange": "2026-10-06T10:34:14-05:00",
-   "lines": 2,
-   "bulkOnly": true,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "fb3cbd9035",
-     "date": "2026-10-06T10:34:14-05:00",
-     "subject": "Remove straggler ms.author and author fields for MSec files (#14465)",
-     "add": 0,
-     "del": 2,
-     "bulk": true
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-target-agent-identities",
-   "path": "docs/identity/conditional-access/howto-target-agent-identities.md",
-   "title": "Target agents in Microsoft Entra Conditional Access policies",
-   "kind": "changed",
-   "lastChange": "2026-09-30T12:17:39-04:00",
-   "lines": 40,
-   "bulkOnly": false,
-   "minor": false,
-   "commits": [
-    {
-     "sha": "eb917151ba",
-     "date": "2026-09-30T12:17:39-04:00",
-     "subject": "Reframe Conditional Access for agents guidance to a scenario-based pattern (#13987)",
-     "add": 19,
-     "del": 21,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-agent-user",
-   "path": "docs/identity/conditional-access/policy-agent-user.md",
-   "title": "Secure agent users with Microsoft Entra Conditional Access",
-   "kind": "new",
-   "lastChange": "2026-09-30T12:17:39-04:00",
-   "lines": 136,
-   "bulkOnly": false,
-   "minor": false,
-   "commits": [
-    {
-     "sha": "eb917151ba",
-     "date": "2026-09-30T12:17:39-04:00",
-     "subject": "Reframe Conditional Access for agents guidance to a scenario-based pattern (#13987)",
-     "add": 136,
-     "del": 0,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-device-unknown-unsupported",
-   "path": "docs/identity/conditional-access/policy-all-users-device-unknown-unsupported.md",
-   "title": "Block unsupported platforms with Conditional Access",
-   "kind": "changed",
-   "lastChange": "2026-09-28T10:52:14-05:00",
-   "lines": 3,
-   "bulkOnly": false,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "6bb96182e7",
-     "date": "2026-09-28T10:52:14-05:00",
-     "subject": "Add warning about device platform condition usage (#2111)",
-     "add": 2,
-     "del": 1,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions",
-   "path": "docs/identity/conditional-access/concept-conditional-access-conditions.md",
-   "title": "How to Use Conditions in Conditional Access Policies",
-   "kind": "changed",
-   "lastChange": "2026-09-28T10:50:57-05:00",
-   "lines": 3,
-   "bulkOnly": false,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "b86e263a1b",
-     "date": "2026-09-28T10:50:57-05:00",
-     "subject": "Enhance device platform section with security note (#2112)",
-     "add": 2,
      "del": 1,
      "bulk": false
     }
@@ -946,14 +850,14 @@
    "path": "docs/identity/authentication/how-to-enable-authenticator-passkey.md",
    "title": "Enable and support passkeys in Authenticator for Microsoft Entra ID",
    "last": {
-    "sha": "9b1cf01ca2",
-    "date": "2026-11-17T09:33:12-08:00",
-    "subject": "Clarify Authenticator minimum versions for passkey registration workaround"
+    "sha": "8e09d5b106",
+    "date": "2026-11-23T09:19:58-08:00",
+    "subject": "Update Authenticator credential registration availability to Jan 2027"
    },
    "lastSubstantive": {
-    "sha": "9b1cf01ca2",
-    "date": "2026-11-17T09:33:12-08:00",
-    "subject": "Clarify Authenticator minimum versions for passkey registration workaround"
+    "sha": "8e09d5b106",
+    "date": "2026-11-23T09:19:58-08:00",
+    "subject": "Update Authenticator credential registration availability to Jan 2027"
    }
   },
   "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation": {
@@ -1159,7 +1063,7 @@
    "kind": "alert",
    "title": "Enable and support passkeys in Authenticator for Microsoft Entra ID",
    "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-enable-authenticator-passkey",
-   "since": "2026-11-17T09:33:12-08:00",
+   "since": "2026-11-23T09:19:58-08:00",
    "checks": [
     "authenticator-passkey-app-protection"
    ]
@@ -1224,14 +1128,6 @@
    "title": "Migrate Conditional Access policies to a policy plan (preview)",
    "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan",
    "since": "2026-10-26T11:13:59-04:00",
-   "checks": []
-  },
-  {
-   "key": "doc:docs/identity/conditional-access/policy-agent-user.md",
-   "kind": "new",
-   "title": "Secure agent users with Microsoft Entra Conditional Access",
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-agent-user",
-   "since": "2026-09-30T12:17:39-04:00",
    "checks": []
   },
   {
