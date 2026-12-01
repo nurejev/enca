@@ -29,6 +29,13 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 33703, date: "2026-12-01", title: "Scoped administrators are eligible when the tenant has PIM",
+    items: [
+      { kind: "improved", tool: "Administrative units", text: "On a tenant with Entra ID P2 or Entra ID Governance, a scoped administrator of an administrative unit is now made ELIGIBLE for the role at that unit's scope through PIM, instead of holding it permanently. The administrator activates it when the members need changing. This applies wherever the tool grants one: the 👤 grant on a unit card, 👤 Grant across units, creating the persona units (you are scoped to each new unit), creating units from Import, and the ⑥ Protect flow. The eligibility has no end date, or one year when the tenant's PIM settings for that role forbid permanent eligibility. Without P2 or Governance the grant stays permanently active, as before." },
+      { kind: "improved", tool: "Administrative units", text: "A unit card lists eligible grants next to the active ones, tagged eligible or active, so a unit whose only administrator is eligible no longer reads as a unit nobody can manage. ✕ removes an eligible assignment as well as an active one." },
+    ],
+  },
+  {
     build: 33702, date: "2026-11-27", title: "The baselines are called Limon-IT again",
     items: [
       { kind: "improved", tool: "Baseline", text: "For now the bundled Conditional Access baseline is published as the Limon-IT baseline again, as it was until beta 25151. The baseline picker, the summary card, the Markdown gap report, Import and its E-Admins panel, Guided rollout and the Help text all say Limon-IT. The catalog itself and every version in it are unchanged, and so are the CAB-SEC / CAD-SEC group names — only the name it goes by." },

@@ -301,7 +301,7 @@ const Rmau = (() => {
       let status;
       if (res) {
         if (!res.ok) status = `FAILED — ${mdCell(res.error)}`;
-        else if (res.adminOk) status = `created — ${mdCell(res.admin)} scoped as administrator`;
+        else if (res.adminOk) status = `created — ${mdCell(res.admin)} scoped as administrator${res.adminMode && res.adminMode !== "active" ? ` (${res.adminMode}, PIM)` : ""}`;
         else if (res.adminError) status = `created — scoped administrator NOT granted: ${mdCell(res.adminError)}`;
         else status = "created";
       } else {

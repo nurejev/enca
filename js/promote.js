@@ -182,6 +182,24 @@ const PROMOTE = {
 
   items: [
     {
+      n: 399,
+      ws: "platform",
+      title: "🛡 Administrative units — scoped administrators are PIM-eligible at the unit scope when the tenant has Entra ID P2 or ID Governance",
+      tools: ["Administrative units"],
+      builds: [33703],
+      risk: "medium",
+      what: "js/app.js: rmauPimOn() (readCapabilities: p2 or governance, an unreadable licence counts as no PIM) and rmauGrantScoped(auId, roleTemplateId, principalId, opt), which posts roleEligibilityScheduleRequests adminAssign with directoryScopeId /administrativeUnits/<id> and noExpiration (afterDuration P365D on an ExpirationRule refusal), or the old scopedRoleMembers grant without PIM; RoleAssignmentExists maps to the existing already-holds wording. All six grant paths use it: imAuCreate, rmauGrantAdmins (⑥ Protect / T20), the persona baseline create, ruBulkAdminRun, ruGrantAdmins and ruGrantAdmin; the directory role is only activated on the active path. ruLoadDetail reads roleEligibilitySchedules at the unit scope on a PIM tenant (filter, client-side fallback) and merges them into the card's scoped list tagged eligible; a new ✕ (data-rueligrm) removes with adminRemove. rmau.js: the baseline report notes eligible on the created row. Help li, changelog, TOOL_VERSIONS 2.2.0.",
+      why: "Mihai, 1 Dec 2026: the RMAU in ENCA should add the scoped admin as eligible if P2 is available. PIM needs Entra ID P2 or Entra ID Governance (MS Learn, Entra licensing). Medium: it changes what a write puts in the tenant — an eligible admin has to activate before managing the members, and a created unit's creator is eligible rather than active.",
+      test: [
+        "P2 tenant (devcf), 🛡 Administrative units, a restricted unit card: grant yourself Groups Administrator → toast says granted as eligible (PIM); the card shows you with the eligible tag; Entra → PIM → Entra roles → Eligible assignments shows Groups Administrator at that unit's scope, end date Permanent.",
+        "Same card: ✕ on the eligible row → removed; PIM no longer lists it after the refresh (wait 5 minutes after the grant — PIM refuses to remove an assignment younger than that).",
+        "👤 Grant across units with two people on two units → four grants, each line says eligible.",
+        "Create a missing persona unit from the baseline checklist on a P2 tenant → the log says you are scoped to it (eligible — activate in PIM before managing its members) and the Markdown report row says (eligible, PIM).",
+        "A tenant WITHOUT P2 or ID Governance: the same grant is active, the card shows the active tag, nothing is requested from PIM.",
+        "A role whose PIM settings forbid permanent eligibility: the grant succeeds as eligible for one year and the toast says so.",
+      ],
+    },
+    {
       n: 398,
       ws: "platform",
       title: "🧬 The baselines are called Limon-IT again — the CA baseline and the PIM framework, the name in one place (BASELINE_BRAND in js/branding.js)",

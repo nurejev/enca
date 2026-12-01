@@ -4998,8 +4998,9 @@
     else {
       try { me = await Graph.gget("/me?$select=id,displayName,userPrincipalName"); }
       catch (e) { say(`<div style="color:var(--off)">Could not read your own account (${esc(e.message || e)}) — units will be created with no scoped administrator.</div>`); }
-      if (me) { try { role = await ensureDirectoryRole(GROUPS_ADMIN_TEMPLATE); } catch (e) { roleErr = e.message || String(e); } }
+      if (me) { try { if (!(await rmauPimOn())) role = await ensureDirectoryRole(GROUPS_ADMIN_TEMPLATE); } catch (e) { roleErr = e.message || String(e); } }
     }
+    const pim = me ? await rmauPimOn() : false;
 
     const results = [];
     for (const r of picked) {
@@ -5013,9 +5014,9 @@
         if (me) {
           try {
             if (roleErr) throw new Error(roleErr);
-            if (!isDemo) await Graph.gpost(`/administrativeUnits/${au.id}/scopedRoleMembers`, { roleId: role.id, roleMemberInfo: { id: me.id } });
-            res.adminOk = true;
-            say(`<div>&nbsp;&nbsp;✓ ${esc(me.userPrincipalName)} scoped as Groups Administrator</div>`);
+            const mode = await rmauGrantScoped(au.id, GROUPS_ADMIN_TEMPLATE, me.id, { pim, role });
+            res.adminOk = true; res.adminMode = mode;
+            say(`<div>&nbsp;&nbsp;✓ ${esc(me.userPrincipalName)} scoped as Groups Administrator${rmauHow(mode)}</div>`);
           } catch (e) {
             res.adminError = e.message || String(e);
             say(`<div style="color:var(--off)">&nbsp;&nbsp;✗ scoped administrator NOT granted — ${esc(res.adminError)}. Groups placed here will be manageable by nobody until one is.</div>`);
@@ -6408,6 +6409,52 @@ max@contoso.com,"Global, DevOps"</pre>
     if (found) return found;
     throw new Error(`The directory role ${roleTemplateId} could not be resolved or activated.`);
   }
+
+  // 33703 — a scoped administrator of an administrative unit is made ELIGIBLE
+  // (PIM, scoped to the unit) when the tenant can use PIM, and only falls back
+  // to the permanent scopedRoleMembers grant when it cannot. PIM needs Entra ID
+  // P2 or Entra ID Governance (learn.microsoft.com/entra/fundamentals/licensing
+  // #microsoft-entra-privileged-identity-management); the evidence is the same
+  // /subscribedSkus read as everywhere else (readCapabilities, cached 60 s).
+  // An unreadable licence counts as NO PIM: an active grant on a P2 tenant is a
+  // weaker outcome, an eligibility request on a tenant without PIM is a failure
+  // that leaves the vault with nobody.
+  async function rmauPimOn() {
+    try { const c = await readCapabilities(); return c.p2 === true || c.governance === true; }
+    catch { return false; }
+  }
+  const RMAU_ELIG_URL = "https://graph.microsoft.com/v1.0/roleManagement/directory/roleEligibilityScheduleRequests";
+  // Returns "eligible" or "active" — what was actually made. opt: { pim, role
+  // (the activated directory role, for the active path), scopes, justification }.
+  // Built-in role definition ids ARE the template ids, so roleTemplateId goes
+  // in as roleDefinitionId unchanged. A tenant whose role settings forbid
+  // permanent eligibility (ExpirationRule) gets one year, the longest the
+  // default rule allows, and the caller is told so through the return value.
+  async function rmauGrantScoped(auId, roleTemplateId, principalId, opt = {}) {
+    const pim = opt.pim !== undefined ? opt.pim : await rmauPimOn();
+    if (isDemo) return pim ? "eligible" : "active";
+    if (pim) {
+      const body = (expiration) => ({ action: "adminAssign",
+        justification: opt.justification || "ENCA: scoped administrator of an administrative unit",
+        principalId, roleDefinitionId: roleTemplateId, directoryScopeId: `/administrativeUnits/${auId}`,
+        scheduleInfo: { startDateTime: new Date().toISOString(), expiration } });
+      try {
+        await Graph.gpost(RMAU_ELIG_URL, body({ type: "noExpiration" }), opt.scopes);
+        return "eligible";
+      } catch (e) {
+        const m = e.message || String(e);
+        if (/RoleAssignmentExists|already exist/i.test(m)) throw new Error("The role assignment already exists.");
+        if (!/ExpirationRule|expiration/i.test(m)) throw e;
+      }
+      try { await Graph.gpost(RMAU_ELIG_URL, body({ type: "afterDuration", duration: "P365D" }), opt.scopes); }
+      catch (e) { if (/RoleAssignmentExists|already exist/i.test(e.message || "")) throw new Error("The role assignment already exists."); throw e; }
+      return "eligible for one year";
+    }
+    const role = opt.role || await ensureDirectoryRole(roleTemplateId);
+    await Graph.gpost(`/administrativeUnits/${auId}/scopedRoleMembers`, { roleId: role.id, roleMemberInfo: { id: principalId } }, opt.scopes);
+    return "active";
+  }
+  const rmauHow = (mode) => mode === "active" ? "" : ` (<b>${mode}</b> — activate in PIM before managing its members)`;
 
   // Scoped-administrator type-ahead, same shape as the What-If user field.
   let rmauSugTimer = null;
@@ -7941,12 +7988,13 @@ max@contoso.com,"Global, DevOps"</pre>
       t.adminResults = [];
       if (admins.length) {
         let role = null, roleErr = null;
-        if (!isDemo) {
+        const pim = await rmauPimOn();
+        if (!isDemo && !pim) {
           try {
             // scopedRoleMembers wants the ACTIVATED directory-role object id, not
             // the template id. Shared ladder — a plain filter-then-activate fails
             // with a 400 conflict on tenants where the role exists but the filter
-            // does not see it.
+            // does not see it. Not needed when the grant is a PIM eligibility.
             role = await ensureDirectoryRole(GROUPS_ADMIN_TEMPLATE);
           } catch (err) { roleErr = err.message || String(err); }
         }
@@ -7964,12 +8012,9 @@ max@contoso.com,"Global, DevOps"</pre>
             try {
               if (roleErr) throw new Error(`Groups Administrator role could not be activated: ${roleErr}`);
               if (lookupErr) throw new Error(lookupErr);
-              if (!isDemo) {
-                await Graph.gpost(`/administrativeUnits/${unit.id}/scopedRoleMembers`,
-                  { roleId: role.id, roleMemberInfo: { id: uid } });
-              }
-              t.adminResults.push({ upn, au: unit.name, ok: true });
-              say(`<div>✓ <b>${esc(upn)}</b> granted Groups Administrator scoped to <b>${esc(unit.name)}</b></div>`);
+              const mode = await rmauGrantScoped(unit.id, GROUPS_ADMIN_TEMPLATE, uid, { pim, role });
+              t.adminResults.push({ upn, au: unit.name, ok: true, mode });
+              say(`<div>✓ <b>${esc(upn)}</b> granted Groups Administrator scoped to <b>${esc(unit.name)}</b>${rmauHow(mode)}</div>`);
             } catch (err) {
               const already = /already exist|conflicting object/i.test(err.message || "");
               t.adminResults.push({ upn, au: unit.name, ok: already, error: already ? "" : (err.message || String(err)) });
@@ -13935,6 +13980,23 @@ This is a directory write. Nothing else changes.`)) return;
           }
           d.scoped.forEach((r) => { r._roleName = ruRoleNames[r.roleId] || r.roleId; r._principal = r.roleMemberInfo?.displayName || r.roleMemberInfo?.id; });
         } catch (e) { d.scoped = []; d.scopedError = e.message || String(e); }
+        // 33703 — eligible grants at this unit's scope (PIM). scopedRoleMembers
+        // lists only ACTIVE ones, so without this read a grant this tool just
+        // made eligible would be invisible and the unit would read as a vault
+        // nobody can open. Only on a PIM tenant, never a consent prompt here:
+        // a refused read is said under the heading, not guessed at.
+        if (await rmauPimOn()) {
+          try {
+            const base = "https://graph.microsoft.com/v1.0/roleManagement/directory/roleEligibilitySchedules";
+            const sc = `/administrativeUnits/${id}`;
+            let el;
+            try { el = await Graph.ggetAll(`${base}?$filter=directoryScopeId eq '${sc}'&$expand=principal,roleDefinition`); }
+            catch { el = (await Graph.ggetAll(`${base}?$expand=principal,roleDefinition`)).filter((x) => x.directoryScopeId === sc); }
+            el.forEach((x) => d.scoped.push({ id: `elig:${x.id}`, _eligible: true, _roleDefId: x.roleDefinitionId, _end: x.scheduleInfo?.expiration?.endDateTime || null,
+              roleId: x.roleDefinitionId, roleMemberInfo: { id: x.principalId, displayName: x.principal?.displayName || x.principal?.userPrincipalName || x.principalId },
+              _roleName: x.roleDefinition?.displayName || x.roleDefinitionId, _principal: x.principal?.displayName || x.principal?.userPrincipalName || x.principalId }));
+          } catch (e) { d.eligibleError = `eligible grants not read: ${e.message || e}`; }
+        }
       }
       const raws = policies.map((p) => p.raw);
       (d.members || []).forEach((m) => { if (Rmau.memberType(m) === "group") m._caRefs = Rmau.caRefs(m.id, raws); });
@@ -14143,7 +14205,8 @@ This is a directory write. Nothing else changes.`)) return;
 
     // The role is resolved once, not per AU.
     let role = null, roleErr = null;
-    if (me && !isDemo) {
+    const pim = me ? await rmauPimOn() : false;
+    if (me && !isDemo && !pim) {
       try { role = await ensureDirectoryRole(GROUPS_ADMIN_TEMPLATE); }
       catch (e) { roleErr = e.message || String(e); }
     }
@@ -14168,12 +14231,9 @@ This is a directory write. Nothing else changes.`)) return;
         if (me) {
           try {
             if (roleErr) throw new Error(roleErr);
-            if (!isDemo) {
-              await Graph.gpost(`/administrativeUnits/${au.id}/scopedRoleMembers`,
-                { roleId: role.id, roleMemberInfo: { id: me.id } }, scopes);
-            }
-            res.adminOk = true;
-            say(`<div>&nbsp;&nbsp;✓ ${esc(me.userPrincipalName)} is Groups Administrator scoped to it</div>`);
+            const mode = await rmauGrantScoped(au.id, GROUPS_ADMIN_TEMPLATE, me.id, { pim, role, scopes });
+            res.adminOk = true; res.adminMode = mode;
+            say(`<div>&nbsp;&nbsp;✓ ${esc(me.userPrincipalName)} is Groups Administrator scoped to it${rmauHow(mode)}</div>`);
           } catch (e) {
             res.adminError = e.message || String(e);
             say(`<div style="color:var(--off)">&nbsp;&nbsp;✗ scoped administrator NOT granted — ${esc(res.adminError)}. The unit exists but nobody can manage its members yet.</div>`);
@@ -14304,7 +14364,10 @@ This is a directory write. Nothing else changes.`)) return;
             + (frozen(m) ? `<div class="wi-why" style="color:var(--off);margin:0 0 6px">This group is <b>role-assignable</b> and sits in a <b>restricted</b> unit, so <b>nobody</b> can change its members — its membership is reserved to Global Administrator and Privileged Role Administrator, and this unit blocks both. Neither flag can be undone: both are immutable. The way out is to <b>remove it from this unit</b> (✕ above), which restores those two roles, and then convert it with <b>⑦ Migrate</b> in Conditional Access groups.</div>` : "")).join("");
           const nFrozen = (d.members || []).filter(frozen).length;
           const scoped = (d.scoped || []).map((r) => `<li><div class="wi-pn">${esc(r._principal || "(principal)")} <span class="tag">${esc(r._roleName || r.roleId)}</span>
-              <button class="fchip" data-rusrm="${esc(r.id)}" data-ruau="${esc(au.id)}" title="Remove this scoped role grant">✕</button></div></li>`).join("");
+              ${r._eligible ? `<span class="tag grant" title="PIM eligible at this unit's scope${r._end ? ` until ${esc(String(r._end).slice(0, 10))}` : ", no end date"} — activated on demand">eligible</span>` : '<span class="tag" title="Permanently active (scopedRoleMembers)">active</span>'}
+              ${r._eligible
+                ? `<button class="fchip" data-rueligrm="${esc(r.roleMemberInfo.id)}" data-rueligrole="${esc(r._roleDefId)}" data-ruau="${esc(au.id)}" title="Remove this eligible assignment">✕</button>`
+                : `<button class="fchip" data-rusrm="${esc(r.id)}" data-ruau="${esc(au.id)}" title="Remove this scoped role grant">✕</button>`}</div></li>`).join("");
           // The picker goes ABOVE its list. A protected AU can hold dozens of
           // groups, and with the list first the input you came here to use was
           // pushed off the bottom of the card — you scrolled past everything to
@@ -14316,7 +14379,7 @@ This is a directory write. Nothing else changes.`)) return;
             <div style="display:flex;gap:6px;margin:6px 0 6px"><input data-ruaddbox="${esc(au.id)}" list="ruGroupSug" placeholder="…or any other group, by name — or a user UPN" spellcheck="false" autocomplete="off" style="flex:1"><button class="btn sm" data-ruadd="${esc(au.id)}">+ Add</button></div>
             <ul class="wi-list" style="margin:0 0 12px">${mems || '<li><div class="wi-why">No members.</div></li>'}</ul>
             ${ruBulkPanel(au)}
-            <div class="mini" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Scoped role members (${(d.scoped || []).length})${d.scopedError ? ` <span class="muted" style="font-weight:400;text-transform:none">— ${esc(d.scopedError)}</span>` : ""}</div>
+            <div class="mini" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Scoped role members (${(d.scoped || []).length})${d.scopedError || d.eligibleError ? ` <span class="muted" style="font-weight:400;text-transform:none">— ${esc([d.scopedError, d.eligibleError].filter(Boolean).join(" · "))}</span>` : ""}</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 6px"><select data-rurole="${esc(au.id)}" class="btn" style="cursor:pointer">${Rmau.ROLE_TEMPLATES.map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join("")}</select>
               <input data-ruadminbox="${esc(au.id)}" list="ruUserSug" placeholder="Start typing a name — several at once, separated by ;" spellcheck="false" autocomplete="off" style="flex:1;min-width:180px"><button class="btn sm" data-ruadmin="${esc(au.id)}">+ Grant</button></div>
             <ul class="wi-list" style="margin:0">${scoped || '<li><div class="wi-why">No scoped role grants — nobody can manage the members except by tenant-unscoped rules. Grant one above.</div></li>'}</ul>
@@ -14916,7 +14979,8 @@ This is a directory write. Nothing else changes.`)) return;
     // The role is activated once, and each UPN resolved once — not once per
     // unit. Eleven units times four people is 44 grants but only four lookups.
     let role = null, roleErr = null;
-    if (!isDemo) {
+    const pim = await rmauPimOn();
+    if (!isDemo && !pim) {
       try { role = await ensureDirectoryRole(t.role); }
       catch (e) { roleErr = e.message || String(e); }
     }
@@ -14934,12 +14998,9 @@ This is a directory write. Nothing else changes.`)) return;
         try {
           if (roleErr) throw new Error(`the role could not be activated: ${roleErr}`);
           if (!ids.has(upn)) throw new Error("user not found");
-          if (!isDemo) {
-            await Graph.gpost(`/administrativeUnits/${au.id}/scopedRoleMembers`,
-              { roleId: role.id, roleMemberInfo: { id: ids.get(upn) } });
-          }
+          r.mode = await rmauGrantScoped(au.id, t.role, ids.get(upn), { pim, role });
           r.ok = true;
-          say(`<div>✓ ${esc(upn)} → <b>${esc(au.displayName)}</b></div>`);
+          say(`<div>✓ ${esc(upn)} → <b>${esc(au.displayName)}</b>${rmauHow(r.mode)}</div>`);
         } catch (e) {
           const already = /already exist|conflicting object/i.test(e.message || "");
           r.ok = already; r.error = already ? "" : (e.message || String(e));
@@ -15191,12 +15252,13 @@ This is a directory write. Nothing else changes.`)) return;
     if (list.length === 1) return ruGrantAdmin(auId, roleTemplateId, list[0]);
     if (!await preConsent([...AUTH_CONFIG.scopes, ...RU_WRITE, ...RU_ROLE_WRITE])) return;
     const done = [], failed = [];
+    const pim = await rmauPimOn();
+    let mode = pim ? "eligible" : "active";
     for (const upn of list) {
       try {
         if (!isDemo) {
-          const role = await ensureDirectoryRole(roleTemplateId);
           const u = await Graph.gget(`/users/${encodeURIComponent(upn)}?$select=id`);
-          await Graph.gpost(`/administrativeUnits/${auId}/scopedRoleMembers`, { roleId: role.id, roleMemberInfo: { id: u.id } });
+          mode = await rmauGrantScoped(auId, roleTemplateId, u.id, { pim });
           ruRoleNames = null;
         }
         done.push(upn);
@@ -15204,7 +15266,7 @@ This is a directory write. Nothing else changes.`)) return;
         failed.push(`${upn} — ${/conflicting object|already exist/i.test(e.message || "") ? "already holds that role" : (e.message || e)}`);
       }
     }
-    toast(`<span>${done.length}/${list.length}</span> granted${isDemo ? " (simulated)" : ""}`
+    toast(`<span>${done.length}/${list.length}</span> granted${mode === "active" ? "" : ` as ${mode} (PIM)`}${isDemo ? " (simulated)" : ""}`
       + (failed.length ? ` · ${esc(failed.join("; "))}` : ""));
     delete ruDetails[auId];
     await ruLoadDetail(auId);
@@ -15218,14 +15280,14 @@ This is a directory write. Nothing else changes.`)) return;
     if (!await preConsent([...AUTH_CONFIG.scopes, ...RU_WRITE, ...RU_ROLE_WRITE])) return;
     let granted = null;
     try {
+      let mode = (await rmauPimOn()) ? "eligible" : "active";
       if (!isDemo) {
-        const role = await ensureDirectoryRole(roleTemplateId);
         const u = await Graph.gget(`/users/${encodeURIComponent(t)}?$select=id`);
-        await Graph.gpost(`/administrativeUnits/${auId}/scopedRoleMembers`, { roleId: role.id, roleMemberInfo: { id: u.id } });
+        mode = await rmauGrantScoped(auId, roleTemplateId, u.id);
         ruRoleNames = null;
         granted = u.id;
       }
-      toast(`<span>${esc(t)}</span> granted${isDemo ? " (simulated)" : ""}`);
+      toast(`<span>${esc(t)}</span> granted${mode === "active" ? "" : ` as ${mode} (PIM) — activate it before managing the members`}${isDemo ? " (simulated)" : ""}`);
       await ruSettle(auId,
         () => { /* the grant id is server-assigned, so wait for the read */ },
         (d) => !granted || (d.scoped || []).some((r) => (r.roleMemberInfo || {}).id === granted));
@@ -15413,6 +15475,22 @@ This is a directory write. Nothing else changes.`)) return;
         const agreed = await ruSettle(auId,
           (d) => { d.members = (d.members || []).filter((m) => m.id !== memId); },
           (d) => !(d.members || []).some((m) => m.id === memId));
+        if (!agreed) toast("Removed — the directory is still catching up, so a refresh may briefly show it again.");
+      } catch (err) { toast(`Remove failed: <span>${esc(err.message || err)}</span>`); }
+      return;
+    }
+    const er = e.target.closest("[data-rueligrm]");
+    if (er) {
+      if (!await preConsent([...AUTH_CONFIG.scopes, ...RU_WRITE, ...RU_ROLE_WRITE])) return;
+      try {
+        const auId = er.dataset.ruau, pid = er.dataset.rueligrm, rid = er.dataset.rueligrole;
+        if (!isDemo) await Graph.gpost(RMAU_ELIG_URL, { action: "adminRemove", principalId: pid, roleDefinitionId: rid, directoryScopeId: `/administrativeUnits/${auId}`,
+          justification: "ENCA: scoped administrator removed from an administrative unit" });
+        toast(`Eligible assignment removed${isDemo ? " (simulated)" : ""}`);
+        const gone = (r) => r._eligible && r.roleMemberInfo.id === pid && r._roleDefId === rid;
+        const agreed = await ruSettle(auId,
+          (d) => { d.scoped = (d.scoped || []).filter((r) => !gone(r)); },
+          (d) => !(d.scoped || []).some(gone));
         if (!agreed) toast("Removed — the directory is still catching up, so a refresh may briefly show it again.");
       } catch (err) { toast(`Remove failed: <span>${esc(err.message || err)}</span>`); }
       return;
