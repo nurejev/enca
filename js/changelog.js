@@ -19,6 +19,14 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 337, date: "2026-12-01", release: "2.0.15",
+    title: "ENCA 2.0.15 — 🛡 scoped administrators are PIM-eligible when the tenant has P2",
+    items: [
+      { kind: "improved", tool: "Restricted AUs", text: "Production is build 337 (v2.0.15). On a tenant with Entra ID P2 or Entra ID Governance, a scoped administrator of a restricted administrative unit is now made ELIGIBLE for the role at that unit's scope through PIM, instead of holding it permanently. The administrator activates it when the members need changing. This applies wherever the tool grants one: the 👤 grant on a unit card, grant across units, creating the persona units (you are scoped to each new unit), creating units from Import, and the ⑥ Protect flow. The eligibility has no end date, or one year when the tenant's PIM settings for that role forbid permanent eligibility. Without P2 or Governance the grant stays permanently active, as before." },
+      { kind: "improved", tool: "Restricted AUs", text: "A unit card lists eligible grants next to the active ones, tagged eligible or active, so a unit whose only administrator is eligible no longer reads as a unit nobody can manage. ✕ removes an eligible assignment as well as an active one." },
+    ],
+  },
+  {
     build: 336, date: "2026-11-26", release: "2.0.14",
     title: "ENCA 2.0.14 — 🕵 Who is … to CA: the IP addresses a user or a service principal signs in from",
     items: [
