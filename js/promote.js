@@ -182,6 +182,23 @@ const PROMOTE = {
 
   items: [
     {
+      n: 400,
+      ws: "ca",
+      title: "🗂 Joey Verlinden's CA300 block is service accounts, not externals — Policies sections, ⚡ CA validator labels and the 🛡 persona matrix",
+      tools: ["Policies", "Checks"],
+      builds: [33802],
+      risk: "low",
+      what: "js/render.js: Render.caGroup gains joeySection — a name of Joey's shape (CAnnn-Global|Admins|Internals|ServiceAccounts|GuestUsers|Guests|Agents-…, no KIND segment) is labelled by BASELINE_JOEY.personaOfPolicy (Service accounts, Guests, Agents), before the Limon-IT range table. js/gapcheck.js: JOEY_PERSONAS and JOEY_CORE used by personaSet/coreSet when the active catalog is joey (300 Service accounts: require-mfa + block-non-corp-network; 400 Guests: require-mfa + session-sif; 500 Agents: nothing expected). Help: the Policies intro and the Checks matrix list say so.",
+      why: "Mihai, 1 Dec 2026: joey ca300 is not external but serviceaccounts. The catalog already knew (personaOfPolicy, the Guide note) but caGroup only had an SMB case, so the Policies view, the validator and the matrix still filed his CA300 under Externals. Low: labels and the matrix rows only; group keys and nothing that writes to a tenant change.",
+      test: [
+        "A Joey tenant (or ?demo=1 with Joey's catalog imported): 🗂 Policies, cards view — CA300-ServiceAccounts-… and CA301-ServiceAccounts-… sit under Service accounts (CA300–CA399); CA4xx under Guests (CA400–CA499); CA5xx under Agents (CA500–CA599). No Externals section.",
+        "The same tenant, ⚡ CA validator: a result on CA300 is labelled Service accounts.",
+        "🧬 Baseline set to Joey Verlinden, 🛡 Checks → Bypass & Swiss cheese: the persona matrix shows Global, Admins, Internals, Service accounts, Guests, Agents; Service accounts ask MFA and Non-corp network block, and with CA300 and CA301 On both cells are present.",
+        "A Limon-IT tenant (cloudfellows.dev): 🗂 Policies still shows Externals (CA300–CA399) for CA300-GRANT-Externals-…, and the matrix still has the Externals row with the Limon-IT baseline active.",
+        "SMB Basic active: the matrix and the Policies sections still show Base / Admins / Compliant network / Break-glass."
+      ],
+    },
+    {
       n: 398,
       ws: "platform",
       title: "🧬 The baselines are called Limon-IT again — the CA baseline and the PIM framework, the name in one place (BASELINE_BRAND in js/branding.js)",

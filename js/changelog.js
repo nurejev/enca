@@ -29,6 +29,13 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 33802, date: "2026-12-01", title: "Joey Verlinden's CA300 block is service accounts, not externals",
+    items: [
+      { kind: "fixed", tool: "Policies", text: "Under Joey Verlinden's baseline, CA300 and CA301 are grouped under Service accounts (CA300–CA399), as his policy names say, instead of Externals. His CA4xx policies read Guests and his CA5xx policies read Agents. The ⚡ CA validator labels them the same way. Limon-IT policies are unchanged: there CA300 is still Externals." },
+      { kind: "fixed", tool: "Checks", text: "With Joey Verlinden as the active baseline, the persona coverage matrix on 🛡 Bypass & Swiss cheese shows his personas: Global, Admins, Internals, Service accounts, Guests and Agents. Service accounts are checked for MFA and for a block outside trusted locations, his CA300 and CA301. There is no Externals row any more." },
+    ],
+  },
+  {
     build: 33801, date: "2026-12-01", title: "Production is build 337 (v2.0.15)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 337, ENCA v2.0.15: 🛡 scoped administrators of a restricted unit are PIM-eligible at the unit scope when the tenant has Entra ID P2 or ID Governance, from beta 33703. The Limon-IT baseline naming of 33702 stays on beta. This channel moves to cycle 338 (v2.0.16-beta.N)." },

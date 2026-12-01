@@ -841,9 +841,24 @@ const GapCheck = (() => {
     ["900", "🚨 Break-glass", ["phishing-resistant-mfa"]],
   ];
   const SMB_CORE = new Set(["0", "100", "900"]);
-  const smbActive = () => { try { return typeof Baseline !== "undefined" && Baseline.activeCatalogId && Baseline.activeCatalogId() === "smb"; } catch { return false; } };
-  const personaSet = () => (smbActive() ? SMB_PERSONAS : PERSONAS);
-  const coreSet = () => (smbActive() ? SMB_CORE : CORE_PERSONAS);
+  // 33802 (Mihai 1 Dec: "joey ca300 is not external but serviceaccounts"):
+  // under Joey Verlinden's baseline the blocks are HIS personas — CA300 is
+  // service accounts (CA300 MFA, CA301 block outside trusted locations), CA400
+  // guests, CA500 agents — so the matrix asks each for what his release gives
+  // it. Agents expect nothing here: their risk and network controls are agent
+  // conditions none of these detectors read.
+  const JOEY_PERSONAS = [
+    ["0", "🌐 Global", ["require-mfa", "block-legacy-auth", "block-countries"]],
+    ["100", "🛡 Admins", ["require-mfa", "phishing-resistant-mfa", "session-sif"]],
+    ["200", "👤 Internals", ["require-mfa", "require-compliant-device", "sign-in-risk", "user-risk"]],
+    ["300", "⚙ Service accounts", ["require-mfa", "block-non-corp-network"]],
+    ["400", "🙋 Guests", ["require-mfa", "session-sif"]],
+    ["500", "🤖 Agents", []],
+  ];
+  const JOEY_CORE = new Set(["0", "100", "200"]);
+  const activeCat = () => { try { return typeof Baseline !== "undefined" && Baseline.activeCatalogId ? Baseline.activeCatalogId() : null; } catch { return null; } };
+  const personaSet = () => (activeCat() === "smb" ? SMB_PERSONAS : activeCat() === "joey" ? JOEY_PERSONAS : PERSONAS);
+  const coreSet = () => (activeCat() === "smb" ? SMB_CORE : activeCat() === "joey" ? JOEY_CORE : CORE_PERSONAS);
 
   const TB = "(?<=^|[^A-Za-z0-9])", TE = "(?=$|[^a-z0-9])";
   // Fallback for tenants that do not use the CA-number naming convention.
