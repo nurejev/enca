@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 33801, date: "2026-12-01", title: "Production is build 337 (v2.0.15)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 337, ENCA v2.0.15: 🛡 scoped administrators of a restricted unit are PIM-eligible at the unit scope when the tenant has Entra ID P2 or ID Governance, from beta 33703. The Limon-IT baseline naming of 33702 stays on beta. This channel moves to cycle 338 (v2.0.16-beta.N)." },
+    ],
+  },
+  {
     build: 33703, date: "2026-12-01", title: "Scoped administrators are eligible when the tenant has PIM",
     items: [
       { kind: "improved", tool: "Administrative units", text: "On a tenant with Entra ID P2 or Entra ID Governance, a scoped administrator of an administrative unit is now made ELIGIBLE for the role at that unit's scope through PIM, instead of holding it permanently. The administrator activates it when the members need changing. This applies wherever the tool grants one: the 👤 grant on a unit card, 👤 Grant across units, creating the persona units (you are scoped to each new unit), creating units from Import, and the ⑥ Protect flow. The eligibility has no end date, or one year when the tenant's PIM settings for that role forbid permanent eligibility. Without P2 or Governance the grant stays permanently active, as before." },

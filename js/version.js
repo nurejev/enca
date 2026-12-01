@@ -52,9 +52,10 @@ const APP_BUILD = {
   // 2.0.12 and 2.0.13 (production 334 and 335, cut the same evening): cycle 335 was
   // never used — the next cycle is 336, builds 33601+, v2.0.14-beta.N.
   // 2.0.14 (production 336): the next cycle is 337 — builds 33701+, v2.0.15-beta.N.
-  cycle: 337,
+  // 2.0.15 (production 337): the next cycle is 338 — builds 33801+, v2.0.16-beta.N.
+  cycle: 338,
   patchBase: 322,
-  build: 33703,
+  build: 33801,
   date: "2026-12-01",
   // When this build was cut, UTC — set it with `date -u +%Y-%m-%dT%H:%MZ`,
   // never by hand. Builds 25090-25092 and 277 carried a local Amsterdam time
@@ -64,7 +65,7 @@ const APP_BUILD = {
   // Shown on the sign-in screen with the version:
   // the date alone cannot tell two releases of the same day apart, and "is the
   // thing I just pushed actually live?" is a question about minutes, not days.
-  released: "2026-12-01T11:29Z",
+  released: "2026-12-01T11:53Z",
   get isBeta() { return this.build >= 10000; },
   // Stored UTC, shown in the reader's own timezone with the offset named.
   // A build is cut once, so one absolute instant is the right thing to record —
