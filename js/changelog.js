@@ -19,6 +19,14 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 338, date: "2026-12-04", release: "2.0.16",
+    title: "ENCA 2.0.16 — Joey Verlinden's CA300 block is service accounts, not externals",
+    items: [
+      { kind: "fixed", tool: "Policies", text: "Production is build 338 (v2.0.16). Under Joey Verlinden's baseline, CA300 and CA301 are grouped under Service accounts (CA300–CA399), as his policy names say, instead of Externals. His CA4xx policies read Guests and his CA5xx policies read Agents. The ⚡ CA validator labels them the same way. Limon-IT policies are unchanged: there CA300 is still Externals." },
+      { kind: "fixed", tool: "Checks", text: "With Joey Verlinden as the active baseline, the persona coverage matrix on 🛡 Bypass & Swiss cheese shows his personas: Global, Admins, Internals, Service accounts, Guests and Agents. Service accounts are checked for MFA and for a block outside trusted locations, his CA300 and CA301. There is no Externals row any more." },
+    ],
+  },
+  {
     build: 337, date: "2026-12-01", release: "2.0.15",
     title: "ENCA 2.0.15 — 🛡 scoped administrators are PIM-eligible when the tenant has P2",
     items: [

@@ -135,6 +135,22 @@ const Render = (() => {
       return p ? p.label : null;
     } catch { return null; }
   }
+  // 33802 (Mihai 1 Dec: "joey ca300 is not external but serviceaccounts"):
+  // Joey Verlinden's policies carry the persona as the SECOND segment of the
+  // name (CA300-ServiceAccounts-…, CA400-GuestUsers-…) and his blocks are not
+  // the Limon-IT ranges — CA300 is service accounts, CA500 is agents. The
+  // name is the authority (BASELINE_JOEY.personaOfPolicy, the same rule his
+  // catalog routes groups by). His shape cannot be mistaken for ours: every
+  // Limon-IT name has a KIND segment first (CA300-GRANT-Externals-…).
+  const JOEY_NAME = /^\(?(?:NEW|UP)?\)?\s*CA\d{3,4}-(Global|Admins|Internals|ServiceAccounts|GuestUsers|Guests|Agents)-/i;
+  function joeySection(name) {
+    try {
+      if (!JOEY_NAME.test(String(name || "")) || typeof BASELINE_JOEY === "undefined" || !BASELINE_JOEY.personaOfPolicy) return null;
+      const code = BASELINE_JOEY.personaOfPolicy(BASELINE_JOEY, name);
+      const p = code && (BASELINE_JOEY.personas || []).find((x) => x.code === code);
+      return p ? p.label : null;
+    } catch { return null; }
+  }
   function caGroup(name) {
     const m = /CA(\d{3,4})/i.exec(name || "");
     if (!m) return { key: 99999, num: null, label: "Other / unnumbered" };
@@ -147,6 +163,8 @@ const Render = (() => {
     // under the CloudFellows persona the number range would give it.
     const sec = smbSection(name, n);
     if (sec) return { key: base, num: n, label: `${sec} (CA${String(base).padStart(3, "0")}–CA${String(hi).padStart(3, "0")})` };
+    const jsec = joeySection(name);
+    if (jsec) return { key: base, num: n, label: `${jsec} (CA${String(base).padStart(3, "0")}–CA${String(hi).padStart(3, "0")})` };
     const persona = CA_RANGES[base] || `CA${base}+`;
     return { key: base, num: n, label: `${persona} (CA${String(base).padStart(3, "0")}–CA${String(hi).padStart(3, "0")})` };
   }
