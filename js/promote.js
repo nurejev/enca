@@ -108,7 +108,7 @@
 // the app computed v1.0.251-beta.12. Only `productionBuild` stays by hand,
 // because the app genuinely cannot know what the other channel is running.
 const PROMOTE = {
-  productionBuild: "v2.0.16",
+  productionBuild: "v2.0.17",
 
   // Named batches — see `group` in the header. Empty is fine: a group exists
   // only while two or more queued items share its id, and it is deleted when
@@ -181,26 +181,6 @@ const PROMOTE = {
   },
 
   items: [
-    {
-      n: 401,
-      ws: "ca",
-      title: "🧩 Custom policies (CUS) — Limon-IT's own series CA800–CA899 beside the SMB baseline, CA800 and CA801 for Claude catalogued, never a deviation from a baseline (T10 2.23.0, R95)",
-      tools: ["Baseline", "Naming"],
-      builds: [33902],
-      risk: "medium",
-      what: "New js/customPoliciesData.js (CUSTOM_POLICIES: RANGE 800–899, marker CUS, is / num / inRange / judge, CA800 and CA801 with the Graph shape from the handover, placeholders for the group and the app). js/baseline.js: familyOf returns custom before the Limon-IT kind token test; familyCounts leaves custom out of the picker; compare sets CUS policies aside under every catalog as res.custom with a status (known, newer, older, unknown, offrange); renderSummary, customHtml under the table and toMd say so. js/naming.js: CUS in 8xx skipped (customSkipped), CUS outside it a no-range finding. index.html: the script tag before baselineSmbData.js, the Help line under Baseline, roadmap R95. tools/custom-policies.test.cjs.",
-      why: "Mihai, 7 Dec 2026, handover from the runbook Claude Team v0.8 §5.5: the Conditional Access policies for the app Claude fit the SMB series as custom policies, CUS in the place of SMB, numbers from their own 8xx series, grant and session apart; ENCA records the series, catalogues CA800 and CA801, and does not report CUS policies as a deviation from SMB. Without this a CA800-GRANT-CUS name read as a Limon-IT baseline policy (it carries GRANT) and as Not in baseline. He asked for it to go to main straight away. Medium: a comparison reads differently, nothing is written.",
-      test: [
-        "Demo (?demo=1) or any tenant without CUS policies, 🧬 Baseline under each of Limon-IT, Joey Verlinden and SMB Basic: no Custom policies section, the counts as before.",
-        "Limon-IT tenant (limon-it.nl) with CA800 and CA801 created Report-only, 🧬 Baseline → SMB Basic: the summary says 2 custom policies, the table has no CA800 or CA801 row, the folded 🧩 Custom policies (CUS) section under it lists both as catalogued with their purpose; Not in baseline does not count them.",
-        "Same tenant under Limon-IT and Joey Verlinden: CA800 and CA801 are in the custom section, not Not in baseline and not under Other baselines; the picker counts did not change.",
-        "Rename CA801 to v1.1 (or test with a copy): the row reads newer than catalogued · catalogued v1.0. A CUS policy ENCA does not know (CA802-GRANT-CUS-…) reads not catalogued.",
-        "⬇ Markdown export of the baseline comparison: a ## Custom policies (CUS) in this tenant section with both.",
-        "Gap check → 📏 Naming on that tenant: CA800 and CA801 are not findings and the card says 2 custom policies left out; a test policy CA150-GRANT-CUS-… is flagged No persona range, naming the custom series.",
-        "📥 Import of SMB Basic on that tenant: CA800 and CA801 are not in the plan.",
-        "node --test tools/*.test.cjs — all pass; the plain-text check clean.",
-      ],
-    },
     {
       n: 398,
       ws: "platform",
