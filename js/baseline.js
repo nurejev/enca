@@ -433,9 +433,15 @@ const Baseline = (() => {
     joeyNamesMemo = { cat: c, names };
     return names;
   }
+  // build 339 (beta 33902, R95): a CUSTOM policy (CA800–CA899, CUS in the place of SMB —
+  // js/customPoliciesData.js) is Limon-IT's own policy, not a baseline's.
+  // Checked FIRST: "CA800-GRANT-CUS-…" also carries the CloudFellows kind
+  // token, and would otherwise be read as a Limon-IT baseline policy.
+  const isCustom = (n) => typeof CUSTOM_POLICIES !== "undefined" && CUSTOM_POLICIES.is(n);
   function familyOf(name) {
     const n = String(name || "").replace(/^\(?(NEW|UP)\)\s*/i, "").trim();
     if (!n) return null;
+    if (isCustom(n)) return "custom";
     if (FAMILY_SMB_RE.test(n)) return "smb";
     if (FAMILY_CF_RE.test(n)) return "limonit";
     if (FAMILY_JOEY_RE.test(n) && !FAMILY_VERSIONED_RE.test(n)) return "joey";
@@ -448,7 +454,7 @@ const Baseline = (() => {
   // numbers on the catalog picker
   function familyCounts(vms) {
     const out = {};
-    for (const p of vms || []) { const f = familyOf(p && p.name); if (f) out[f] = (out[f] || 0) + 1; }
+    for (const p of vms || []) { const f = familyOf(p && p.name); if (f && f !== "custom") out[f] = (out[f] || 0) + 1; }
     return out;
   }
 
@@ -610,7 +616,16 @@ const Baseline = (() => {
     }
     const foreign = [];
     const inScope = [];
+    // build 339 (beta 33902, R95): custom (CUS) policies are set aside under EVERY catalog —
+    // no clash, no extra, no "other baseline": Limon-IT's own, listed apart
+    // with how each stands against the custom catalogue.
+    const custom = [];
     for (const p of vms || []) {
+      if (isCustom(p.name)) {
+        const j = CUSTOM_POLICIES.judge(String(p.name).replace(/^\(?(NEW|UP)\)\s*/i, "").trim()) || {};
+        custom.push({ id: p.id, name: p.name, state: p.state, num: j.num ?? caNum(p.name), version: j.version || version(p.name), status: j.status || "unknown", entry: j.entry || null });
+        continue;
+      }
       const f = ownFamily ? familyOf(p.name) : null;
       const n = caNum(p.name);
       if (!f || f === ownFamily || (n != null && entryFamilies.has(n) && entryFamilies.get(n).has(f))) { inScope.push(p); continue; }
@@ -764,6 +779,7 @@ const Baseline = (() => {
       rows, counts, byDefinition,
       catalog: cat,
       foreign, foreignBy,
+      custom: custom.sort((a, b) => (a.num ?? 1e9) - (b.num ?? 1e9) || String(a.name).localeCompare(String(b.name))),
       baselineTotal: total,
       shared: shared.length,
       covered,
@@ -840,6 +856,8 @@ const Baseline = (() => {
       const who = tally(res.rows.filter((r) => r.status === "extra"));
       parts.push(`<b>${n("extra")} not in this baseline</b> — numbered policies this catalog does not define${who ? `: ${esc(who)}` : ""}${who ? " (nothing wrong with them — they are the other baseline's)" : ""}.`);
     }
+    const cu = res.custom || [];
+    if (cu.length) parts.push(`<b>${cu.length} custom ${cu.length === 1 ? "policy" : "policies"}</b> (CUS, ${esc(CUSTOM_POLICIES.RANGE.label)}) — Limon-IT's own, not a deviation from ${esc(cat.label)}: not compared, not counted, listed under the table.`);
     const fo = res.foreign || [];
     if (fo.length) parts.push(`<b>${fo.length} ${fo.length === 1 ? "policy belongs" : "policies belong"} to other baselines</b> (${esc((res.foreignBy || []).map((x) => `${x.count} ${x.label}`).join(", "))}, by their naming) — not compared with ${esc(cat.label)}${/s$/i.test(cat.label) ? "'" : "'s"} and not counted here; listed collapsed under the table. Pick that baseline above to compare them.`);
     return parts.join(" ");
@@ -1324,7 +1342,7 @@ const Baseline = (() => {
     let rows = res.rows;
     if (filter && filter !== "all") rows = rows.filter((r) => r.status === filter);
     if (q) rows = rows.filter((r) => `${r.num} ${r.baseline?.name || ""} ${r.tenant?.name || ""}`.toLowerCase().includes(q));
-    const tail = foreignHtml(res, q, !!(opts && opts.foreignOpen));
+    const tail = customHtml(res, q) + foreignHtml(res, q, !!(opts && opts.foreignOpen));
     if (!rows.length) return '<p class="mini" style="padding:20px">No baseline policies match the current filter.</p>' + tail;
 
     // how many rows each persona holds, so a collapsed header can still say
@@ -1379,6 +1397,28 @@ const Baseline = (() => {
     return `<div class="list-card"><table class="plist bl-table">
       <thead><tr><th style="width:44px"></th><th style="width:78px">CA</th><th>Baseline policy (${esc(res.catalog.release)})</th><th>In this tenant</th><th style="width:150px">Version</th><th style="width:280px">Changes</th></tr></thead>
       <tbody>${body}</tbody></table></div>${tail}`;
+  }
+
+  // build 339 (beta 33902, R95): the custom (CUS) policies — Limon-IT's own, out of the
+  // comparison, each with how it stands against the custom catalogue
+  const CUS_WORD = {
+    known: ["✓", "catalogued", "ok"], newer: ["▲", "newer than catalogued", "info"], older: ["▼", "older than catalogued", "warn"],
+    unknown: ["＋", "not catalogued — the tenant's own custom policy", "info"], offrange: ["⚠", `outside ${typeof CUSTOM_POLICIES !== "undefined" ? CUSTOM_POLICIES.RANGE.label : "CA800–CA899"} — renumber into the custom series`, "warn"],
+  };
+  function customHtml(res, q) {
+    let list = res.custom || [];
+    if (!list.length) return "";
+    if (q) list = list.filter((x) => `${x.num ?? ""} ${x.name}`.toLowerCase().includes(q));
+    if (!list.length) return "";
+    const label = res.catalog && res.catalog.label;
+    return `<details class="list-card bl-custom" style="margin-top:10px;padding:8px 12px">
+      <summary><b>🧩 Custom policies (CUS) in this tenant (${list.length})</b> <span class="mini muted">— Limon-IT's own series ${esc(CUSTOM_POLICIES.RANGE.label)}, CUS in the place of SMB. Not baseline policies: not compared with ${esc(label)}, not counted above, never offered by 📥 Import.</span></summary>
+      <table class="plist bl-table" style="margin-top:6px"><tbody>${list.map((x) => { const w = CUS_WORD[x.status] || CUS_WORD.unknown; return `<tr>
+        <td style="width:78px"><b>${x.num != null ? `CA${String(x.num).padStart(3, "0")}` : "—"}</b></td>
+        <td><span class="pname" data-blpol="${esc(x.id)}">${esc(x.name)}</span>${x.entry ? `<div class="mini muted">${esc(x.entry.purpose)}${x.status === "newer" || x.status === "older" ? ` · catalogued v${esc(x.entry.version)}` : ""}</div>` : ""}</td>
+        <td style="width:240px" class="mini"><span class="tag ${w[2] === "ok" ? "grant" : w[2] === "warn" ? "warn" : ""}">${w[0]} ${esc(w[1])}</span></td>
+        <td style="width:110px" class="mini">${esc(x.state === "report" ? "report-only" : x.state || "?")}</td></tr>`; }).join("")}</tbody></table>
+    </details>`;
   }
 
   // 33205: the policies of the OTHER baselines in this tenant, collapsed
@@ -1438,6 +1478,14 @@ const Baseline = (() => {
       L.push(`| ${STATUS[r.status].label} | CA${String(r.num).padStart(3, "0")} | ${mdEsc(r.baseline?.name || "—")} | ${mdEsc(r.tenant?.name || "—")}${r.why ? ` — ${mdEsc(r.why)}` : ""} | ${mdEsc(v)} |`);
     }
     L.push("");
+    if ((res.custom || []).length) {
+      L.push(`## Custom policies (CUS) in this tenant (${res.custom.length})`);
+      L.push("");
+      L.push(`Limon-IT's own series ${CUSTOM_POLICIES.RANGE.label}, CUS in the place of SMB — not baseline policies, not compared with ${mdEsc(res.catalog.label)} and not counted above.`);
+      L.push("");
+      for (const x of res.custom) L.push(`- **CA${String(x.num ?? 0).padStart(3, "0")}** ${mdEsc(x.name)} — ${mdEsc((CUS_WORD[x.status] || CUS_WORD.unknown)[1])}${x.entry && (x.status === "newer" || x.status === "older") ? ` (catalogued v${mdEsc(x.entry.version)})` : ""}`);
+      L.push("");
+    }
     if ((res.foreign || []).length) {
       L.push(`## Other baselines in this tenant (${res.foreign.length})`);
       L.push("");
