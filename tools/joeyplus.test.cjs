@@ -3,6 +3,7 @@
 // Joey contract's group routing, and the import (mergeShared beside the
 // E-Admins, CA020–CA023 forced Off). No credentials, packages or network.
 // Run: node --test tools/joeyplus.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -15,7 +16,7 @@ function box(extra = {}) {
     localStorage: { getItem: () => null, setItem() {} }, document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup: (n) => { const m = /\bCA(\d{3,4})\b/.exec(String(n || '')); const num = m ? +m[1] : null; return { num, key: num == null ? null : num >= 1100 && num < 1200 ? 1100 : Math.floor(num / 100) * 100, label: 'x' }; } },
     AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, ...extra };
-  vm.createContext(b);
+  vm.createContext(Object.assign(b, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   return b;
 }
 const NAMES = [

@@ -1,4 +1,5 @@
 // T61 🛡 Securing M365 — js/m365harden.js (pure). node --test tools/m365harden.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert");
 const H = require("../js/m365harden.js");

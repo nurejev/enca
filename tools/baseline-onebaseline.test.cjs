@@ -7,6 +7,7 @@
 // policies are listed apart, never as clashes, extras or "also here" copies.
 // No credentials, external packages or network.
 // Run: node --test tools/baseline-onebaseline.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -20,7 +21,7 @@ function world() {
   const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, URL, structuredClone, JSON, Date, Math, encodeURIComponent, decodeURIComponent, setTimeout, toolHeadTail: () => '',
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)) }, document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup }, AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, Brand: { generatedBy: () => 'ENCA' } };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['groupTemplates.js', 'baselineData.js', 'baselineJoeyData.js', 'joeyPlusData.js', 'baselineSmbData.js', 'baseline.js', 'import.js']
     .map((f) => read(f)).join('\n;\n');
   vm.runInContext(`${src}\n;globalThis.B = Baseline; globalThis.CF = BASELINE; globalThis.J = BASELINE_JOEY; globalThis.JP = JOEY_PLUS; globalThis.S = BASELINE_SMB; globalThis.I = Importer;`, box);
@@ -116,7 +117,7 @@ test('a CloudFellows CA201 is never counted as SMB CA201 or Joey CA201 — an SM
   const j = plain(w.B.compare([{ id: 'cf201', name: cf201, state: 'on' }], 'joey'));
   assert.equal(j.rows.find((x) => x.num === 201).status, 'missing');
   assert.ok(w.B.mismatchReason(w.S.policies.find((p) => p.num === 1).name, cf001), 'mismatchReason says it is another baseline\'s');
-  assert.match(w.B.mismatchReason(w.S.policies.find((p) => p.num === 1).name, cf001), /CloudFellows way/);
+  assert.match(w.B.mismatchReason(w.S.policies.find((p) => p.num === 1).name, cf001), new RegExp(`${BASELINE_BRAND} way`));
 });
 
 test('a tenant on ONE baseline reads exactly as before: an older version is still Outdated, its own unnamed-baseline policies still Not in baseline', () => {

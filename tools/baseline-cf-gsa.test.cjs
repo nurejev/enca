@@ -5,6 +5,7 @@
 // land Off, CA001 retried without the compliant network). Workfile:
 // docs/WORKFILE-CF-GSA-parity-SMB-2026-10-30.md. No credentials or network.
 // Run: node --test tools/baseline-cf-gsa.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -17,7 +18,7 @@ function load() {
     localStorage: { getItem: () => null, setItem() {} }, document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup: (n) => { const m = /\bCA(\d{3,4})\b/.exec(String(n || '')); const num = m ? +m[1] : null; return { num, key: num == null ? null : num >= 1100 && num < 1200 ? 1100 : Math.floor(num / 100) * 100, label: 'x' }; } },
     AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' } };
-  vm.createContext(b);
+  vm.createContext(Object.assign(b, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   vm.runInContext(['groupTemplates.js', 'baselineData.js', 'baselineJoeyData.js', 'baseline.js', 'import.js'].map(read).join('\n;\n')
     + '\n;globalThis.I = Importer; globalThis.BD = BASELINE; globalThis.T = GROUP_TEMPLATES; globalThis.B = Baseline;', b);
   return b;
@@ -106,7 +107,7 @@ test('import: the rule is CloudFellows only — another catalog\'s CA001 or CA21
 // three shapes it touches are pinned here.
 test('user impact: CA001 with the compliant network is a country rule, CA215/CA113 the client rule, CA018 the enrollment rule', () => {
   const b = { console, Set, Map, JSON, Math, Date, Array, Object, Number, String, RegExp, Error };
-  vm.createContext(b);
+  vm.createContext(Object.assign(b, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   vm.runInContext(['labels.js', 'model.js', 'baselineData.js', 'userimpact.js'].map(read).join('\n;\n') + '\n;globalThis.U = UserImpact; globalThis.BVM = buildViewModel;', b);
   const CNID = '3d46dbda-8382-466a-856d-eb00cbc6b910';
   const raw = (id, name, apps, exLoc, users) => ({ id, displayName: name, state: 'enabledForReportingButNotEnforced',

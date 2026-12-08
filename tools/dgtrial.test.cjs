@@ -3,6 +3,7 @@
 // js/dgtrial.js, the import's deploy groups and saved includes, the
 // security-defaults take-over under SMB Basic. No credentials, packages or
 // network. Run: node --test tools/dgtrial.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -64,7 +65,7 @@ function tenant(opts = {}) {
     localStorage: mem(), document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup: (n) => { const m = /\bCA(\d{3,4})\b/.exec(String(n || '')); const num = m ? +m[1] : null; return { num, key: num == null ? null : num >= 1100 && num < 1200 ? 1100 : Math.floor(num / 100) * 100, label: 'x' }; } },
     AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, Graph, Assign };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['baselineData.js', 'baselineJoeyData.js', 'baselineSmbData.js', 'baseline.js', 'import.js', 'dgtrial.js', 'eadminsData.js', 'joeyPlusData.js', 'secdefaults.js'].map(read).join('\n;\n');
   vm.runInContext(`${src}\n;globalThis.D = DgTrial; globalThis.I = Importer; globalThis.B = Baseline; globalThis.SMB = BASELINE_SMB; globalThis.J = JOEY_PLUS; globalThis.E = E_ADMINS; globalThis.SD = SecDefaults;`, box);
   return { ...box, Graph, pols, groups, posts, patches, ls: box.localStorage };

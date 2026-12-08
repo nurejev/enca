@@ -1,11 +1,12 @@
 // 👥 CA groups 6.4.0 (beta 33206): nest a group into a deployment group —
 // GroupsView.nestCheck and the drawer switch. No credentials or network.
 // Run: node --test tools/cg-nest.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const ctx = { window: {}, console }; ctx.globalThis = ctx; vm.createContext(ctx);
+const ctx = { window: {}, console }; ctx.globalThis = ctx; vm.createContext(Object.assign(ctx, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
 vm.runInContext(fs.readFileSync(path.join(root, 'js/groupsview.js'), 'utf8') + ';globalThis.GV = GroupsView;', ctx);
 const GV = ctx.GV;
 const dg = (o = {}) => ({ id: 'dg1', name: 'CAD-SEC-U-DG-INT', members: [], nestedGroups: [], ...o });

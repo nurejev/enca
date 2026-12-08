@@ -1,10 +1,11 @@
 // No credentials, external packages or network. Run: node --test tools/*.test.cjs
+require("./brand-global.cjs");
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 function load(file,symbol,extras={}){
-  const box={console:{log(){},warn(){},error(){}},Set,Map,URL,...extras};vm.createContext(box);
+  const box={console:{log(){},warn(){},error(){}},Set,Map,URL,...extras};vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   vm.runInContext(fs.readFileSync(path.join(root,'js',file),'utf8')+'\n;globalThis.result='+symbol,box);return box.result;
 }
 const CaScope=load('cascope.js','CaScope');
@@ -217,7 +218,7 @@ function rolloutHarness(fetchJoey) {
 const rolloutBundle=()=>({complete:true,policies:[policy()],groups:[{displayName:'Exclusion group'}],namedLocations:[{displayName:'Office'}],depSkipped:[],release:'fixture-release',commit:'1234567abcdef'});
 test('rollout exposes separate CloudFellows ZIP and Joey fetch actions in Scope and Plan',async()=>{
  let fetches=0;const h=rolloutHarness(async()=>{fetches++;});
- assert.match(h.node('rolloutBody').innerHTML,/CloudFellows/);assert.match(h.node('rolloutBody').innerHTML,/Choose ZIP/);assert.match(h.node('rolloutBody').innerHTML,/Fetch latest/);
+ assert.match(h.node('rolloutBody').innerHTML,new RegExp(BASELINE_BRAND));assert.match(h.node('rolloutBody').innerHTML,/Choose ZIP/);assert.match(h.node('rolloutBody').innerHTML,/Fetch latest/);
  await h.click('cloudfellows');assert.deepEqual(h.actions,['cloudfellows']);assert.equal(fetches,0);
  await h.click('next');assert.match(h.node('rolloutBody').innerHTML,/Choose ZIP/);assert.match(h.node('rolloutBody').innerHTML,/Fetch latest/);
 });

@@ -2,6 +2,7 @@
 // protections over, the HTML that says so, the bundled E-Admins and the
 // import's landing state. No credentials, external packages or network.
 // Run: node --test tools/secdefaults.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -13,7 +14,7 @@ function box(extra = {}) {
     localStorage: { getItem: () => null, setItem() {} }, document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup: (n) => { const m = /\bCA(\d{3,4})\b/.exec(String(n || '')); const num = m ? +m[1] : null; return { num, key: num == null ? null : num >= 1100 && num < 1200 ? 1100 : Math.floor(num / 100) * 100, label: 'x' }; } },
     AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, ...extra };
-  vm.createContext(b);
+  vm.createContext(Object.assign(b, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   return b;
 }
 function load() {

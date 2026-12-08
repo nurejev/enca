@@ -6,6 +6,7 @@
 // sits two lines above it.
 // No credentials, external packages or network.
 // Run: node --test tools/baseline-pairing.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -24,7 +25,7 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 // policies. `extra` replaces the bundled entries for those numbers.
 function run(catalogPolicies, tenantNames) {
   const ctx = {};
-  vm.createContext(ctx);
+  vm.createContext(Object.assign(ctx, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   for (const f of ['js/baselineData.js', 'js/baselineJoeyData.js', 'js/baseline.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx);
   }

@@ -2,14 +2,15 @@
 // The event shapes below are the ones cloudfellows.dev returned on 13 Oct 2026
 // (names replaced). No credentials, packages or network.
 // Run: node --test tools/audit-membership.test.cjs
+require("./brand-global.cjs");
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), vm = require("node:vm"), path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const box = { console, Set, Map, JSON, Math, Date, Array, Object, Number, String, RegExp, Error, isFinite };
-vm.createContext(box);
+vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
 vm.runInContext(fs.readFileSync(path.join(root, "js/audit.js"), "utf8") + ";globalThis.A=Audit;", box);
-const ctx = { window: {}, console }; ctx.globalThis = ctx; vm.createContext(ctx);
+const ctx = { window: {}, console }; ctx.globalThis = ctx; vm.createContext(Object.assign(ctx, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
 vm.runInContext(fs.readFileSync(path.join(root, "js/groupsview.js"), "utf8") + ";globalThis.GV=GroupsView;", ctx);
 const A = box.A, GV = ctx.GV;
 
