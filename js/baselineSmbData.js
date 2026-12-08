@@ -532,7 +532,7 @@ const BASELINE_SMB = (() => {
     const out = [{ displayName: c.breakGlassGroup, mailNickname: nick(c.breakGlassGroup), persona: "BreakGlass",
       description: "Break-glass (emergency access) accounts — excluded from every SMB Basic policy except CA901, which asks them for a passkey. Keep it to the two emergency accounts." },
       { displayName: TSD, mailNickname: nick(TSD), persona: "GLO", dynamic: !!tsdRule(), membershipRule: tsdRule(),
-        description: "Teams Rooms, Teams phones and panels and Surface Hub resource accounts — excluded from the SMB Basic controls they cannot meet (MFA, device-code block, sign-in frequency, persistent browser, the compliant network, app protection). Dynamic membership on the service plans that exist only in device licences, as in the CloudFellows baseline; 📞 Teams devices tunes the rule to this tenant's licences." }];
+        description: "Teams Rooms, Teams phones and panels and Surface Hub resource accounts — excluded from the SMB Basic controls they cannot meet (MFA, device-code block, sign-in frequency, persistent browser, the compliant network, app protection). Dynamic membership on the service plans that exist only in device licences, as in the " + BASELINE_BRAND + " baseline; 📞 Teams devices tunes the rule to this tenant's licences." }];
     for (const p of c.policies || []) {
       out.push({ displayName: excl(p.num), mailNickname: nick(excl(p.num)), persona: c.personaOfPolicy(c, p.name), policy: p.name,
         description: `Exclusion group for ${p.name} (SMB Basic ${c.release}). Members are exempt from that one policy.` });

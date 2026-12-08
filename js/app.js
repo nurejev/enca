@@ -735,6 +735,9 @@
     // showing the deployment's own logo under an override.
     Brand.setActive(B);
     const set = (id, fn) => { const el = document.getElementById(id); if (el) fn(el); };
+    // The bundled baselines' published name (branding.js BASELINE_BRAND): the
+    // static Help and tile text carries it as <span class="bb-name">, filled here.
+    document.querySelectorAll(".bb-name").forEach((el) => { el.textContent = BASELINE_BRAND; });
     document.title = Brand.pageTitle;
     // The publisher's beta host wears the BETA edition of the DEFAULT mark
     // (branding.js betaLogo/betaFavicon). Not under an override or a
@@ -4410,7 +4413,7 @@
       <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;align-items:center">
         ${nEa ? `<button class="btn sm primary" id="imEaCreate">＋ Create the ${nEa} E-Admins policies</button>` : ""}
         <span class="mini muted">or take a newer copy from</span>
-        <button class="btn sm" id="imEaZip">a CloudFellows backup ZIP</button>
+        <button class="btn sm" id="imEaZip">a ${BASELINE_BRAND} backup ZIP</button>
         <button class="btn sm" id="imEaFolder">an extracted backup folder</button>
       </div>
     </div>`;
@@ -4472,7 +4475,7 @@
         const cf = Baseline.catalog("limonit");
         const m = Importer.mergeShared(imRaw, src, { label, breakGlassFrom: cf && cf.breakGlassGroup, breakGlassTo: toCat && toCat.breakGlassGroup });
         if (!m.found) {
-          imEa = { label, error: `${label} holds no E-Admins policies (CA1100–CA1105) — pick the CloudFellows baseline backup.` };
+          imEa = { label, error: `${label} holds no E-Admins policies (CA1100–CA1105) — pick the ${BASELINE_BRAND} baseline backup.` };
           imRenderList();
           return;
         }
@@ -4772,7 +4775,7 @@
       <ul class="plist2" style="border:1px solid var(--border);border-radius:8px">` +
       imPlan.map((p, i) => `<li data-imrow="${i}" data-imkey="${esc(imPersonaKey(p))}"><label class="chk" style="margin:0">
         <input type="checkbox" data-imp="${i}" ${p.exists || imWidBlocked(p) ? "disabled" : "checked"}>
-        ${p.exists ? '<span class="tag">skip</span>' : imWidBlocked(p) ? `<span class="tag block" title="${esc(imRequirement(p).reason)}">licence evidence required</span>` : p.upgrade ? '<span class="tag grant">update</span>' : p.asIs && p.forceOff ? '<span class="tag new" title="Taken from a CloudFellows backup into this import — lands Off">🚨 E-Admins · Off</span>' : p.asIs ? '<span class="tag new">as-is</span>' : `<span class="tag grant">import</span>`}
+        ${p.exists ? '<span class="tag">skip</span>' : imWidBlocked(p) ? `<span class="tag block" title="${esc(imRequirement(p).reason)}">licence evidence required</span>` : p.upgrade ? '<span class="tag grant">update</span>' : p.asIs && p.forceOff ? '<span class="tag new" title="Taken from a ' + BASELINE_BRAND + ' backup into this import — lands Off">🚨 E-Admins · Off</span>' : p.asIs ? '<span class="tag new">as-is</span>' : `<span class="tag grant">import</span>`}
         ${p.agent && !p.exists ? '<span class="tag" title="Conditional Access for agents (preview) — the tenant needs Microsoft Entra Agent ID: Entra ID P1 or P2 with a Microsoft Agent 365 licence">🤖 preview</span>' : ""}
         ${p.needsTou ? '<span class="tag block" title="Grants a Terms of use — create the ToU in the portal first, then re-import; unresolved controls stop the import">📜 needs ToU</span>' : ""}
         ${esc(p.name)}
@@ -12601,7 +12604,7 @@ This is a directory write. Nothing else changes.`)) return;
       const points = c.id === "smb"
         ? [`No personas — ${(c.adminRoles || []).length} admin roles, break-glass ${c.breakGlassGroup}`, "Security defaults as Conditional Access, plus Global Secure Access, stricter admins and a break-glass policy", "Carried by ENCA — an exclusion group per policy, a restricted unit per section"]
         : c.id === "limonit"
-        ? [`Persona model — ${(c.personaGroups || []).length} persona groups, break-glass ${c.breakGlassGroup}`, "Loaded from your CloudFellows baseline backup ZIP, the six 🚨 E-Admins included"]
+        ? [`Persona model — ${(c.personaGroups || []).length} persona groups, break-glass ${c.breakGlassGroup}`, "Loaded from your " + BASELINE_BRAND + " baseline backup ZIP, the six 🚨 E-Admins included"]
         : ["Fewer, broader policies — his groups created by name", "Fetched live from his GitHub repository", `The six 🚨 E-Admins policies are created with it, from ENCA's own copy`];
       if (secCaps && secCaps.p2 === false && p2) points.push(`${p2} risk ${p2 === 1 ? "policy needs" : "policies need"} Entra ID P2 — held back here`);
       if (secCaps && secCaps.purview !== true && pv) points.push(`${pv} insider-risk ${pv === 1 ? "policy needs" : "policies need"} Purview Insider Risk Management — held back unless it is present`);
@@ -12676,7 +12679,7 @@ This is a directory write. Nothing else changes.`)) return;
       return;
     }
     $("toolImport").click(); imLand = RO;
-    $("imDesc").textContent = "Step ① of moving off security defaults: choose the CloudFellows baseline backup ZIP. Every policy is listed for review and lands Report-only — nothing changes for users until ⇄ on the 🧬 Baseline screen.";
+    $("imDesc").textContent = "Step ① of moving off security defaults: choose the " + BASELINE_BRAND + " baseline backup ZIP. Every policy is listed for review and lands Report-only — nothing changes for users until ⇄ on the 🧬 Baseline screen.";
     $("imZip").value = "";
     $("imZip").click();
   }
@@ -16109,7 +16112,7 @@ This is a directory write. Nothing else changes.`)) return;
       <p style="margin-bottom:4px">The deployment order with the <b>reason</b> for each step, not just the sequence — and, once the tenant has been read, a readiness check per step that says what is missing <b>before</b> you run it instead of after.</p>
       <p class="mini muted" style="margin:0">Reads only — nothing is written. Every step links the tool that does the work. The guide ends where <a href="#" class="md-tool" data-tool="toolImpact">🎚 Report-only impact</a> begins.</p>
       <p style="margin:8px 0 0">${Baseline.activeChip()}</p>
-      ${Guide.activeId() === "smb" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the CloudFellows deployment. Under SMB Basic there are no persona or deploy groups: the readiness checks read its own groups (one exclusion group per policy, the break-glass group) and its four units (CA-RMAU-SMB-BASE, -ADM, -CN and CA-RMAU-BreakGlass). Skip the persona and deploy-group steps.</p>` : ""}${Guide.activeId() === "joey" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the CloudFellows deployment. The <b>readiness checks</b> read the active baseline — Joey Verlinden's groups, his persona units and his policies — but his persona model is Global / Admins / Internals / Service accounts / Guests / Agents, and his CA300 block is service accounts, not externals. Read the ranges in step 1 as his catalog lists them, not as the prose describes them.</p>` : ""}`;
+      ${Guide.activeId() === "smb" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the ${BASELINE_BRAND} deployment. Under SMB Basic there are no persona or deploy groups: the readiness checks read its own groups (one exclusion group per policy, the break-glass group) and its four units (CA-RMAU-SMB-BASE, -ADM, -CN and CA-RMAU-BreakGlass). Skip the persona and deploy-group steps.</p>` : ""}${Guide.activeId() === "joey" ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ The step texts were written for the ${BASELINE_BRAND} deployment. The <b>readiness checks</b> read the active baseline — Joey Verlinden's groups, his persona units and his policies — but his persona model is Global / Admins / Internals / Service accounts / Guests / Agents, and his CA300 block is service accounts, not externals. Read the ranges in step 1 as his catalog lists them, not as the prose describes them.</p>` : ""}`;
     if (ugBusy) return;   // the run panel owns ugBody until the read finishes
 
     if (!ugRes) {
@@ -30559,7 +30562,7 @@ This is a directory write. Nothing else changes.`)) return;
       }
       else if (name === "cloudfellows") {
         $("toolImport").click();
-        $("imDesc").textContent = "Choose the CloudFellows baseline backup ZIP. Its policies and dependencies will be listed for review before import.";
+        $("imDesc").textContent = "Choose the " + BASELINE_BRAND + " baseline backup ZIP. Its policies and dependencies will be listed for review before import.";
         $("imZip").value = "";
         $("imZip").click();
       }

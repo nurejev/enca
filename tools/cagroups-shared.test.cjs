@@ -3,6 +3,7 @@
 // baseline's under whichever catalog is active, Joey Verlinden's included.
 // No credentials, external packages or network.
 // Run: node --test tools/cagroups-shared.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -83,7 +84,7 @@ function world(opts = {}) {
     Render: { caGroup: (n) => { const m = /\bCA(\d{3,4})\b/.exec(String(n || '')); const num = m ? +m[1] : null; return { num, key: num == null ? null : Math.floor(num / 100) * 100, label: 'x' }; } },
     Graph };
   if (opts.live) box.BaselineLive = { catalog: () => box.__live || null };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['baselineData.js', 'groupTemplates.js', 'baselineJoeyData.js', 'baseline.js', 'cagroups.js', 'baselineCleanup.js']
     .map((f) => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n;\n');
   vm.runInContext(`${src}

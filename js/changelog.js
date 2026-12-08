@@ -19,6 +19,14 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 339, date: "2026-12-08", release: "2.0.17",
+    title: "ENCA 2.0.17 — ENCA is Entra ID Configuration and Administration, and the baseline is Limon-IT again",
+    items: [
+      { kind: "changed", tool: "ENCA", text: "Production is build 339 (v2.0.17). ENCA's full name is now ENCA — Entra ID Configuration and Administration, instead of Conditional Access Baseline Tools. The browser tab, the sign-in heading, About ENCA in Help and the credit line at the end of every export say so. The groups 🚨 Create E-Admins writes into a tenant carry it in their description." },
+      { kind: "changed", tool: "Baseline", text: "The bundled Conditional Access baseline is published as the Limon-IT baseline again, instead of CloudFellows: the toolbar picker, the summary card, the Markdown gap report, 📥 Import, the 🚨 E-Admins panel, Guided rollout and Help all say Limon-IT. The catalog, its R26.6 designation and the CAB-SEC / CAD-SEC group names did not change, and a baseline you chose earlier is still the active one. The tenants CloudFellows and cloudfellows.dev keep their names." },
+    ],
+  },
+  {
     build: 338, date: "2026-12-04", release: "2.0.16",
     title: "ENCA 2.0.16 — Joey Verlinden's CA300 block is service accounts, not externals",
     items: [

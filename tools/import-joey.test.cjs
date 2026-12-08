@@ -2,6 +2,7 @@
 // id; E-Admins from a CloudFellows backup; re-attach of policies imported
 // before. No credentials, external packages or network.
 // Run: node --test tools/import-joey.test.cjs
+require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -90,7 +91,7 @@ function world(opts = {}) {
     localStorage: { getItem: () => null, setItem() {} }, document: { dispatchEvent() {} }, CustomEvent: class {},
     Render: { caGroup: (n) => { const m = /\bCA(\d{3,4})\b/.exec(String(n || '')); const num = m ? +m[1] : null; return { num, key: num == null ? null : num >= 1100 && num < 1200 ? 1100 : Math.floor(num / 100) * 100, label: 'x' }; } },
     AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, Graph, Assign };
-  vm.createContext(box);
+  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
   const src = ['baselineData.js', 'baselineJoeyData.js', 'baseline.js', 'import.js']
     .map((f) => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n;\n');
   vm.runInContext(`${src}\n;globalThis.I = Importer;`, box);

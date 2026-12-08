@@ -1,4 +1,5 @@
 // T56 🌐 Global Secure Access — js/gsa.js (pure). node --test tools/gsa.test.cjs
+require("./brand-global.cjs");
 const test = require("node:test");
 const assert = require("node:assert");
 const Gsa = require("../js/gsa.js");

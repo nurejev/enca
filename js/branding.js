@@ -27,8 +27,8 @@
 const BRANDING = {
   // Product
   name: "ENCA",                                   // short name, shown in the header chip and footer
-  longName: "Conditional Access Baseline Tools",  // descriptive line next to it
-  expansion: "Entra Conditional Access",          // what the short name stands for ("" to hide)
+  longName: "Entra ID Configuration and Administration",  // descriptive line next to it
+  expansion: "Entra ID Configuration and Administration",  // what the short name stands for ("" to hide)
 
   // Organisation
   org: "Limon-IT",
@@ -97,6 +97,26 @@ const BRANDING = {
 };
 
 // ======================================================================
+// BASELINE_BRAND — the name the bundled baselines are published under.
+//
+// Not branding in the sense above (a fork's logo and organisation): this is
+// CONTENT, the name of the Conditional Access baseline catalog
+// (js/baselineData.js) and of the PIM framework (js/pimBaselineData.js). It
+// sits here only because this file loads first, so every other script can
+// read it at load time.
+//
+// History: Limon-IT until beta 25151 (R35), CloudFellows from 25151, Limon-IT
+// again from beta 33702 — "for now". Switching it back is THIS ONE LINE: the
+// tool header, the gap report, the Help text (spans with class bb-name, filled
+// by applyBranding), the PIM framework's label and the descriptions ENCA writes
+// into tenants all read it. Identifiers do NOT follow it: the catalog id stays
+// `limonit` (saved state and Drift snapshots key on it), the E-Admins family
+// key stays "CloudFellows", and tenant names (CloudFellows, cloudfellows.dev)
+// are tenants, not the baseline.
+// ======================================================================
+const BASELINE_BRAND = "Limon-IT";
+
+// ======================================================================
 // Per-audience looks. A deployment can serve more than one organisation:
 // when the signed-in account's UPN matches an override, the app's CHROME
 // (header, colours, login screen, favicon) switches to that audience's
@@ -146,7 +166,7 @@ const Brand = {
   get current() { return ACTIVE_BRANDING || BRANDING; },
   setActive(b) { ACTIVE_BRANDING = b || null; },
 
-  // "ENCA — Conditional Access Baseline Tools"
+  // "ENCA — Entra ID Configuration and Administration"
   // The NEUTRAL product title: the base identity whoever is signed in. It
   // feeds Brand.credit and every export footer, so it must not follow an
   // override — see the note above ACTIVE_BRANDING.
@@ -160,9 +180,9 @@ const Brand = {
   // the publisher's title unless loginTitle was filled in by hand. Neither is
   // an export, and an override exists precisely to change what chrome says.
   get chromeTitle() { const B = Brand.current; return B.longName ? `${B.name} — ${B.longName}` : B.name; },
-  // "ENCA · Conditional Access Baseline Tools · Limon-IT" — the <title>
+  // "ENCA · Entra ID Configuration and Administration · Limon-IT" — the <title>
   get pageTitle() { const B = Brand.current; return [B.name, B.longName, B.org].filter(Boolean).join(" · "); },
-  // "ENCA — Conditional Access Baseline Tools (enca.limon-it.nl)"
+  // "ENCA — Entra ID Configuration and Administration (enca.limon-it.nl)"
   get credit() { return BRANDING.host ? `${Brand.title} (${BRANDING.host})` : Brand.title; },
   // The line every Markdown export ends its header with.
   generatedBy(verb) {
