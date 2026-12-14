@@ -1,10 +1,10 @@
 {
  "schema": "enca-learn-feed/1",
- "generated": "2026-12-07T04:25:13.038Z",
+ "generated": "2026-12-14T04:29:27.482Z",
  "windowDays": 60,
  "source": {
   "repo": "MicrosoftDocs/entra-docs",
-  "head": "20ca3c684a",
+  "head": "abc5c8960a",
   "paths": [
    "identity/conditional-access/",
    "id-protection/",
@@ -14,50 +14,126 @@
   ]
  },
  "counts": {
-  "docs": 24,
+  "docs": 90,
   "newDocs": 4,
-  "substantive": 13,
+  "substantive": 15,
   "watched": 17,
   "unwatched": 5
  },
  "docs": [
   {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-conditional-access-session-lifetime",
-   "path": "docs/identity/conditional-access/howto-conditional-access-session-lifetime.md",
-   "title": "Configure adaptive session lifetime policies",
+   "url": "https://learn.microsoft.com/entra/id-protection/concept-risky-agents",
+   "path": "docs/id-protection/concept-risky-agents.md",
+   "title": "Risky agents (preview)",
    "kind": "changed",
-   "lastChange": "2026-11-30T11:58:48-08:00",
-   "lines": 3,
-   "bulkOnly": false,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "0ac6e41900",
-     "date": "2026-11-30T11:58:48-08:00",
-     "subject": "Update Global Secure Access sign-in frequency guidance",
-     "add": 2,
-     "del": 1,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/id-protection/concept-identity-protection-unified-risk",
-   "path": "docs/id-protection/concept-identity-protection-unified-risk.md",
-   "title": "Unified user risk signals in Microsoft Entra ID Protection",
-   "kind": "changed",
-   "lastChange": "2026-11-23T12:44:17-05:00",
-   "lines": 22,
+   "lastChange": "2026-12-10T23:02:50-08:00",
+   "lines": 156,
    "bulkOnly": false,
    "minor": false,
    "commits": [
     {
-     "sha": "296f875b8a",
-     "date": "2026-11-23T12:44:17-05:00",
-     "subject": "Rename unified risk signals to unified user risk signals (#14909)",
-     "add": 11,
-     "del": 11,
+     "sha": "d5c7083efb",
+     "date": "2026-12-10T23:02:50-08:00",
+     "subject": "Add local agent prerequisite to risky agents article",
+     "add": 5,
+     "del": 1,
      "bulk": false
+    },
+    {
+     "sha": "b662cacffc",
+     "date": "2026-12-09T12:42:49-08:00",
+     "subject": "Correct risky agent Microsoft Graph paths",
+     "add": 2,
+     "del": 2,
+     "bulk": false
+    },
+    {
+     "sha": "35acc9e39d",
+     "date": "2026-12-09T10:21:54-08:00",
+     "subject": "Update Risky agents article for Dynamic Agent Risk (#14906)",
+     "add": 71,
+     "del": 59,
+     "bulk": false
+    },
+    {
+     "sha": "816f3b739e",
+     "date": "2026-11-19T14:00:17-07:00",
+     "subject": "Pulling public PR into private: https://github.com/MicrosoftDocs/entra-docs/pull/2166 (#15050)",
+     "add": 8,
+     "del": 8,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/agent-id",
+   "path": "docs/identity/conditional-access/agent-id.md",
+   "title": "Conditional Access for Agents in Microsoft Entra",
+   "kind": "changed",
+   "lastChange": "2026-12-10T17:01:59Z",
+   "lines": 29,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "fe0ace849e",
+     "date": "2026-12-10T17:01:59Z",
+     "subject": "Move browser sign-in example after the access patterns",
+     "add": 9,
+     "del": 9,
+     "bulk": false
+    },
+    {
+     "sha": "7cc5bbf9ab",
+     "date": "2026-12-10T05:50:21Z",
+     "subject": "Clarify agent policy targeting after browser sign-in",
+     "add": 9,
+     "del": 0,
+     "bulk": false
+    },
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-require-identity-verification",
+   "path": "docs/identity/conditional-access/policy-require-identity-verification.md",
+   "title": "Conditional Access Identity Verification",
+   "kind": "new",
+   "lastChange": "2026-12-08T12:13:08-06:00",
+   "lines": 280,
+   "bulkOnly": false,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "737b012781",
+     "date": "2026-12-08T12:13:08-06:00",
+     "subject": "Clarify high assurance guest and federated user eligibility",
+     "add": 3,
+     "del": 1,
+     "bulk": false
+    },
+    {
+     "sha": "d55e8547df",
+     "date": "2026-11-16T16:04:42-08:00",
+     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
+     "add": 276,
+     "del": 0,
+     "bulk": true
     }
    ]
   },
@@ -66,11 +142,27 @@
    "path": "docs/id-protection/concept-identity-protection-risks.md",
    "title": "What are risk detections?",
    "kind": "changed",
-   "lastChange": "2026-11-19T14:00:17-07:00",
-   "lines": 156,
+   "lastChange": "2026-12-08T11:07:53-08:00",
+   "lines": 169,
    "bulkOnly": false,
    "minor": false,
    "commits": [
+    {
+     "sha": "11aa8d4e9f",
+     "date": "2026-12-08T11:07:53-08:00",
+     "subject": "Document suspicious authentication identifier reuse detection",
+     "add": 10,
+     "del": 2,
+     "bulk": false
+    },
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
     {
      "sha": "816f3b739e",
      "date": "2026-11-19T14:00:17-07:00",
@@ -114,62 +206,218 @@
    ]
   },
   {
-   "url": "https://learn.microsoft.com/entra/id-protection/concept-risky-agents",
-   "path": "docs/id-protection/concept-risky-agents.md",
-   "title": "ID Protection for Agents",
+   "url": "https://learn.microsoft.com/entra/id-protection/concept-risk-detection-types",
+   "path": "docs/id-protection/concept-risk-detection-types.md",
+   "title": "Risk detection types and levels",
    "kind": "changed",
-   "lastChange": "2026-11-19T14:00:17-07:00",
-   "lines": 16,
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
    "bulkOnly": true,
    "minor": true,
    "commits": [
     {
-     "sha": "816f3b739e",
-     "date": "2026-11-19T14:00:17-07:00",
-     "subject": "Pulling public PR into private: https://github.com/MicrosoftDocs/entra-docs/pull/2166 (#15050)",
-     "add": 8,
-     "del": 8,
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
      "bulk": true
     }
    ]
   },
   {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-approved-app-or-app-protection",
-   "path": "docs/identity/conditional-access/policy-all-users-approved-app-or-app-protection.md",
-   "title": "Conditional Access - Require approved app or app protection policy",
+   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-configure-mfa-policy",
+   "path": "docs/id-protection/howto-identity-protection-configure-mfa-policy.md",
+   "title": "Configure the MFA registration policy",
    "kind": "changed",
-   "lastChange": "2026-11-16T18:56:33-08:00",
-   "lines": 4,
-   "bulkOnly": false,
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
+   "bulkOnly": true,
    "minor": true,
    "commits": [
     {
-     "sha": "b3bb694055",
-     "date": "2026-11-16T18:56:33-08:00",
-     "subject": "Update policy-all-users-approved-app-or-app-protection.md with preview addition of Windows App for Windows support.",
-     "add": 2,
-     "del": 2,
-     "bulk": false
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
     }
    ]
   },
   {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-windows-app-protection",
-   "path": "docs/identity/conditional-access/policy-all-users-windows-app-protection.md",
-   "title": "Conditional Access - Require app protection policy for Windows",
+   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-configure-risk-policies",
+   "path": "docs/id-protection/howto-identity-protection-configure-risk-policies.md",
+   "title": "Risk policies - Microsoft Entra ID Protection",
    "kind": "changed",
-   "lastChange": "2026-11-16T18:53:58-08:00",
-   "lines": 7,
-   "bulkOnly": false,
-   "minor": false,
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 48,
+   "bulkOnly": true,
+   "minor": true,
    "commits": [
     {
-     "sha": "bc19995782",
-     "date": "2026-11-16T18:53:58-08:00",
-     "subject": "Update policy-all-users-windows-app-protection.md",
-     "add": 5,
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "d55e8547df",
+     "date": "2026-11-16T16:04:42-08:00",
+     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
+     "add": 45,
      "del": 2,
-     "bulk": false
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-graph-api",
+   "path": "docs/id-protection/howto-identity-protection-graph-api.md",
+   "title": "Microsoft Graph PowerShell SDK and Microsoft Entra ID Protection",
+   "kind": "changed",
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+   "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
+   "title": "Remediate risks and unblock users",
+   "kind": "changed",
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 22,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "d55e8547df",
+     "date": "2026-11-16T16:04:42-08:00",
+     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
+     "add": 20,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-risk-feedback",
+   "path": "docs/id-protection/howto-identity-protection-risk-feedback.md",
+   "title": "Provide risk feedback in Microsoft Entra ID Protection",
+   "kind": "changed",
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-simulate-risk",
+   "path": "docs/id-protection/howto-identity-protection-simulate-risk.md",
+   "title": "Simulate Risk Detections in Microsoft Entra ID Protection for Enhanced Security",
+   "kind": "changed",
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/identity-risk-management-agent-get-started",
+   "path": "docs/id-protection/identity-risk-management-agent-get-started.md",
+   "title": "Identity Risk Management Agent",
+   "kind": "changed",
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/identity-risk-management-agent-settings",
+   "path": "docs/id-protection/identity-risk-management-agent-settings.md",
+   "title": "Identity Risk Management Agent Settings",
+   "kind": "changed",
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/overview-identity-protection",
+   "path": "docs/id-protection/overview-identity-protection.md",
+   "title": "What is Microsoft Entra ID Protection?",
+   "kind": "changed",
+   "lastChange": "2026-12-07T23:31:12-08:00",
+   "lines": 1,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "cdd9723f8f",
+     "date": "2026-12-07T23:31:12-08:00",
+     "subject": "Clean up id-protection metadata for docs self-serve next (#15180)",
+     "add": 0,
+     "del": 1,
+     "bulk": true
     }
    ]
   },
@@ -178,11 +426,35 @@
    "path": "docs/identity/conditional-access/concept-conditional-access-session.md",
    "title": "Conditional Access: Manage Session Controls Effectively",
    "kind": "changed",
-   "lastChange": "2026-11-16T16:06:06-08:00",
-   "lines": 5,
+   "lastChange": "2026-12-06T21:16:57-08:00",
+   "lines": 8,
    "bulkOnly": true,
    "minor": true,
    "commits": [
+    {
+     "sha": "9aaaa5eb40",
+     "date": "2026-12-06T21:16:57-08:00",
+     "subject": "Remove explicitly confirmed outdated identity metadata",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
     {
      "sha": "530f4e791f",
      "date": "2026-11-16T16:06:06-08:00",
@@ -194,15 +466,583 @@
    ]
   },
   {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+   "path": "docs/identity/conditional-access/plan-conditional-access.md",
+   "title": "Plan Your Microsoft Entra Conditional Access Deployment",
+   "kind": "changed",
+   "lastChange": "2026-12-06T21:16:57-08:00",
+   "lines": 4,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "9aaaa5eb40",
+     "date": "2026-12-06T21:16:57-08:00",
+     "subject": "Remove explicitly confirmed outdated identity metadata",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 2,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network",
+   "path": "docs/identity/conditional-access/concept-assignment-network.md",
+   "title": "Conditional Access Policy: Using Network Signals",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-authentication-flows",
+   "path": "docs/identity/conditional-access/concept-authentication-flows.md",
+   "title": "Authentication flows as a condition in Conditional Access policy",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-authentication-transfer",
+   "path": "docs/identity/conditional-access/concept-authentication-transfer.md",
+   "title": "Authentication transfer as a condition to secure mobile users",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-condition-filters-for-devices",
+   "path": "docs/identity/conditional-access/concept-condition-filters-for-devices.md",
+   "title": "Filter for devices as a condition in Conditional Access policy",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 3,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 2,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-cloud-apps",
+   "path": "docs/identity/conditional-access/concept-conditional-access-cloud-apps.md",
+   "title": "Targeting Resources in Conditional Access Policies",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 27,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "d55e8547df",
+     "date": "2026-11-16T16:04:42-08:00",
+     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
+     "add": 24,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions",
+   "path": "docs/identity/conditional-access/concept-conditional-access-conditions.md",
+   "title": "How to Use Conditions in Conditional Access Policies",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+   "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+   "title": "How to Configure Grant Controls in Microsoft Entra",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 36,
+   "bulkOnly": false,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "d55e8547df",
+     "date": "2026-11-16T16:04:42-08:00",
+     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
+     "add": 31,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "769bedfd8e",
+     "date": "2026-10-28T00:12:21+09:00",
+     "subject": "Update Microsoft Authenticator access requirements",
+     "add": 1,
+     "del": 1,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policies",
+   "path": "docs/identity/conditional-access/concept-conditional-access-policies.md",
+   "title": "Build Conditional Access policies in Microsoft Entra",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-common",
+   "path": "docs/identity/conditional-access/concept-conditional-access-policy-common.md",
+   "title": "Conditional Access Templates: Simplify Security",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-plans",
+   "path": "docs/identity/conditional-access/concept-conditional-access-policy-plans.md",
+   "title": "What are Microsoft Entra Conditional Access policy plans? (preview)",
+   "kind": "new",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 122,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 3,
+     "bulk": true
+    },
+    {
+     "sha": "a0398fd2f1",
+     "date": "2026-11-09T12:51:40-06:00",
+     "subject": "Clarify Conditional Access policy plan limits and streamline overview (#14817)",
+     "add": 9,
+     "del": 17,
+     "bulk": false
+    },
+    {
+     "sha": "b575484cff",
+     "date": "2026-10-26T11:13:59-04:00",
+     "subject": "Add Conditional Access policy plan documentation (#14524)",
+     "add": 92,
+     "del": 0,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only",
+   "path": "docs/identity/conditional-access/concept-conditional-access-report-only.md",
+   "title": "Conditional Access Policy Insights: Monitoring and Evaluation",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-users-groups",
+   "path": "docs/identity/conditional-access/concept-conditional-access-users-groups.md",
+   "title": "Conditional Access Setup: Users, Groups, Agents, and Workload Identities",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation-strict-enforcement",
+   "path": "docs/identity/conditional-access/concept-continuous-access-evaluation-strict-enforcement.md",
+   "title": "Continuous access evaluation strict location enforcement in Microsoft Entra ID",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation-workload",
+   "path": "docs/identity/conditional-access/concept-continuous-access-evaluation-workload.md",
+   "title": "Continuous access evaluation for workload identities in Microsoft Entra ID",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+   "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+   "title": "Continuous access evaluation in Microsoft Entra",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-enforcement-resource-exclusions",
+   "path": "docs/identity/conditional-access/concept-enforcement-resource-exclusions.md",
+   "title": "Enforcement for baseline scopes in Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-filter-for-applications",
+   "path": "docs/identity/conditional-access/concept-filter-for-applications.md",
+   "title": "Filter for applications in Conditional Access policy",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
    "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-session-lifetime",
    "path": "docs/identity/conditional-access/concept-session-lifetime.md",
    "title": "Conditional Access adaptive session lifetime policies",
    "kind": "changed",
-   "lastChange": "2026-11-16T16:06:06-08:00",
-   "lines": 33,
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 35,
    "bulkOnly": false,
    "minor": false,
    "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
     {
      "sha": "530f4e791f",
      "date": "2026-11-16T16:06:06-08:00",
@@ -217,6 +1057,1546 @@
      "subject": "Document Every time strict preview and Private Access sign-in every time (#14758)",
      "add": 27,
      "del": 3,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-token-protection",
+   "path": "docs/identity/conditional-access/concept-token-protection.md",
+   "title": "How Token Protection Enhances Conditional Access Policies",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/controls",
+   "path": "docs/identity/conditional-access/controls.md",
+   "title": "Custom controls in Microsoft Entra Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-apple",
+   "path": "docs/identity/conditional-access/deployment-guide-token-protection-apple.md",
+   "title": "Token Protection Deployment Guide - Apple Platforms",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-web-apps",
+   "path": "docs/identity/conditional-access/deployment-guide-token-protection-web-apps.md",
+   "title": "Token Protection deployment guide - Web apps (Preview)",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-windows",
+   "path": "docs/identity/conditional-access/deployment-guide-token-protection-windows.md",
+   "title": "Token Protection Deployment Guide - Windows",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 4,
+   "bulkOnly": false,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "9bd474d0ff",
+     "date": "2026-11-02T12:53:04-08:00",
+     "subject": "Clarify Office perpetual client support for Token Protection",
+     "add": 1,
+     "del": 1,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-create-conditional-access-policy-plan",
+   "path": "docs/identity/conditional-access/how-to-create-conditional-access-policy-plan.md",
+   "title": "Create a Conditional Access policy plan (preview)",
+   "kind": "new",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 104,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 3,
+     "bulk": true
+    },
+    {
+     "sha": "b575484cff",
+     "date": "2026-10-26T11:13:59-04:00",
+     "subject": "Add Conditional Access policy plan documentation (#14524)",
+     "add": 100,
+     "del": 0,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan",
+   "path": "docs/identity/conditional-access/how-to-migrate-conditional-access-policy-plan.md",
+   "title": "Migrate Conditional Access policies to a policy plan (preview)",
+   "kind": "new",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 97,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 3,
+     "bulk": true
+    },
+    {
+     "sha": "b575484cff",
+     "date": "2026-10-26T11:13:59-04:00",
+     "subject": "Add Conditional Access policy plan documentation (#14524)",
+     "add": 93,
+     "del": 0,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+   "path": "docs/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+   "title": "Migrate from custom controls to external MFA in Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 3,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 2,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-conditional-access-insights-reporting",
+   "path": "docs/identity/conditional-access/howto-conditional-access-insights-reporting.md",
+   "title": "Conditional Access insights and reporting workbook",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-conditional-access-session-lifetime",
+   "path": "docs/identity/conditional-access/howto-conditional-access-session-lifetime.md",
+   "title": "Configure adaptive session lifetime policies",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 5,
+   "bulkOnly": false,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "0ac6e41900",
+     "date": "2026-11-30T11:58:48-08:00",
+     "subject": "Update Global Secure Access sign-in frequency guidance",
+     "add": 2,
+     "del": 1,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-continuous-access-evaluation-troubleshoot",
+   "path": "docs/identity/conditional-access/howto-continuous-access-evaluation-troubleshoot.md",
+   "title": "Monitor and troubleshoot sign-ins with continuous access evaluation in Microsoft Entra ID",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-target-agent-identities",
+   "path": "docs/identity/conditional-access/howto-target-agent-identities.md",
+   "title": "Target agents in Microsoft Entra Conditional Access policies",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 3,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 2,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/managed-policies",
+   "path": "docs/identity/conditional-access/managed-policies.md",
+   "title": "Microsoft-Managed Conditional Access Policies for Enhanced Security",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 7,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "d7e296693c",
+     "date": "2026-11-03T16:03:01-08:00",
+     "subject": "Update user risk remediation policy details",
+     "add": 3,
+     "del": 2,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/migrate-approved-client-app",
+   "path": "docs/identity/conditional-access/migrate-approved-client-app.md",
+   "title": "Migrate approved client app to application protection policy in Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/overview",
+   "path": "docs/identity/conditional-access/overview.md",
+   "title": "Microsoft Entra Conditional Access: Zero Trust Policy Engine",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-admin-phish-resistant-mfa",
+   "path": "docs/identity/conditional-access/policy-admin-phish-resistant-mfa.md",
+   "title": "Require phishing-resistant multifactor authentication for Microsoft Entra administrator roles",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-agent-user",
+   "path": "docs/identity/conditional-access/policy-agent-user.md",
+   "title": "Secure agent users with Microsoft Entra Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 3,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 2,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-app-enforced-restrictions",
+   "path": "docs/identity/conditional-access/policy-all-users-app-enforced-restrictions.md",
+   "title": "Use application enforced restrictions to protect access from unmanaged devices",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-approved-app-or-app-protection",
+   "path": "docs/identity/conditional-access/policy-all-users-approved-app-or-app-protection.md",
+   "title": "Conditional Access - Require approved app or app protection policy",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 6,
+   "bulkOnly": false,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "b3bb694055",
+     "date": "2026-11-16T18:56:33-08:00",
+     "subject": "Update policy-all-users-approved-app-or-app-protection.md with preview addition of Windows App for Windows support.",
+     "add": 2,
+     "del": 2,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-device-compliance",
+   "path": "docs/identity/conditional-access/policy-all-users-device-compliance.md",
+   "title": "How to Require Device Compliance with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-device-registration",
+   "path": "docs/identity/conditional-access/policy-all-users-device-registration.md",
+   "title": "Require MFA for device registration",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-device-unknown-unsupported",
+   "path": "docs/identity/conditional-access/policy-all-users-device-unknown-unsupported.md",
+   "title": "Block unsupported platforms with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-mfa-strength",
+   "path": "docs/identity/conditional-access/policy-all-users-mfa-strength.md",
+   "title": "Require MFA for all users with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-persistent-browser",
+   "path": "docs/identity/conditional-access/policy-all-users-persistent-browser.md",
+   "title": "Require reauthentication with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-security-info-registration",
+   "path": "docs/identity/conditional-access/policy-all-users-security-info-registration.md",
+   "title": "Control security information registration with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-windows-app-protection",
+   "path": "docs/identity/conditional-access/policy-all-users-windows-app-protection.md",
+   "title": "Conditional Access - Require app protection policy for Windows",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 9,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "bc19995782",
+     "date": "2026-11-16T18:53:58-08:00",
+     "subject": "Update policy-all-users-windows-app-protection.md",
+     "add": 5,
+     "del": 2,
+     "bulk": false
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-alt-admin-device-compliand-hybrid",
+   "path": "docs/identity/conditional-access/policy-alt-admin-device-compliand-hybrid.md",
+   "title": "Require administrators use compliant or hybrid joined devices",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-alt-all-users-compliant-hybrid-or-mfa",
+   "path": "docs/identity/conditional-access/policy-alt-all-users-compliant-hybrid-or-mfa.md",
+   "title": "Require compliant, hybrid joined devices, or MFA",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-autonomous-agents",
+   "path": "docs/identity/conditional-access/policy-autonomous-agents.md",
+   "title": "Secure autonomous agents with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-block-authentication-flows",
+   "path": "docs/identity/conditional-access/policy-block-authentication-flows.md",
+   "title": "Block authentication flows with Conditional Access policy",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-block-by-location",
+   "path": "docs/identity/conditional-access/policy-block-by-location.md",
+   "title": "Conditional Access - Block access by location",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-block-example",
+   "path": "docs/identity/conditional-access/policy-block-example.md",
+   "title": "Conditional Access - Block access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-block-legacy-authentication",
+   "path": "docs/identity/conditional-access/policy-block-legacy-authentication.md",
+   "title": "Block legacy authentication with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-guests-mfa-strength",
+   "path": "docs/identity/conditional-access/policy-guests-mfa-strength.md",
+   "title": "Conditional Access - Authentication strength for external users",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-old-require-mfa-admin-portals",
+   "path": "docs/identity/conditional-access/policy-old-require-mfa-admin-portals.md",
+   "title": "Require multifactor authentication for Microsoft admin portals",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-old-require-mfa-admin",
+   "path": "docs/identity/conditional-access/policy-old-require-mfa-admin.md",
+   "title": "Require MFA for administrators with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-old-require-mfa-azure-mgmt",
+   "path": "docs/identity/conditional-access/policy-old-require-mfa-azure-mgmt.md",
+   "title": "Require MFA for Azure management with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-old-require-mfa-guest",
+   "path": "docs/identity/conditional-access/policy-old-require-mfa-guest.md",
+   "title": "Require MFA for guest users with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-risk-based-insider-block",
+   "path": "docs/identity/conditional-access/policy-risk-based-insider-block.md",
+   "title": "Block access for users with elevated insider risk",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-risk-based-sign-in",
+   "path": "docs/identity/conditional-access/policy-risk-based-sign-in.md",
+   "title": "Sign-in risk-based multifactor authentication",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 6,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "d55e8547df",
+     "date": "2026-11-16T16:04:42-08:00",
+     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
+     "add": 4,
+     "del": 0,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-risk-based-user",
+   "path": "docs/identity/conditional-access/policy-risk-based-user.md",
+   "title": "Require remediation for risky users",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 22,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    },
+    {
+     "sha": "d55e8547df",
+     "date": "2026-11-16T16:04:42-08:00",
+     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
+     "add": 19,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-teams-devices-device-code-flow",
+   "path": "docs/identity/conditional-access/policy-teams-devices-device-code-flow.md",
+   "title": "Restrict device code flow for Microsoft Teams devices with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/reference-office-365-application-contents",
+   "path": "docs/identity/conditional-access/reference-office-365-application-contents.md",
+   "title": "Office 365 App in Conditional Access reference",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+   "path": "docs/identity/conditional-access/resilience-defaults.md",
+   "title": "Resilience defaults for Microsoft Entra Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/service-dependencies",
+   "path": "docs/identity/conditional-access/service-dependencies.md",
+   "title": "Conditional Access service dependencies",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/terms-of-use",
+   "path": "docs/identity/conditional-access/terms-of-use.md",
+   "title": "Set Up Microsoft Entra Terms of Use with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/troubleshoot-conditional-access",
+   "path": "docs/identity/conditional-access/troubleshoot-conditional-access.md",
+   "title": "Troubleshooting sign-in problems with Conditional Access",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/troubleshoot-policy-changes-audit-log",
+   "path": "docs/identity/conditional-access/troubleshoot-policy-changes-audit-log.md",
+   "title": "Troubleshoot Conditional Access policy changes",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/troubleshoot-security-copilot-policies",
+   "path": "docs/identity/conditional-access/troubleshoot-security-copilot-policies.md",
+   "title": "Troubleshoot Conditional Access policies for Microsoft Security Copilot",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/what-if-tool",
+   "path": "docs/identity/conditional-access/what-if-tool.md",
+   "title": "The Conditional Access What If tool",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/workload-identity",
+   "path": "docs/identity/conditional-access/workload-identity.md",
+   "title": "Microsoft Entra Conditional Access for workload identities",
+   "kind": "changed",
+   "lastChange": "2026-12-04T20:10:27-08:00",
+   "lines": 2,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "c6bfbd1321",
+     "date": "2026-12-04T20:10:27-08:00",
+     "subject": "Preserve reviewer attribution unless explicitly confirmed invalid",
+     "add": 1,
+     "del": 0,
+     "bulk": true
+    },
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-require-terms-of-use",
+   "path": "docs/identity/conditional-access/policy-all-users-require-terms-of-use.md",
+   "title": "Require Terms of Use at sign-in to Microsoft Admin Portals",
+   "kind": "changed",
+   "lastChange": "2026-12-04T19:38:31-08:00",
+   "lines": 1,
+   "bulkOnly": true,
+   "minor": true,
+   "commits": [
+    {
+     "sha": "1e1b406ab2",
+     "date": "2026-12-04T19:38:31-08:00",
+     "subject": "Clean up identity/conditional-access metadata for docs self-serve next",
+     "add": 0,
+     "del": 1,
+     "bulk": true
+    }
+   ]
+  },
+  {
+   "url": "https://learn.microsoft.com/entra/id-protection/concept-identity-protection-unified-risk",
+   "path": "docs/id-protection/concept-identity-protection-unified-risk.md",
+   "title": "Unified user risk signals in Microsoft Entra ID Protection",
+   "kind": "changed",
+   "lastChange": "2026-11-23T12:44:17-05:00",
+   "lines": 22,
+   "bulkOnly": false,
+   "minor": false,
+   "commits": [
+    {
+     "sha": "296f875b8a",
+     "date": "2026-11-23T12:44:17-05:00",
+     "subject": "Rename unified risk signals to unified user risk signals (#14909)",
+     "add": 11,
+     "del": 11,
      "bulk": false
     }
    ]
@@ -262,26 +2642,6 @@
    ]
   },
   {
-   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-configure-risk-policies",
-   "path": "docs/id-protection/howto-identity-protection-configure-risk-policies.md",
-   "title": "Risk policies - Microsoft Entra ID Protection",
-   "kind": "changed",
-   "lastChange": "2026-11-16T16:04:42-08:00",
-   "lines": 47,
-   "bulkOnly": true,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "d55e8547df",
-     "date": "2026-11-16T16:04:42-08:00",
-     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
-     "add": 45,
-     "del": 2,
-     "bulk": true
-    }
-   ]
-  },
-  {
    "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-investigate-risk",
    "path": "docs/id-protection/howto-identity-protection-investigate-risk.md",
    "title": "Investigate risk with Microsoft Entra ID Protection",
@@ -298,262 +2658,6 @@
      "add": 21,
      "del": 2,
      "bulk": true
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
-   "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
-   "title": "Remediate risks and unblock users",
-   "kind": "changed",
-   "lastChange": "2026-11-16T16:04:42-08:00",
-   "lines": 21,
-   "bulkOnly": true,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "d55e8547df",
-     "date": "2026-11-16T16:04:42-08:00",
-     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
-     "add": 20,
-     "del": 1,
-     "bulk": true
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-cloud-apps",
-   "path": "docs/identity/conditional-access/concept-conditional-access-cloud-apps.md",
-   "title": "Targeting Resources in Conditional Access Policies",
-   "kind": "changed",
-   "lastChange": "2026-11-16T16:04:42-08:00",
-   "lines": 25,
-   "bulkOnly": true,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "d55e8547df",
-     "date": "2026-11-16T16:04:42-08:00",
-     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
-     "add": 24,
-     "del": 1,
-     "bulk": true
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
-   "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
-   "title": "How to Configure Grant Controls in Microsoft Entra",
-   "kind": "changed",
-   "lastChange": "2026-11-16T16:04:42-08:00",
-   "lines": 34,
-   "bulkOnly": false,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "d55e8547df",
-     "date": "2026-11-16T16:04:42-08:00",
-     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
-     "add": 31,
-     "del": 1,
-     "bulk": true
-    },
-    {
-     "sha": "769bedfd8e",
-     "date": "2026-10-28T00:12:21+09:00",
-     "subject": "Update Microsoft Authenticator access requirements",
-     "add": 1,
-     "del": 1,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-require-identity-verification",
-   "path": "docs/identity/conditional-access/policy-require-identity-verification.md",
-   "title": "Conditional Access Identity Verification",
-   "kind": "new",
-   "lastChange": "2026-11-16T16:04:42-08:00",
-   "lines": 276,
-   "bulkOnly": true,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "d55e8547df",
-     "date": "2026-11-16T16:04:42-08:00",
-     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
-     "add": 276,
-     "del": 0,
-     "bulk": true
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-risk-based-sign-in",
-   "path": "docs/identity/conditional-access/policy-risk-based-sign-in.md",
-   "title": "Sign-in risk-based multifactor authentication",
-   "kind": "changed",
-   "lastChange": "2026-11-16T16:04:42-08:00",
-   "lines": 4,
-   "bulkOnly": true,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "d55e8547df",
-     "date": "2026-11-16T16:04:42-08:00",
-     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
-     "add": 4,
-     "del": 0,
-     "bulk": true
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-risk-based-user",
-   "path": "docs/identity/conditional-access/policy-risk-based-user.md",
-   "title": "Require remediation for risky users",
-   "kind": "changed",
-   "lastChange": "2026-11-16T16:04:42-08:00",
-   "lines": 20,
-   "bulkOnly": true,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "d55e8547df",
-     "date": "2026-11-16T16:04:42-08:00",
-     "subject": "Publish Ignite 2026 High Assurance documentation release (#15002)",
-     "add": 19,
-     "del": 1,
-     "bulk": true
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-plans",
-   "path": "docs/identity/conditional-access/concept-conditional-access-policy-plans.md",
-   "title": "What are Microsoft Entra Conditional Access policy plans? (preview)",
-   "kind": "new",
-   "lastChange": "2026-11-09T12:51:40-06:00",
-   "lines": 118,
-   "bulkOnly": false,
-   "minor": false,
-   "commits": [
-    {
-     "sha": "a0398fd2f1",
-     "date": "2026-11-09T12:51:40-06:00",
-     "subject": "Clarify Conditional Access policy plan limits and streamline overview (#14817)",
-     "add": 9,
-     "del": 17,
-     "bulk": false
-    },
-    {
-     "sha": "b575484cff",
-     "date": "2026-10-26T11:13:59-04:00",
-     "subject": "Add Conditional Access policy plan documentation (#14524)",
-     "add": 92,
-     "del": 0,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/managed-policies",
-   "path": "docs/identity/conditional-access/managed-policies.md",
-   "title": "Microsoft-Managed Conditional Access Policies for Enhanced Security",
-   "kind": "changed",
-   "lastChange": "2026-11-03T16:03:01-08:00",
-   "lines": 5,
-   "bulkOnly": false,
-   "minor": false,
-   "commits": [
-    {
-     "sha": "d7e296693c",
-     "date": "2026-11-03T16:03:01-08:00",
-     "subject": "Update user risk remediation policy details",
-     "add": 3,
-     "del": 2,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-windows",
-   "path": "docs/identity/conditional-access/deployment-guide-token-protection-windows.md",
-   "title": "Token Protection Deployment Guide - Windows",
-   "kind": "changed",
-   "lastChange": "2026-11-02T12:53:04-08:00",
-   "lines": 2,
-   "bulkOnly": false,
-   "minor": true,
-   "commits": [
-    {
-     "sha": "9bd474d0ff",
-     "date": "2026-11-02T12:53:04-08:00",
-     "subject": "Clarify Office perpetual client support for Token Protection",
-     "add": 1,
-     "del": 1,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-create-conditional-access-policy-plan",
-   "path": "docs/identity/conditional-access/how-to-create-conditional-access-policy-plan.md",
-   "title": "Create a Conditional Access policy plan (preview)",
-   "kind": "new",
-   "lastChange": "2026-10-26T11:13:59-04:00",
-   "lines": 100,
-   "bulkOnly": false,
-   "minor": false,
-   "commits": [
-    {
-     "sha": "b575484cff",
-     "date": "2026-10-26T11:13:59-04:00",
-     "subject": "Add Conditional Access policy plan documentation (#14524)",
-     "add": 100,
-     "del": 0,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan",
-   "path": "docs/identity/conditional-access/how-to-migrate-conditional-access-policy-plan.md",
-   "title": "Migrate Conditional Access policies to a policy plan (preview)",
-   "kind": "new",
-   "lastChange": "2026-10-26T11:13:59-04:00",
-   "lines": 93,
-   "bulkOnly": false,
-   "minor": false,
-   "commits": [
-    {
-     "sha": "b575484cff",
-     "date": "2026-10-26T11:13:59-04:00",
-     "subject": "Add Conditional Access policy plan documentation (#14524)",
-     "add": 93,
-     "del": 0,
-     "bulk": false
-    }
-   ]
-  },
-  {
-   "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-enforcement-resource-exclusions",
-   "path": "docs/identity/conditional-access/concept-enforcement-resource-exclusions.md",
-   "title": "Enforcement for baseline scopes in Conditional Access",
-   "kind": "changed",
-   "lastChange": "2026-10-08T15:17:21-07:00",
-   "lines": 36,
-   "bulkOnly": false,
-   "minor": false,
-   "commits": [
-    {
-     "sha": "3c73d53ba7",
-     "date": "2026-10-08T15:17:21-07:00",
-     "subject": "Revise enforcement model details and rollout date (#14454)",
-     "add": 21,
-     "del": 15,
-     "bulk": false
     }
    ]
   }
@@ -987,9 +3091,9 @@
    "path": "docs/identity/hybrid/connect/reference-connect-version-history.md",
    "title": "Microsoft Entra Connect: Version release history",
    "last": {
-    "sha": "816f3b739e",
-    "date": "2026-11-19T14:00:17-07:00",
-    "subject": "Pulling public PR into private: https://github.com/MicrosoftDocs/entra-docs/pull/2166 (#15050)"
+    "sha": "1e0ddd20ee",
+    "date": "2026-12-08T00:08:53-08:00",
+    "subject": "Clean up identity/hybrid/connect metadata for docs self-serve next (#15190)"
    },
    "lastSubstantive": {
     "sha": "816f3b739e",
@@ -1105,7 +3209,7 @@
    "kind": "new",
    "title": "Conditional Access Identity Verification",
    "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-require-identity-verification",
-   "since": "2026-11-16T16:04:42-08:00",
+   "since": "2026-12-08T12:13:08-06:00",
    "checks": []
   },
   {
@@ -1113,7 +3217,7 @@
    "kind": "new",
    "title": "What are Microsoft Entra Conditional Access policy plans? (preview)",
    "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-plans",
-   "since": "2026-11-09T12:51:40-06:00",
+   "since": "2026-12-04T20:10:27-08:00",
    "checks": []
   },
   {
@@ -1121,7 +3225,7 @@
    "kind": "new",
    "title": "Create a Conditional Access policy plan (preview)",
    "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-create-conditional-access-policy-plan",
-   "since": "2026-10-26T11:13:59-04:00",
+   "since": "2026-12-04T20:10:27-08:00",
    "checks": []
   },
   {
@@ -1129,7 +3233,7 @@
    "kind": "new",
    "title": "Migrate Conditional Access policies to a policy plan (preview)",
    "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-conditional-access-policy-plan",
-   "since": "2026-10-26T11:13:59-04:00",
+   "since": "2026-12-04T20:10:27-08:00",
    "checks": []
   },
   {
