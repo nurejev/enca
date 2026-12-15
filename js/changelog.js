@@ -19,6 +19,14 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 340, date: "2026-12-15", release: "2.0.18",
+    title: "ENCA 2.0.18 — SMB Basic 1.0.11: optional risk policies for Entra ID P2",
+    items: [
+      { kind: "new", tool: "Baseline", text: "Production is build 340 (v2.0.18). SMB Basic 1.0.11 adds two OPTIONAL policies for customers with Entra ID P2. CA011: a sign-in Entra ID Protection rates medium or high risk needs MFA again (the built-in Multifactor authentication strength), with sign-in frequency Every time. CA012: a user rated medium or high risk must remediate through Require risk remediation, Microsoft-managed: MFA and a secure password change, or for a passwordless user the sessions revoked. Both are for all users minus the break-glass accounts, guests, the directory sync roles and the shared Teams devices, each with its own exclusion group. 📥 Import ticks them only where the tenant's subscriptions prove Entra ID P2; without it they are left unticked with licence evidence required. They land Report-only and stay so at the ⇄ switch: read the results, check that users are registered for MFA and self-service password reset (and password writeback in a hybrid tenant), turn off the legacy Identity Protection risk policies, then switch them On." },
+      { kind: "fixed", tool: "Checks", text: "🛡 Bypass and Swiss cheese no longer reports a policy granting Require risk remediation as granting access without MFA: Microsoft-managed remediation always asks MFA first." },
+    ],
+  },
+  {
     build: 339, date: "2026-12-08", release: "2.0.17",
     title: "ENCA 2.0.17 — ENCA is Entra ID Configuration and Administration, and the baseline is Limon-IT again",
     items: [
