@@ -1493,7 +1493,7 @@ button.bl-chip.active{box-shadow:0 0 0 2px currentColor inset}
 .bl-badge.bad{background:var(--bad-bg);color:var(--off)}
 .bl-badge.info{background:var(--soft);color:var(--muted)}
 .bl-table td{vertical-align:top}
-.bl-table td.bl-st{text-align:center}
+.bl-table td.bl-st{text-align:center;white-space:nowrap}
 .bl-ver{font-weight:600;font-size:12px;white-space:nowrap}
 .bl-ver.warn{color:var(--warn-fg)}
 

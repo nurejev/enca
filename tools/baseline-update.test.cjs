@@ -91,6 +91,20 @@ test('a tenant on the catalog: nothing to update, and the preview writes nothing
   assert.deepEqual(w.writes, []);
 });
 
+test('34004 Pjotr 15 Dec: Graph\'s authenticationStrength@odata.context on a read is not a difference (17 policies read as Definition differs)', async () => {
+  const w = world();
+  await deployed(w);
+  // what Graph beta returns on a read, beside the strength (or its absence) in grantControls
+  for (const p of w.pols.values()) {
+    if (p.grantControls) p.grantControls['authenticationStrength@odata.context'] = `https://graph.microsoft.com/beta/$metadata#identity/conditionalAccess/policies('${p.id}')/grantControls/authenticationStrength/$entity`;
+  }
+  const res = w.B.compare(vms(w), 'smb');
+  const pv = await w.U.preview(res, { Graph: w.Graph });
+  assert.equal(pv.items.length, 0, plain(pv.items.map((i) => i.name + ' ' + JSON.stringify(i.changes))).join('\n'));
+  assert.equal(pv.upToDate.length, 21);
+  assert.deepEqual(w.writes, []);
+});
+
 test('an older policy: the preview names every change, writes nothing; the apply patches in place and keeps state and the tenant\'s own exclusions', async () => {
   const w = world();
   await deployed(w);
