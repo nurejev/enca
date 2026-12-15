@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34101, date: "2026-12-15", title: "Production is build 340 (v2.0.18)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 340, ENCA v2.0.18: SMB Basic 1.0.11 with the optional Entra ID P2 risk policies CA011 and CA012 (beta 34003). This channel moves to cycle 341 (v2.0.19-beta.N)." }
+    ],
+  },
+  {
     build: 34003, date: "2026-12-15", title: "SMB Basic 1.0.11: optional risk policies for Entra ID P2",
     items: [
       { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.11 adds two OPTIONAL policies for customers with Entra ID P2. CA011: a sign-in Entra ID Protection rates medium or high risk needs MFA again (the built-in Multifactor authentication strength), with sign-in frequency Every time. CA012: a user rated medium or high risk must remediate through Require risk remediation, Microsoft-managed: MFA and a secure password change, or for a passwordless user the sessions revoked. Both are for all users minus the break-glass accounts, guests, the directory sync roles and the shared Teams devices, each with its own exclusion group. 📥 Import ticks them only where the tenant's subscriptions prove Entra ID P2; without it they are left unticked with licence evidence required. They land Report-only and stay so at the ⇄ switch: read the results, check that users are registered for MFA and self-service password reset (and password writeback in a hybrid tenant), turn off the legacy Identity Protection risk policies, then switch them On." },
