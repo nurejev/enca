@@ -168,7 +168,9 @@ const GapCheck = (() => {
     || ((() => { try { return detectPersona(p.displayName) === "0"; } catch { return false; } })()
         && ((U(p).includeGroups || []).length > 0 || (U(p).includeUsers || []).length > 0 || (U(p).includeRoles || []).length > 0));
   const allApps = (p) => appsInc(p).includes("All");
-  const hasMfa = (p) => grants(p).includes("mfa") || G(p).authenticationStrength != null;
+  // riskRemediation (Microsoft-managed remediation) always asks MFA first — Learn,
+  // Require remediation for risky users — so it is an MFA layer (SMB CA012, 34003)
+  const hasMfa = (p) => grants(p).includes("mfa") || grants(p).includes("riskRemediation") || G(p).authenticationStrength != null;
   const hasBlock = (p) => grants(p).includes("block");
   const hasCompliance = (p) => grants(p).includes("compliantDevice") || grants(p).includes("domainJoinedDevice");
   const targetsLegacy = (p) => {
