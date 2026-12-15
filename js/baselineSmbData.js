@@ -32,7 +32,7 @@
 // written the CloudFellows way: CAnnn-KIND-SMB-Persona-…-vX.Y. "SMB" is the
 // marker this catalog claims a name by — a CA001 without it is someone
 // else's CA001.
-//   BASE  CA001–CA010  replaces security defaults (+ registration, device
+//   BASE  CA001–CA012  replaces security defaults (+ registration, device
 //                      join, unmanaged desktop sessions — 1.0.2; app
 //                      protection — 1.0.4; EU countries only — 1.0.6)
 //   ADM   CA101–CA103  admins, stricter than security defaults (1.0.10: CA103
@@ -182,10 +182,15 @@ const BASELINE_SMB = (() => {
     // 1.0.7 for everyone); CA104 withdrawn. Only CA103's definition changes —
     // CA010 and CA201–CA204 merely name CA103 in their descriptions, which
     // are not part of the policy, so they keep their versions
-    103: "1.0.10" };
+    103: "1.0.10",
+    // 1.0.11 (Pjotr 15 Dec: "2 nieuwe optionele policies voor wanneer een
+    // klant Entra P2 heeft. user risk en signin risk. medium and high"):
+    // CA011 and CA012, Entra ID Protection — imported only where the tenant
+    // holds Entra ID P2
+    11: "1.0.11", 12: "1.0.11" };
   // the catalog's own release: the newest policy version in it
-  const CATALOG_RELEASE = "1.0.10";
-  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10" };
+  const CATALOG_RELEASE = "1.0.11";
+  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11" };
   const add = (num, kind, persona, words, entry, raw) => {
     const version = VERSION[num] || RELEASE;
     const name = `CA${String(num).padStart(3, "0")}-${kind}-SMB-${persona}-${words}-v${version}`;
@@ -196,6 +201,7 @@ const BASELINE_SMB = (() => {
   const cond = (u, extra) => ({ clientAppTypes: ["all"], userRiskLevels: [], signInRiskLevels: [], servicePrincipalRiskLevels: [], applications: apps(), users: u, ...(extra || {}) });
   const mfa = { operator: "OR", builtInControls: ["mfa"], customAuthenticationFactors: [], termsOfUse: [] };
   const block = { operator: "OR", builtInControls: ["block"], customAuthenticationFactors: [], termsOfUse: [] };
+  const sifEveryTime = { signInFrequency: { frequencyInterval: "everyTime", authenticationType: "primaryAndSecondaryAuthentication", isEnabled: true } };
   const strength = (id) => ({ operator: "OR", builtInControls: [], customAuthenticationFactors: [], termsOfUse: [], authenticationStrength: { id } });
   const ex2 = (num) => [gid(num), G_BG];
   const roles = (num, extra) => users({ includeRoles: ROLE_IDS.slice(), ...(extra || {}) }, ex2(num));
@@ -304,6 +310,38 @@ const BASELINE_SMB = (() => {
     { persona: "🌐 Base", include: ["All users"], exclude: [XG, ...SYNC_TXT], resources: "All resources", network: "Any network or location · − SMB - Allowed EU countries · − All Compliant Network locations", conditions: ["Client apps: Any client app"], grant: "Block access", block: true, session: "",
       description: "Every user is blocked outside the 27 member states of the European Union, Iceland, Liechtenstein, Norway, the United Kingdom and Switzerland — the named location SMB - Allowed EU countries, looked up from the sign-in's IP address; an address with no known country is blocked too. Guests are left out: they sign in from their own countries. Admins meet it as well, and CA103 holds them to SMB - Allowed countries on top — with the same compliant-network exception (1.0.10). Through the Global Secure Access client (the compliant network) a user may sign in from anywhere — so a traveller with a company device needs no exception; someone without the client goes into CAB-SEC-U-SMB-CA010-Exclusion for the trip. Without Global Secure Access signalling the import creates it without that exception and says so. Check the Report-only results for sign-ins from elsewhere before it goes On." },
     { conditions: cond(internalButSync(10), { locations: { includeLocations: ["All"], excludeLocations: [L_EU, CN_LOCATION] } }), grantControls: block });
+
+  // 1.0.11 — Entra ID Protection, OPTIONAL: only for a customer with Entra ID
+  // P2 (Pjotr, 15 Dec 2026: "2 nieuwe optionele policies voor wanneer een
+  // klant Entra P2 heeft. user risk en signin risk. medium and high"). The
+  // optional part needs no flag of its own: a risk condition requires P2
+  // (Capabilities.requirements), and 📥 Import leaves a policy whose licence
+  // the tenant's subscriptions do not prove unticked ("licence evidence
+  // required") — with P2 they are ticked and land as the run lands
+  // (Report-only); they are not part of the ⇄ switch (no replacesSd), so they
+  // go On by hand after the Report-only results are read. Learn (Require MFA
+  // for elevated sign-in risk; Require remediation for risky users): All users
+  // minus emergency access, All resources, the risk levels, and Sign-in
+  // frequency Every time. Medium AND high on both — stricter than Learn's
+  // user-risk advice (high only), chosen for SMB. Left out, as every all-users
+  // all-resources policy here: guests (their risk lives in their home tenant,
+  // where they remediate — here they would only be blocked), the sync roles,
+  // the shared Teams devices (no MFA, no password change).
+  //   CA011 sign-in risk: the built-in Multifactor authentication strength
+  //   CA012 user risk: Require risk remediation (Microsoft-managed: a
+  //         password user changes the password after MFA, a passwordless
+  //         user's sessions are revoked and it signs in again). Learn: it
+  //         stands alone in the grant, on All resources, and needs Sign-in
+  //         frequency Every time. Needs users registered for MFA (and SSPR),
+  //         and password writeback in a hybrid tenant.
+  add(11, "GRANT", "Global", "AnyApp-AnyPlatform-MediumHighSignInRisk",
+    { persona: "🌐 Base", include: ["All users"], exclude: [XG, ...SYNC_TXT], resources: "All resources", network: "Any network or location", conditions: ["Sign-in risk: High, Medium", "Client apps: Any client app"], grant: "Authentication strength: Multifactor authentication", block: false, session: "Sign-in frequency: Every time",
+      requiresP2: true, description: "OPTIONAL — Entra ID P2 only. A sign-in Entra ID Protection rates medium or high risk needs MFA again, every time, which remediates the sign-in risk. Imported only where the tenant holds Entra ID P2 (without it the import leaves it unticked). Users must be registered for MFA, or the risky sign-in is blocked. Turn off the legacy Identity Protection sign-in risk policy so the two do not both apply. Read the Report-only results before it goes On." },
+    { conditions: cond(internalButSync(11), { signInRiskLevels: ["high", "medium"] }), grantControls: strength(S_MFA), sessionControls: sifEveryTime });
+  add(12, "GRANT", "Global", "AnyApp-AnyPlatform-MediumHighUserRisk",
+    { persona: "🌐 Base", include: ["All users"], exclude: [XG, ...SYNC_TXT], resources: "All resources", network: "Any network or location", conditions: ["User risk: High, Medium", "Client apps: Any client app"], grant: "Require risk remediation", block: false, session: "Sign-in frequency: Every time",
+      requiresP2: true, description: "OPTIONAL — Entra ID P2 only. A user Entra ID Protection rates medium or high risk must remediate: Microsoft-managed remediation asks MFA and a secure password change, or revokes a passwordless user's sessions — the user risk is then closed. Imported only where the tenant holds Entra ID P2 (without it the import leaves it unticked). Users must be registered for MFA and self-service password reset, or they are blocked instead; a hybrid tenant needs password writeback. Turn off the legacy Identity Protection user risk policy so the two do not both apply. Read the Report-only results before it goes On." },
+    { conditions: cond(internalButSync(12), { userRiskLevels: ["high", "medium"] }), grantControls: { operator: "OR", builtInControls: ["riskRemediation"], customAuthenticationFactors: [], termsOfUse: [] }, sessionControls: sifEveryTime });
 
   // ADM — admins, stricter than security defaults
   add(101, "GRANT", "Admins", "AnyApp-AnyPlatform-PhishingResistantMFA",
@@ -425,8 +463,8 @@ const BASELINE_SMB = (() => {
   //            blocks CA201–CA204 — SMB admins are mostly external people on
   //            their own devices (Mihai, 30 Oct); CA101/CA102/CA103 hold them
   const EXCLUDE = {
-    shared: [1, 3, 8, 9, 201, 202, 203, 204],
-    vm: [1],
+    shared: [1, 3, 8, 9, 11, 12, 201, 202, 203, 204],
+    vm: [1, 11],
     defender: [9, 10, 103, 203, 204],
     passkey: [9, 203, 204],
     directConnect: [8],
@@ -465,7 +503,7 @@ const BASELINE_SMB = (() => {
     groupFilterPrefix: "CAB-SEC-U-",
     defaultAuName: "CA-RMAU-SMB-BASE",
     exclusionShape: "CAB-SEC-U-SMB-CAnnn-Exclusion",
-    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA010), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass, which also holds the break-glass accounts.",
+    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA012), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass, which also holds the break-glass accounts.",
     adminRoles: ADMIN_ROLES.map(([id, name]) => ({ id, name })),
     syncRoles: SYNC_ROLES.map(([id, name]) => ({ id, name })),
     personas: [
@@ -482,7 +520,7 @@ const BASELINE_SMB = (() => {
     sharedDevicesGroup: TSD,
     groups: [BG, TSD, "one CAB-SEC-U-SMB-CAnnn-Exclusion group per policy"],
     namedLocations: ["SMB - Allowed countries", "SMB - Allowed EU countries", "All Compliant Network locations"],
-    note: "Needs Entra ID P1 (Microsoft 365 Business Premium includes it). CA201–CA204 need Global Secure Access with Conditional Access signalling on — they land Off; the admin roles are not held to the compliant network (1.0.9). CA901 needs the Passkey (FIDO2) method on for the break-glass accounts; allow synced passkeys in its profile if they use one.",
+    note: "Needs Entra ID P1 (Microsoft 365 Business Premium includes it). CA011 and CA012 (sign-in and user risk, medium and high) are optional and need Entra ID P2: the import leaves them unticked in a tenant without it. CA201–CA204 need Global Secure Access with Conditional Access signalling on — they land Off; the admin roles are not held to the compliant network (1.0.9). CA901 needs the Passkey (FIDO2) method on for the break-glass accounts; allow synced passkeys in its profile if they use one.",
     policies: P.map((p) => ({ num: p.num, name: p.name, version: p.version, tag: p.version === RELEASE || ADDED_IN[p.num] ? "NEW" : "UP", ...p.entry,
       // the CloudFellows entry shape: groups first, then the other exclusions
       exclude: [`${excl(p.num)} (group)`, ...(p.num === 901 ? [] : [`${BG} (group)`]), ...(p.entry.sharedDevices ? [`${TSD} (group)`] : []), ...((p.entry.exclude || []).filter((x) => !/\(group\)$/.test(x)))] })),

@@ -87,7 +87,7 @@ test('a tenant on the catalog: nothing to update, and the preview writes nothing
   const res = w.B.compare(vms(w), 'smb');
   const pv = await w.U.preview(res, { Graph: w.Graph });
   assert.equal(pv.items.length, 0, plain(pv.items.map((i) => i.name + ' ' + JSON.stringify(i.changes))).join('\n'));
-  assert.equal(pv.upToDate.length, 19);
+  assert.equal(pv.upToDate.length, 21);
   assert.deepEqual(w.writes, []);
 });
 

@@ -182,6 +182,23 @@ const PROMOTE = {
 
   items: [
     {
+      n: 403,
+      ws: "ca",
+      title: "SMB Basic 1.0.11 — CA011 sign-in risk and CA012 user risk (medium and high), optional for Entra ID P2, landing Report-only",
+      tools: ["Baseline", "Checks"],
+      builds: [34003],
+      risk: "low",
+      what: "js/baselineSmbData.js: CA011-GRANT-SMB-Global-AnyApp-AnyPlatform-MediumHighSignInRisk-v1.0.11 (signInRiskLevels high, medium; built-in Multifactor authentication strength; sign-in frequency every time) and CA012-GRANT-SMB-Global-AnyApp-AnyPlatform-MediumHighUserRisk-v1.0.11 (userRiskLevels high, medium; riskRemediation; sign-in frequency every time); all users minus break-glass, the exclusion group, guests, the sync roles and TeamsSharedDevices; catalog 1.0.11, note and unit note. js/gapcheck.js: hasMfa counts riskRemediation. Tests in tools/baseline-smb.test.cjs follow the 21 policies.",
+      why: "Pjotr, 15 Dec 2026: two optional policies in CA Basic SMB for a customer with Entra ID P2, user risk and sign-in risk, medium and high; create them in beta and main. Low: two new policies that 📥 Import only offers with P2 proven and lands Report-only; nothing existing changes.",
+      test: [
+        "On a tenant WITHOUT Entra ID P2: 📥 Import SMB Basic — CA011 and CA012 are unticked with licence evidence required; the other policies import as before.",
+        "On a tenant WITH Entra ID P2: CA011 and CA012 are ticked and land Report-only, each with its CAB-SEC-U-SMB-CA0nn-Exclusion group; in the portal CA011 shows Sign-in risk High and Medium, Grant Multifactor authentication strength, Session Every time; CA012 shows User risk High and Medium, Grant Require risk remediation, Session Every time.",
+        "⇄ on 🧬 Baseline turns CA001–CA005 On and leaves CA011 and CA012 Report-only.",
+        "🛡 Checks, Bypass and Swiss cheese: no Policy grants access without requiring MFA finding on CA012.",
+        "node --test tools/*.test.cjs — all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 402,
       ws: "ca",
       title: "🔄 Update tenant from baseline — SMB Basic policies brought to the catalog in place, after a preview that writes nothing and an explicit confirm",
