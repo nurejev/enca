@@ -1343,6 +1343,14 @@ const Baseline = (() => {
     if (filter && filter !== "all") rows = rows.filter((r) => r.status === filter);
     if (q) rows = rows.filter((r) => `${r.num} ${r.baseline?.name || ""} ${r.tenant?.name || ""}`.toLowerCase().includes(q));
     const tail = customHtml(res, q) + foreignHtml(res, q, !!(opts && opts.foreignOpen));
+    // 34102 (Pjotr 15 Dec: "ik zou checkboxen hier verwachten, en dan een
+    // import from baseline button"): with opts.pick, every row 📥 Import would
+    // bring in carries a tick — all ticked until unticked (opts.pick.off holds
+    // the unticked names) — and the button imports exactly the ticked ones.
+    const pick = opts && opts.pick ? opts.pick : null;
+    const importable = new Set(pick ? (res.toImport || []).map((r) => r.baseline && r.baseline.name).filter(Boolean) : []);
+    const tickable = rows.filter((r) => r.baseline && importable.has(r.baseline.name));
+    const tickOf = (name) => `<input type="checkbox" class="bl-pick" data-blpick="${esc(name)}" ${pick.off.has(name) ? "" : "checked"} title="Import this policy with 📥 Import selected" aria-label="Import ${esc(name)}">`;
     if (!rows.length) return '<p class="mini" style="padding:20px">No baseline policies match the current filter.</p>' + tail;
 
     // how many rows each persona holds, so a collapsed header can still say
@@ -1386,7 +1394,7 @@ const Baseline = (() => {
              ${ch.length > 6 ? `<span class="mini muted">+${ch.length - 6} more</span>` : ""}</div>`
           : '<span class="mini muted">no assignment or control change</span>';
       body += `<tr>
-        <td class="bl-st"><span class="bl-badge ${s.cls}" title="${esc(s.label)}">${s.icon}</span></td>
+        <td class="bl-st">${pick && r.baseline && importable.has(r.baseline.name) ? tickOf(r.baseline.name) + " " : ""}<span class="bl-badge ${s.cls}" title="${esc(s.label)}">${s.icon}</span></td>
         <td><b>CA${String(r.num).padStart(3, "0")}</b></td>
         <td>${esc(bName)} ${tag}${r.shared ? ` <span class="tag" title="${r.shared === "Joey+" ? "Joey Verlinden+ addition: expected under this catalog, shipped by ENCA beside Joey's release (js/joeyPlusData.js)" : `Expected under every baseline; this policy is defined by the ${esc(r.shared)} catalog`}">${r.shared === "Joey+" ? "Joey+" : "shared"}</span>` : ""}<div class="mini">${esc(r.baseline ? `${r.baseline.resources} · ${r.baseline.grant}` : "")}</div></td>
         <td>${tenantCell}</td>
@@ -1395,7 +1403,7 @@ const Baseline = (() => {
       </tr>`;
     }
     return `<div class="list-card"><table class="plist bl-table">
-      <thead><tr><th style="width:44px"></th><th style="width:78px">CA</th><th>Baseline policy (${esc(res.catalog.release)})</th><th>In this tenant</th><th style="width:150px">Version</th><th style="width:280px">Changes</th></tr></thead>
+      <thead><tr><th style="width:${pick ? 70 : 44}px">${pick && tickable.length ? `<input type="checkbox" data-blpickall="1" ${tickable.every((r) => !pick.off.has(r.baseline.name)) ? "checked" : ""} title="Tick or untick every policy shown that 📥 Import would bring in" aria-label="Select all to import">` : ""}</th><th style="width:78px">CA</th><th>Baseline policy (${esc(res.catalog.release)})</th><th>In this tenant</th><th style="width:150px">Version</th><th style="width:280px">Changes</th></tr></thead>
       <tbody>${body}</tbody></table></div>${tail}`;
   }
 

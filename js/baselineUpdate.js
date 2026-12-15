@@ -62,7 +62,7 @@ const BaselineUpdate = (() => {
     if (typeof o === "object") {
       const ref = "id" in o, out = {};
       Object.keys(o).sort().forEach((k) => {
-        if (/^@odata/.test(k) || /^(createdDateTime|modifiedDateTime|policyType|requirementsSatisfied|allowedCombinations|combinationConfigurations)$/.test(k) || (ref && /^(displayName|description)$/.test(k))) return;
+        if (/@odata\./.test(k) || /^(createdDateTime|modifiedDateTime|policyType|requirementsSatisfied|allowedCombinations|combinationConfigurations)$/.test(k) || (ref && /^(displayName|description)$/.test(k))) return;
         const v = localCanon(o[k]); if (v === null || (Array.isArray(v) && !v.length)) return; out[k] = v;
       });
       return out;

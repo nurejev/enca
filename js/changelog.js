@@ -37,6 +37,13 @@ const CHANGELOG = [
     ],
   },
   {
+    build: 34102, date: "2026-12-15", title: "🧬 Baseline: tick what to import, and the update lists only real changes",
+    items: [
+      { kind: "improved", tool: "Baseline", text: "🧬 Baseline with SMB Basic (and Joey Verlinden's baseline read from its repository): every policy that is missing or outdated carries a tick, all ticked to start with, and a tick in the header ticks or unticks them all. The button reads 📥 Import selected (n of m) and opens 📥 Import with exactly the ticked ones; nothing is written until the run is started there." },
+      { kind: "fixed", tool: "Baseline", text: "🔄 Update tenant from baseline listed nearly every SMB Basic policy as Definition differs, with a Grant change named authenticationStrength@odata.context going to not set. That is a note Graph adds when it reads a policy, not part of the policy, and it is no longer counted as a difference: the preview now lists only the policies that really differ from the catalog, and says what differs." },
+    ],
+  },
+  {
     build: 34101, date: "2026-12-15", title: "Production is build 340 (v2.0.18)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 340, ENCA v2.0.18: SMB Basic 1.0.11 with the optional Entra ID P2 risk policies CA011 and CA012 (beta 34003). This channel moves to cycle 341 (v2.0.19-beta.N)." }

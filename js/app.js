@@ -12069,6 +12069,11 @@ This is a directory write. Nothing else changes.`)) return;
   let blResult = null, blFilter = "all", blQuery = "", blCat = "limonit", blForeignOpen = false;
   let buState = null;   // 🔄 Update tenant from baseline: { busy, pv, take:Set, ack, error, running, ran }
   const blCollapsed = new Set();
+  // 34102: the baseline rows left UNticked for 📥 Import selected (by policy
+  // name); empty means every missing or outdated policy is ticked
+  const blPickOff = new Set();
+  const blPickOn = () => blCat === "smb" || (blCat === "joey" && !isDemo && typeof BaselineLive !== "undefined");
+  const blPicked = (res) => (res ? res.toImport.filter((r) => !(blPickOn() && blPickOff.has(r.baseline.name))) : []);
   // 33205: the catalog the tool opens on — the one last shown for this tenant
   // (devcf holds all three baselines; Mihai picks which one to read), else
   // the active baseline (saved choice, or the best match). Looking at a
@@ -12113,7 +12118,7 @@ This is a directory write. Nothing else changes.`)) return;
     }
     blResult = Baseline.compare(policies, blCat, { byDefinition: isBaselineTenant() });
     if (!keepView) {
-      blFilter = blDefaultFilter(blResult, blCat); blQuery = ""; blCollapsed.clear(); blForeignOpen = false; $("blSearch").value = "";
+      blFilter = blDefaultFilter(blResult, blCat); blQuery = ""; blCollapsed.clear(); blPickOff.clear(); blForeignOpen = false; $("blSearch").value = "";
     }
     renderBaseline();
     if (blCat === "joey") blLiveEnsure();
@@ -12129,12 +12134,14 @@ This is a directory write. Nothing else changes.`)) return;
         .map((c) => { const n = fam[c.id] || 0, on = Baseline.isActive(c.id);
           return `<button class="${c.id === blCat ? "active" : ""}" data-blcat="${esc(c.id)}" title="Compare this tenant with ${esc(c.label)} only — ${n} of its policies carry ${esc(c.label)}'s naming${on ? ". ★ the active baseline for this tenant" : ""}. Remembered for this tenant in this browser.">${c.icon || "🧬"} ${esc(c.label)}${n ? ` <span class="mini">(${n})</span>` : ""}${on ? " ★" : ""}</button>`; }).join(""); }
     $("blChips").innerHTML = Baseline.chips(blResult, blFilter);
-    $("blBody").innerHTML = Baseline.renderTable(blResult, blFilter, blQuery, blCollapsed, { foreignOpen: blForeignOpen });
+    $("blBody").innerHTML = Baseline.renderTable(blResult, blFilter, blQuery, blCollapsed, { foreignOpen: blForeignOpen, pick: blPickOn() ? { off: blPickOff } : null });
     const shown = Baseline.personas(blResult, blFilter, blQuery);
     const allCollapsed = shown.length > 0 && shown.every((g) => blCollapsed.has(g));
     $("blCollapseAll").textContent = allCollapsed ? "⊞ Expand all" : "⊟ Collapse all";
-    const n = blResult.toImport.length;
-    $("blImport").textContent = n ? `📥 Import baseline (${n}) →` : "📥 Import baseline →";
+    const n = blResult.toImport.length, k = blPicked(blResult).length;
+    $("blImport").textContent = !n ? "📥 Import baseline →" : blPickOn() ? `📥 Import selected (${k} of ${n}) →` : `📥 Import baseline (${n}) →`;
+    $("blImport").disabled = !!(n && blPickOn() && !k);
+    $("blImport").title = blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
     // 34002: 🔄 Update tenant from baseline, SMB Basic only (Pjotr, 8 Dec)
     { const on = blCat === "smb" && typeof BaselineUpdate !== "undefined";
       const nU = on ? (blResult.counts.outdated || 0) : 0;   // the older versions; the preview finds the rest
@@ -12325,7 +12332,7 @@ This is a directory write. Nothing else changes.`)) return;
     blCat = id;
     try { Baseline.setViewed(id); } catch {}
     blResult = Baseline.compare(policies, blCat, { byDefinition: isBaselineTenant() });
-    blFilter = blDefaultFilter(blResult, blCat); blCollapsed.clear(); blForeignOpen = false; renderBaseline();
+    blFilter = blDefaultFilter(blResult, blCat); blCollapsed.clear(); blPickOff.clear(); blForeignOpen = false; renderBaseline();
     if (blCat === "joey") blLiveEnsure();
   }
   $("blCatalog").addEventListener("click", (e) => {
@@ -12618,6 +12625,17 @@ This is a directory write. Nothing else changes.`)) return;
     if (blCollapsed.has(g)) blCollapsed.delete(g); else blCollapsed.add(g);
     renderBaseline();
   });
+  // 34102: the ticks for 📥 Import selected
+  $("blBody").addEventListener("change", (e) => {
+    const one = e.target.closest("[data-blpick]"), all = e.target.closest("[data-blpickall]");
+    if (!one && !all) return;
+    if (one) { if (one.checked) blPickOff.delete(one.dataset.blpick); else blPickOff.add(one.dataset.blpick); }
+    else {
+      const names = [...$("blBody").querySelectorAll("[data-blpick]")].map((x) => x.dataset.blpick);
+      names.forEach((nm) => (all.checked ? blPickOff.delete(nm) : blPickOff.add(nm)));
+    }
+    renderBaseline();
+  });
   $("blCollapseAll").addEventListener("click", () => {
     const shown = Baseline.personas(blResult, blFilter, blQuery);
     const allCollapsed = shown.length > 0 && shown.every((g) => blCollapsed.has(g));
@@ -12700,11 +12718,12 @@ This is a directory write. Nothing else changes.`)) return;
   $("blImport").addEventListener("click", async () => {
     const res = blResult;
     const n = res ? res.toImport.length : 0;
+    const picked = blPicked(res);
     const gapNote = () => `Baseline ${res.catalog.label} ${res.catalog.release}: ${n} ${n === 1 ? "policy is" : "policies are"} missing or outdated in this tenant`
       + (res.toImportShared && res.toImportShared.length ? `, plus ${res.toImportShared.length} shared E-Admins ${res.toImportShared.length === 1 ? "policy" : "policies"}${res.catalog.id === "limonit" ? " — not in this file unless your backup holds them: 🚨 Create E-Admins on the 🧬 Baseline screen brings them in from ENCA's own copy, without a ZIP" : ", added from ENCA's own copy (or ＋ Create below)"}` : "") + ". ";
     if (res && res.catalog.id === "smb") {
-      const only = new Set(res.toImport.map((r) => r.baseline.name));
-      if (await imSmbLoad({ only })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} in the gap are ticked. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
+      const only = new Set(picked.map((r) => r.baseline.name));
+      if (await imSmbLoad({ only })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} you ticked on 🧬 Baseline are ticked here${only.size < n ? ` (${n - only.size} left out)` : ""}. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
       return;
     }
     if (res && res.catalog.id === "joey" && typeof BaselineLive !== "undefined" && !isDemo) {
@@ -12720,7 +12739,7 @@ This is a directory write. Nothing else changes.`)) return;
         if (b && b.complete) {
           $("toolImport").click();
           $("imDesc").textContent = gapNote() + `Reading the repository at ${b.release}${b.commit ? ` (${String(b.commit).slice(0, 7)})` : ""}…`;
-          const only = new Set(res.toImport.map((r) => r.baseline.name));
+          const only = new Set(picked.map((r) => r.baseline.name));
           await imLoaded(b, `${b.label} ${b.release} — read from the repository${b.commit ? ` at ${String(b.commit).slice(0, 7)}` : ""}`, { only });
           // 32706: the shared E-Admins come with a Joey import, from ENCA's own copy
           await imEaAddBundled({ auto: true });
