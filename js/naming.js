@@ -77,9 +77,19 @@ const Naming = (() => {
     }
     const nextFree = (base) => { const used = byBase.get(base) || new Set(); for (let n = base; n < base + 100; n++) if (!used.has(n)) return n; return null; };
 
+    // 34103 (R95, queue 405): Limon-IT's custom series — CA800–CA899 with CUS in the
+    // place of SMB (js/customPoliciesData.js). Inside the series it is no
+    // finding under any baseline; CUS outside it is off the series.
+    const CUS = typeof CUSTOM_POLICIES !== "undefined" ? CUSTOM_POLICIES : null;
+    let customSkipped = 0;
     for (const p of vms || []) {
       const n = caNum(p.name);
       const key = personaKey(p.name);
+      if (CUS && CUS.is(String(p.name || "").replace(/^\s*\((new|up)\)\s*/i, ""))) {
+        if (CUS.inRange(n)) { customSkipped++; continue; }
+        add("no-range", p, `A custom policy (CUS) belongs in ${CUS.RANGE.label}, the custom series — ${pad(n)} is outside it, so a baseline release can land on it.`);
+        continue;
+      }
       if (n === null) {
         const bases = key ? NAME_BASES[key] : null;
         const nf = bases ? nextFree(bases[0]) : null;
@@ -116,7 +126,7 @@ const Naming = (() => {
 
     findings.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || (caNum(a.name) ?? 1e9) - (caNum(b.name) ?? 1e9) || String(a.name).localeCompare(String(b.name)));
     const counts = Object.fromEntries(ORDER.map((k) => [k, findings.filter((f) => f.kind === k).length]));
-    return { findings, counts, gaps, checked: (vms || []).length, assignChecked: pgs.length > 0, catalogLabel: o.catalogLabel || "", demo: !!o.demo };
+    return { findings, counts, gaps, customSkipped, checked: (vms || []).length, assignChecked: pgs.length > 0, catalogLabel: o.catalogLabel || "", demo: !!o.demo };
   }
 
   // ---- render --------------------------------------------------------------
@@ -139,7 +149,8 @@ const Naming = (() => {
     const scope = m.assignChecked
       ? `<p class="mini muted">Name ≠ assignment reads the persona groups of the active baseline${m.catalogLabel ? ` (${esc(m.catalogLabel)})` : ""}. Ranges are the CA-number persona ranges every ENCA tool groups by.</p>`
       : `<p class="mini muted">Name ≠ assignment was not checked — the active baseline names no persona groups. Ranges are the CA-number persona ranges every ENCA tool groups by.</p>`;
-    return tiles + `<div class="list-card xt-card"><h3>Findings</h3>${rows}${gaps}${scope}
+    const cus = m.customSkipped ? `<p class="mini muted">${m.customSkipped} custom ${m.customSkipped === 1 ? "policy" : "policies"} (CUS, CA800–CA899) left out — Limon-IT's own series, not a baseline range.</p>` : "";
+    return tiles + `<div class="list-card xt-card"><h3>Findings</h3>${rows}${gaps}${scope}${cus}
       <p class="mini muted">Read-only, from the policies already loaded — nothing is read or written. A version pair (same CA number, same name apart from the version) is 🧹 Housekeeping's; the same name twice is 👯 Duplicates'.</p></div>`
       + (m.demo ? '<p class="mini muted">Demo data — example policies, not a real tenant.</p>' : "");
   }
@@ -151,6 +162,7 @@ const Naming = (() => {
       for (const x of m.findings) L.push(`| ${e(x.name)} | ${KINDS[x.kind].label} | ${e(x.why)} |`);
     } else L.push("Nothing flagged.");
     if (m.gaps.length) { L.push("", "## Free numbers inside the ranges in use (information)", ""); for (const g of m.gaps) L.push(`- ${g.label}: ${g.free.map(pad).join(", ")}`); }
+    if (m.customSkipped) L.push("", `${m.customSkipped} custom ${m.customSkipped === 1 ? "policy" : "policies"} (CUS, CA800–CA899) left out — Limon-IT's own series, not a baseline range.`);
     L.push("", m.assignChecked ? `Name ≠ assignment read the persona groups of ${m.catalogLabel || "the active baseline"}.` : "Name ≠ assignment not checked (no persona groups in the active baseline).");
     return L.join("\n");
   }

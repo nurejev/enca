@@ -29,6 +29,14 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34103, date: "2026-12-15", title: "🧩 Custom policies (CUS): Limon-IT's own series CA800–CA899, starting with Claude",
+    items: [
+      { kind: "new", tool: "Baseline", text: "Custom Conditional Access policies have their own place beside the baselines: the series CA800–CA899, named the SMB way with CUS in the place of SMB, so a new SMB release never lands on them. CA800 (phishing-resistant MFA and a compliant device for the app Claude) and CA801 (sign-in frequency of 12 hours) are catalogued as Limon-IT custom policies. Under every baseline, 🧬 Baseline lists the tenant's CUS policies apart under the table — catalogued, newer or older than catalogued, or not catalogued — and the Markdown export gives them their own section. They are no longer counted as Not in baseline or read as baseline policies." },
+      { kind: "improved", tool: "Policies", text: "Every policy with CUS in its name is grouped under its own persona, Custom policies · CUS (CA800–CA899), in the grouped cards, the persona filter, the apply flow and the exports, instead of under Corp service accounts, which its number range would give it. It sorts after every other persona." },
+      { kind: "improved", tool: "Naming", text: "📏 Naming leaves custom policies (CUS, CA800–CA899) out of its findings and says how many it left out. A CUS policy numbered outside CA800–CA899 is flagged: a baseline release can land on that number." },
+    ],
+  },
+  {
     build: 34101, date: "2026-12-15", title: "Production is build 340 (v2.0.18)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 340, ENCA v2.0.18: SMB Basic 1.0.11 with the optional Entra ID P2 risk policies CA011 and CA012 (beta 34003). This channel moves to cycle 341 (v2.0.19-beta.N)." }

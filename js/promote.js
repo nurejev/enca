@@ -182,6 +182,24 @@ const PROMOTE = {
 
   items: [
     {
+      n: 405,
+      ws: "ca",
+      title: "🧩 Custom policies (CUS) — Limon-IT's own series CA800–CA899 beside SMB Basic, CA800 and CA801 for Claude catalogued, grouped under their own persona (R95)",
+      tools: ["Baseline", "Naming", "Policies"],
+      builds: [34103],
+      risk: "low",
+      what: "js/customPoliciesData.js (new): CUSTOM_POLICIES, the series CA800–CA899 with CUS in the place of SMB, CA800-GRANT-CUS-ClaudeUsers-Claude-AnyPlatform-PhishingResistantMFAandCompliant-v1.0 and CA801-SESSION-CUS-ClaudeUsers-Claude-AnyPlatform-SIF12h-v1.0 catalogued, judge (catalogued / newer / older / not catalogued / outside the series). js/baseline.js: familyOf reads a CUS name as custom; compare sets CUS policies aside under every catalog (res.custom), listed under the table and in the Markdown export. js/naming.js: CUS in 8xx is no finding, CUS outside it is. js/render.js: caGroup puts every CUS name under the persona Custom policies · CUS (key 8000, after every persona). Ported from the wip-cus-r95 commit of 7 Dec that never shipped. Tests in tools/custom-policies.test.cjs.",
+      why: "Pjotr, 15 Dec 2026: the custom policies belong with SMB Basic for Limon-IT, and ENCA must place the policies with CUS in the name under their own persona. Low: read-only grouping and comparison; nothing is written to a tenant and 📥 Import never offers a CUS policy.",
+      test: [
+        "On the tenant that holds CA800 and CA801: 🧬 Baseline under SMB Basic lists them under the table as 🧩 Custom policies (CUS), both catalogued; they are not counted as Not in baseline and not under other baselines. The Markdown export has a Custom policies (CUS) section.",
+        "The same under Limon-IT and Joey Verlinden: listed apart, never another baseline's.",
+        "📋 Policies, grouped cards: CA800 and CA801 sit under Custom policies · CUS (CA800–CA899), the last group; the persona filter has a Custom policies chip and ⑃ Apply flow on that group opens.",
+        "📥 Import SMB Basic: CA800 and CA801 are not in the list.",
+        "📏 Naming: the two are left out of the findings, with the line 2 custom policies left out.",
+        "node --test tools/*.test.cjs — all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 402,
       ws: "ca",
       title: "🔄 Update tenant from baseline — SMB Basic policies brought to the catalog in place, after a preview that writes nothing and an explicit confirm",
