@@ -151,10 +151,23 @@ const Render = (() => {
       return p ? p.label : null;
     } catch { return null; }
   }
+  const CUSTOM_KEY = 8000;
+  const CUSTOM_LABEL = "Custom policies · CUS (CA800–CA899)";
+  const CUS_NAME = /^\(?(?:NEW|UP)?\)?\s*CA\d{3,4}-[A-Z]+-CUS-/i;
+  function isCustomName(name) {
+    try { return typeof CUSTOM_POLICIES !== "undefined" ? CUSTOM_POLICIES.is(String(name || "").replace(/^\(?(NEW|UP)\)\s*/i, "")) : CUS_NAME.test(String(name || "")); } catch { return false; }
+  }
   function caGroup(name) {
     const m = /CA(\d{3,4})/i.exec(name || "");
     if (!m) return { key: 99999, num: null, label: "Other / unnumbered" };
     const n = +m[1];
+    // build 341 (beta 34103, R95 — Pjotr 15 Dec: policies with CUS in the name go
+    // under their own persona, Custom policies): a custom policy is grouped by
+    // the CUS marker, never by the persona its number range would give it
+    // (CA800–CA899 is Corp service accounts in the Limon-IT ranges). Its own
+    // key, CUSTOM_KEY, sorts after every persona; the key read back as a name
+    // ("CA8000", the persona chips and the apply flow do that) lands here too.
+    if (n === CUSTOM_KEY || isCustomName(name)) return { key: CUSTOM_KEY, num: n === CUSTOM_KEY ? null : n, label: CUSTOM_LABEL };
     const base = Math.floor(n / 100) * 100;
     const hi = base + 99;
     // 32817 (R91, Mihai 19 Oct: "persona's are section in the smb"): under
