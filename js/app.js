@@ -2064,12 +2064,12 @@
     $("stateChips").innerHTML = Render.stateChips(pool, stateFilter)
       + (idFilter ? `<button class="fchip active" data-idclear title="Policies named by the Overview finding you came from">From the Overview: ${pool.length} polic${pool.length === 1 ? "y" : "ies"} ✕</button>` : "");
     renderPersonaChips();
-    $("cardsView").innerHTML = Render.groupedCards(vis, selected, collapsedGroups)
+    $("cardsView").innerHTML = Render.groupedCards(vis, selected, collapsedGroups, { onTrial: dgtOnTrial })
       || '<p class="mini" style="padding:20px">No policies match the current filter.</p>';
     // listRows re-applies state + search to the POOL itself, so it has to be
     // handed an already-persona-filtered pool or the List view would quietly
     // ignore the chips while Cards and Matrix honoured them.
-    document.querySelector("#ptable tbody").innerHTML = Render.listRows(pool.filter(personaMatch), selected, stateFilter, query, collapsedGroups);
+    document.querySelector("#ptable tbody").innerHTML = Render.listRows(pool.filter(personaMatch), selected, stateFilter, query, collapsedGroups, { onTrial: dgtOnTrial });
     $("mtable").innerHTML = Render.matrix(vis.length ? vis : policies);
     // group checkboxes: indeterminate when only part of the group is selected
     document.querySelectorAll("[data-gsel]").forEach(cb => {
@@ -2432,11 +2432,118 @@
     html += `<h4 class="sd-h4">Needs</h4><p class="mini" style="margin:0">Conditional Access Administrator or higher · consent for Policy.ReadWrite.ConditionalAccess, asked at the click.</p>`;
     $("dgtBody").innerHTML = html;
   }
+  // ---------- ↩ Back to persona for a whole persona (beta 34104) ----------
+  // Pjotr, 16 Dec 2026: "should also have an option to do it per persona".
+  // The persona header in 🗂 Policies (list and cards) shows ↩ Back to persona
+  // (n) when n of its policies sit on a deployment group. One dialog lists
+  // them, each with the include it goes back to (the record saved in this
+  // browser, else the catalog's include rebuilt by name), ticked by default;
+  // one run writes them one by one through the same DgTrial.back as the card
+  // (read back each), one report. The state is never touched: a Report-only
+  // policy stays Report-only.
+  async function dgbResolve(p) {
+    const it = { p, on: true, original: null, source: null, rec: null, err: null, force: false };
+    const rec = dgtStore().get(p.id);
+    if (rec) { it.original = rec.original; it.source = "record"; it.rec = rec; }
+    else if (isDemo) { it.original = { includeUsers: [], includeGroups: ["demo-persona"], includeRoles: [], includeGuestsOrExternalUsers: null }; it.source = "catalog"; }
+    else {
+      try { it.original = await DgTrial.resolveSpec(dgtCatalogSpec(p), dgtResolvers); it.source = "catalog"; }
+      catch (e) { it.err = e.message || String(e); }
+    }
+    if (!it.original) it.on = false;
+    return it;
+  }
+  const dgbBlocked = (it) => !it.original || !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(DgTrial.includeOf(it.p.raw), it.rec.dgId) && !it.force);
+  async function dgbOpen(key) {
+    if (typeof DgTrial === "undefined") return;
+    const ps = policies.filter((p) => String(Render.caGroup(p.name).key) === String(key) && dgtOnTrial(p))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    if (!ps.length) { toast("No policy of this persona sits on a deployment group"); return; }
+    const label = (Render.caGroup(ps[0].name).label || "this persona").replace(/\s*\(.*\)$/, "");
+    dgt = { kind: "bulk", key, label, items: [], reading: true };
+    $("dgtLedger").innerHTML = "";
+    $("dgtTitle").textContent = `↩ Back to persona — ${label} (${ps.length})`;
+    $("dgtGo").style.display = ""; $("dgtGo").disabled = true;
+    $("dgtGo").textContent = "↩ Back to persona";
+    $("dgtBody").innerHTML = `<p class="mini muted">Reading the saved include of ${ps.length} ${ps.length === 1 ? "policy" : "policies"}…</p>`;
+    $("dgtModal").classList.add("open");
+    const mine = dgt;
+    for (const p of ps) { const it = await dgbResolve(p); if (dgt !== mine) return; mine.items.push(it); }
+    mine.reading = false;
+    dgbPaint();
+  }
+  function dgbPaint() {
+    if (!dgt || dgt.kind !== "bulk") return;
+    const items = dgt.items, picked = items.filter((it) => it.on && !dgbBlocked(it));
+    const nOn = picked.filter((it) => it.p.raw && it.p.raw.state === "enabled").length;
+    let html = `<p class="mini muted" style="margin:0 0 10px">Tenant: <b>${esc(tenantName || "")}</b> · ${items.length} ${items.length === 1 ? "policy" : "policies"} of ${esc(dgt.label)} on a deployment group${isDemo ? " · demo — simulated" : ""}</p>
+      <h4 class="sd-h4">What changes</h4>
+      <p class="mini" style="margin:0 0 6px">Each ticked policy gets its own include back. Exclusions, conditions, controls and the <b>state</b> stay as they are — a Report-only policy stays Report-only.</p>
+      <ul style="list-style:none;margin:0;padding:0">`;
+    items.forEach((it, i) => {
+      const p = it.p, nameOf = dgtNameOf(p), cur = DgTrial.includeOf(p.raw);
+      const changed = !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(cur, it.rec.dgId));
+      html += `<li class="mini" style="margin:6px 0;padding:6px 8px;border:1px solid var(--border);border-radius:6px">
+        <label class="chk" style="margin:0;align-items:flex-start"><input type="checkbox" data-dgb="${i}" ${it.on && it.original ? "checked" : ""} ${it.original ? "" : "disabled"}>
+        <span><b>${esc(p.name)}</b> <span class="muted">· ${esc(STATE_WORD_UI[p.raw && p.raw.state] || (p.raw && p.raw.state) || "")}</span><br>`;
+      if (!it.original) html += `<span style="color:var(--off)">${esc(it.err || "No saved include.")} Restore this one by hand or with ♻️ Match &amp; replace.</span>`;
+      else html += `Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → <b>${esc(DgTrial.describe(it.original, nameOf))}</b><br><span class="muted">From ${it.source === "record" ? `the include saved in this browser${it.rec && it.rec.at ? ` (${esc(new Date(it.rec.at).toLocaleString())})` : ""}` : "<b>the catalog</b>, rebuilt by name in this tenant — compare it before you run"}</span>`;
+      html += `</span></label>`;
+      if (it.original && changed) html += `<label class="chk" style="margin:4px 0 0 24px;align-items:flex-start"><input type="checkbox" data-dgbforce="${i}" ${it.force ? "checked" : ""}><span>The include changed since the trial (no longer ${esc(it.rec.dg)} alone). Restore the saved include anyway.</span></label>`;
+      html += `</li>`;
+    });
+    html += `</ul>
+      <h4 class="sd-h4">Impact</h4>
+      <div class="sd-box warn mini">${nOn ? `<b>${nOn}</b> of the ticked ${nOn === 1 ? "policy is" : "policies are"} <b>On</b>: from the next sign-in ${nOn === 1 ? "it applies" : "they apply"} to the whole persona again, not only the testers.` : "None of the ticked policies is On: nothing changes for users until one is. Report-only policies start reporting on the whole persona."}</div>
+      <h4 class="sd-h4">If it goes wrong</h4>
+      <div class="sd-box ok mini">Policies are written one at a time and each is read back; a failure stops nothing else and keeps that policy's saved record. 🚀 Trial on deployment group on a card moves one onto the testers again.</div>
+      <h4 class="sd-h4">Needs</h4><p class="mini" style="margin:0">Conditional Access Administrator or higher · consent for Policy.ReadWrite.ConditionalAccess, asked at the click.</p>`;
+    $("dgtBody").innerHTML = html;
+    $("dgtGo").textContent = `↩ Back to persona (${picked.length})`;
+    $("dgtGo").disabled = !picked.length;
+  }
+  async function dgbRun() {
+    const run = dgt.items.filter((it) => it.on && !dgbBlocked(it));
+    if (!run.length) return;
+    if (!isDemo && !await preConsent([...AUTH_CONFIG.scopes, ...DGT_WRITE])) return;
+    $("dgtGo").disabled = true;
+    $("dgtBody").querySelectorAll("input").forEach((x) => { x.disabled = true; });
+    const L = RunLedger.create($("dgtLedger"), { unit: "policy", items: run.map((it) => ({ label: it.p.name, sub: "include → the saved one" })) });
+    const rows = [];
+    for (let i = 0; i < run.length; i++) {
+      const it = run[i];
+      L.start(i);
+      const row = { name: it.p.name, action: "back", source: it.source, original: it.original };
+      try {
+        if (isDemo) await new Promise((r) => setTimeout(r, 80));
+        else { const r = await DgTrial.back(Graph, it.p.id, { store: dgtStore(), original: it.source === "catalog" ? it.original : null, source: it.source, force: it.force }); row.source = r.source; }
+        row.ok = true;
+        L.done(i, "persona include restored, read back");
+      } catch (e) { row.ok = false; row.error = e.message || String(e); L.fail(i, row.error); }
+      rows.push(row);
+    }
+    L.finish();
+    $("dgtGo").style.display = "none";
+    const ok = rows.filter((r) => r.ok).length;
+    showReport(`↩ Back to persona — ${dgt.label}`, "CA-DG-Trial-Report", DgTrial.report({ tenant: tenantName }, rows));
+    toast(ok === rows.length ? `${ok} ${ok === 1 ? "policy is" : "policies are"} back on <span>${esc(dgt.label)}</span>` : `${ok} of ${rows.length} back — <span>see the report for the rest</span>`);
+    if (!isDemo && ok) await loadFromGraph(true);
+  }
   const STATE_WORD_UI = { enabled: "On", enabledForReportingButNotEnforced: "Report-only", disabled: "Off" };
   $("dgtCancel").addEventListener("click", () => { $("dgtModal").classList.remove("open"); dgt = null; });
-  $("dgtBody").addEventListener("change", (e) => { if (e.target.id === "dgtForce" && dgt) { dgt.force = e.target.checked; dgtPaint(); } });
+  $("dgtBody").addEventListener("change", (e) => {
+    if (!dgt) return;
+    if (dgt.kind === "bulk") {
+      const a = e.target.dataset.dgb, b = e.target.dataset.dgbforce;
+      if (a != null && dgt.items[+a]) { dgt.items[+a].on = e.target.checked; dgbPaint(); }
+      if (b != null && dgt.items[+b]) { dgt.items[+b].force = e.target.checked; dgbPaint(); }
+      return;
+    }
+    if (e.target.id === "dgtForce") { dgt.force = e.target.checked; dgtPaint(); }
+  });
   $("dgtGo").addEventListener("click", async () => {
     if (!dgt) return;
+    if (dgt.kind === "bulk") { await dgbRun(); return; }
     const { kind, p } = dgt;
     if (!isDemo && !await preConsent([...AUTH_CONFIG.scopes, ...DGT_WRITE])) return;
     $("dgtGo").disabled = true;
@@ -29145,6 +29252,8 @@ This is a directory write. Nothing else changes.`)) return;
   document.querySelector("#ptable tbody").addEventListener("click", (e) => {
     const fb = e.target.closest("[data-flowkey]");
     if (fb) { e.stopPropagation(); openPersonaFlow(+fb.dataset.flowkey); return; }
+    const bb = e.target.closest("[data-dgbackkey]");
+    if (bb) { e.stopPropagation(); dgbOpen(bb.dataset.dgbackkey); return; }
     const gr = e.target.closest(".grouprow");
     if (gr) {
       if (e.target.matches("[data-gsel]")) return; // handled by change event
@@ -29175,6 +29284,8 @@ This is a directory write. Nothing else changes.`)) return;
   $("cardsView").addEventListener("click", (e) => {
     const fb = e.target.closest("[data-flowkey]");
     if (fb) { e.stopPropagation(); openPersonaFlow(+fb.dataset.flowkey); return; }
+    const bb = e.target.closest("[data-dgbackkey]");
+    if (bb) { e.stopPropagation(); dgbOpen(bb.dataset.dgbackkey); return; }
     const gh = e.target.closest(".cardgroup"); // persona header: collapse/expand or group-select
     if (gh) {
       if (e.target.matches("[data-gsel]")) return; // handled by change event

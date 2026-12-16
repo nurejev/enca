@@ -182,6 +182,25 @@ const PROMOTE = {
 
   items: [
     {
+      n: 406,
+      ws: "ca",
+      title: "↩ Back to persona for a whole persona — the persona header puts every policy on a deployment group back on its own include in one run",
+      tools: ["Policies"],
+      builds: [34104],
+      risk: "medium",
+      what: "js/render.js: backBtn, and listRows / groupedCards take opts.onTrial — a persona header with n policies on a deployment group shows ↩ Back to persona (n). js/app.js: refreshViews passes dgtOnTrial; dgbResolve (the saved record, else DgTrial.resolveSpec over the catalog), dgbOpen / dgbPaint (one row per policy: include now → include back, source, a tick, restore anyway when the include changed since the trial) and dgbRun (DgTrial.back per ticked policy, RunLedger, one report, re-read) in the dgtModal. Test in tools/dgback-persona.test.cjs.",
+      why: "Pjotr, 16 Dec 2026, rolling Joey Verlinden's baseline out of the deployment groups in Report-only: should also have an option to do it per persona — one policy card at a time is 36 dialogs. Medium: it writes the include of several Conditional Access policies in one run; each write is the card's own DgTrial.back (saved include, read back), the state is never touched, and every policy is a tick.",
+      test: [
+        "?demo=1 has no policy on a deployment group: on a test tenant, 📥 Import Joey Verlinden in 🚀 Deployment groups mode, Report-only. 🗂 Policies: every persona header with imported policies reads ↩ Back to persona (n), n its policies on a DG group; Global with CA000–CA00x on CAD-SEC-U-DG-GLO counts those.",
+        "Press it on one persona: the dialog lists the n policies, each Include: CAD-SEC-U-DG-… → the shipped include, from the include saved in this browser; all ticked; the button reads ↩ Back to persona (n). Untick one: (n−1).",
+        "Run: the ledger goes policy by policy, the report lists each as done, read back, with the original include; the list re-reads, the header button is gone (or counts the unticked one) and every policy is still Report-only.",
+        "In another browser (no saved records): the dialog says from the catalog, rebuilt by name; a policy whose group is missing in the tenant is unticked and cannot be ticked, with the reason.",
+        "Change one policy's include in the portal after the import: its row shows the restore-anyway tick and the policy is not run until it is ticked.",
+        "Cards view: the same button on the persona header; a click does not fold the group.",
+        "node --test tools/*.test.cjs — all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 405,
       ws: "ca",
       title: "🧩 Custom policies (CUS) — Limon-IT's own series CA800–CA899 beside SMB Basic, CA800 and CA801 for Claude catalogued, grouped under their own persona (R95)",
