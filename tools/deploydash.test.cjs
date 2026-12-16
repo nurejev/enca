@@ -349,3 +349,168 @@ test("on which policies: one line per policy and excluded object, sorted, labell
   assert.doesNotMatch(x, /data-dd-cg|data-dd-excl/);
   assert.match(DeployDash.toCsv(m), /exclusion_deploy_group,policy,state,excluded,kind,members_taken_out\r\nCAD-SEC-U-DG-GLO,CA009-Global-Unassigned-Block,enforced,CAD-SEC-U-DG-INT,scope,2/);
 });
+
+// ---- 0.6.0 (33602): by region — the dashboard's own region list
+test("regionFor: code and city after -DG-, city row first, framework keys Core, unknown No region", () => {
+  const L = [{ region: "Euro", code: "NL", city: "" }, { region: "Pilot", code: "NL", city: "Sittard" }, { region: "Italy", code: "IT", city: "" }];
+  assert.equal(DeployDash.regionFor("GLO", L), "Core");
+  assert.equal(DeployDash.regionFor("EXT", L), "Core");
+  assert.equal(DeployDash.regionFor("GUESTADMINS", L), "Core");
+  assert.equal(DeployDash.regionFor("EXT-NL", L), "Euro");
+  assert.equal(DeployDash.regionFor("EXT-NL-Breda", L), "Euro");
+  assert.equal(DeployDash.regionFor("INT-NL-sittard", L), "Pilot");
+  assert.equal(DeployDash.regionFor("EXT-IT-SELECTION", L), "Italy");
+  assert.equal(DeployDash.regionFor("EXT-XX", L), "No region");
+  assert.equal(DeployDash.regionFor("EXT-BAMSCA-AND-MORE", L), "Core", "no country shape → Core");
+});
+
+test("the default list has the five regions with two-letter codes and the NL sites", () => {
+  const D = DeployDash.DEFAULT_REGIONS;
+  assert.deepEqual([...new Set(D.map((r) => r.region))], ["Euro", "Americas", "Asia-Pacific", "Italy", "BAMSCA"]);
+  assert.ok(D.some((r) => r.code === "NL" && r.city === "Sittard"));
+  assert.equal(DeployDash.regionFor("EXT-BD", D), "BAMSCA");
+  assert.equal(DeployDash.regionFor("EXT-CH", D), "Euro");
+});
+
+test("parseRegionCsv: region,code,city and Fill's region,group,… shape; regionsCsv round-trips", () => {
+  const a = DeployDash.parseRegionCsv("region,code,city\nEuro,NL,\nEuro,NL,Breda\nPilot,nl,breda\nX,1Z,\n");
+  assert.equal(a.shape, "code");
+  assert.deepEqual(a.rows, [{ region: "Euro", code: "NL", city: "" }, { region: "Euro", code: "NL", city: "Breda" }]);
+  assert.equal(a.skipped, 2, "the duplicate NL|breda and the bad code");
+  const pvm = fs.readFileSync(path.join(__dirname, "..", "docs", "regions-pvm.csv"), "utf8");
+  const b = DeployDash.parseRegionCsv(pvm);
+  assert.equal(b.shape, "group");
+  assert.ok(b.rows.some((r) => r.region === "BAMSCA" && r.code === "BD"));
+  assert.ok(b.rows.some((r) => r.region === "Euro" && r.code === "NL" && r.city === "Breda"));
+  assert.ok(!b.rows.some((r) => r.region === "Review" || r.region === "Ignored"), "ticked=no and mode=ignore skipped");
+  const c = DeployDash.parseRegionCsv(DeployDash.regionsCsv(a.rows));
+  assert.deepEqual(c.rows, a.rows);
+  assert.ok(DeployDash.parseRegionCsv("name,value\na,b").error, "a file with neither shape says why");
+});
+
+test("build: regions aggregate coverage and exclusions over their groups; html narrows to a region", () => {
+  const f = fixture();
+  f.groups.push({ key: "EXT-NL-Sittard", name: "CAD-SEC-U-DG-EXT-NL-Sittard", id: "g-sit", direct: set("d"), nested: set() });
+  f.groups.push({ key: "EXT-BD", name: "CAD-SEC-U-DG-EXT-BD", id: "g-bd", direct: set("e"), nested: set() });
+  f.policies.push({ id: "p5", name: "CA210-Sittard", state: "enabled", includeGroups: ["g-sit"], excludeGroups: ["x-ca001"], excludeUsers: ["d"], excludeRoles: [] });
+  const m = DeployDash.build(Object.assign(f, { regions: DeployDash.DEFAULT_REGIONS }));
+  assert.ok(m.regionsOn);
+  assert.deepEqual(m.regions.map((x) => x.name), ["Core", "Euro", "BAMSCA"]);
+  const eu = m.regions.find((x) => x.name === "Euro"), bd = m.regions.find((x) => x.name === "BAMSCA");
+  assert.equal(eu.groups, 1); assert.equal(eu.live, 1);
+  assert.deepEqual([eu.cov.in, eu.cov.enf, eu.cov.out], [1, 1, 0]);
+  assert.equal(eu.excl.user, 1, "d is excluded directly on the Sittard policy");
+  assert.deepEqual([bd.cov.in, bd.cov.none], [1, 1], "e sits in DG-EXT-BD with no policy on it");
+  assert.equal(m.groups.find((r) => r.key === "EXT-NL-Sittard").region, "Euro");
+  const h = DeployDash.html(m, { app: true, region: "Euro" });
+  assert.match(h, /Covered · Euro/);
+  assert.match(h, /data-dd-region="BAMSCA"/);
+  assert.match(h, /By region/);
+  const table = h.slice(h.indexOf("Group by group"));
+  assert.match(table, /CAD-SEC-U-DG-EXT-NL-Sittard/);
+  assert.doesNotMatch(table, /CAD-SEC-U-DG-EXT-BD</, "the table holds the region's groups only");
+  const x = DeployDash.exportHtml(m, { tenant: "t" });
+  assert.doesNotMatch(x, /<script/i);
+  assert.match(DeployDash.toCsv(m), /\nregion,groups,live_groups/);
+  const flat = DeployDash.build(fixture());
+  assert.equal(flat.regionsOn, false);
+  assert.doesNotMatch(DeployDash.html(flat, { app: true }), /data-dd-region/, "no list → the flat chip row");
+});
+
+// ---- 0.7.0 (33603): what's missing — Missing and Not live, two lists
+test("gaps: missing = no group or one twin; not live = a group no enforced policy reaches; region narrows", () => {
+  const f = fixture();
+  f.groups.push({ key: "INT-NL", name: "CAD-SEC-U-DG-INT-NL", id: "g-inl", direct: set("d"), nested: set() });
+  f.groups.push({ key: "EXT-NL", name: "CAD-SEC-U-DG-EXT-NL", id: "g-enl", direct: set("e"), nested: set() });
+  f.groups.push({ key: "INT-BD", name: "CAD-SEC-U-DG-INT-BD", id: "g-ibd", direct: set("e"), nested: set() });
+  f.policies.push({ id: "p6", name: "CA220-NL", state: "enabled", includeGroups: ["g-inl", "g-enl"], excludeGroups: [], excludeUsers: [], excludeRoles: [] });
+  f.policies.push({ id: "p7", name: "CA221-BD", state: "enabledForReportingButNotEnforced", includeGroups: ["g-ibd"], excludeGroups: [], excludeUsers: [], excludeRoles: [] });
+  const regions = [{ region: "Euro", code: "NL", city: "" }, { region: "Euro", code: "NL", city: "Breda" }, { region: "BAMSCA", code: "BD", city: "" }];
+  const m = DeployDash.build(Object.assign(f, { regions }));
+  const mi = m.gaps.missing.map((g) => `${g.region}/${g.place}/${g.kind}`);
+  assert.deepEqual(mi, ["BAMSCA/BD/twin"], "NL · Breda has no group of its own but INT-NL and EXT-NL cover it (33605)");
+  assert.deepEqual(m.gaps.via.map((g) => `${g.place}/${g.viaInt}/${g.viaExt}`), ["NL · Breda/CAD-SEC-U-DG-INT-NL/CAD-SEC-U-DG-EXT-NL"]);
+  const bd = m.gaps.missing.find((g) => g.place === "BD");
+  assert.equal(bd.ext, null); assert.equal(bd.wantExt, "CAD-SEC-U-DG-EXT-BD");
+  const nl = m.gaps.notlive.map((g) => g.group);
+  assert.ok(nl.includes("CAD-SEC-U-DG-INT-BD"), "report-only only is not live");
+  assert.ok(!nl.includes("CAD-SEC-U-DG-INT-NL"), "an enforced policy reaches NL");
+  assert.equal(m.gaps.notlive.find((g) => g.group === "CAD-SEC-U-DG-INT-BD").state, "ro");
+  const txt = DeployDash.gapsText(m, "missing", "BAMSCA");
+  assert.match(txt, /— 1\n/); assert.match(txt, /CAD-SEC-U-DG-EXT-BD/); assert.doesNotMatch(txt, /Breda/);
+  assert.match(DeployDash.gapsCsv(m, "notlive"), /^region,deploy_group,members,state,why/);
+  const h = DeployDash.html(m, { app: true, gaps: "missing" });
+  assert.match(h, /data-dd-gaps="notlive">Not live · /);
+  assert.match(h, /data-dd-cg="CAD-SEC-U-DG-EXT-BD"/);
+  const x = DeployDash.exportHtml(m, {});
+  assert.match(x, /Missing — 1/); assert.match(x, /Via country — 1/); assert.match(x, /Not live — /);
+  assert.equal(DeployDash.build(fixture()).gaps.missing.length, 0, "no region list → no gaps panel data");
+});
+
+// ---- 0.7.1 (33604): a country row counts its own members, its sites deducted
+test("country minus its sites: INT-NL counts the rest of NL, the site rows keep theirs, coverage counts each person once", () => {
+  const f = fixture();
+  f.groups.push({ key: "INT-NL", name: "CAD-SEC-U-DG-INT-NL", id: "g-inl", direct: set("a", "b", "d"), nested: set() });
+  f.groups.push({ key: "INT-NL-Amsterdam", name: "CAD-SEC-U-DG-INT-NL-Amsterdam", id: "g-ams", direct: set("a", "b"), nested: set() });
+  f.groups.push({ key: "EXT-NL", name: "CAD-SEC-U-DG-EXT-NL", id: "g-enl", direct: set("e"), nested: set() });
+  f.policies.push({ id: "p8", name: "CA230-NL-Ams", state: "enabled", includeGroups: ["g-ams"], excludeGroups: [], excludeUsers: ["a"], excludeRoles: [] });
+  const regions = [{ region: "Euro", code: "NL", city: "" }, { region: "Euro", code: "NL", city: "Amsterdam" }];
+  const m = DeployDash.build(Object.assign(f, { regions }));
+  const nl = m.groups.find((r) => r.key === "INT-NL"), ams = m.groups.find((r) => r.key === "INT-NL-Amsterdam"), enl = m.groups.find((r) => r.key === "EXT-NL");
+  assert.equal(nl.members, 1, "a and b are counted in Amsterdam, d is the rest of NL");
+  assert.deepEqual([nl.split.total, nl.split.deducted], [3, 2]);
+  assert.equal(nl.route.direct, 1);
+  assert.equal(ams.members, 2); assert.equal(ams.siteOf, "INT-NL");
+  assert.equal(enl.split, null, "EXT-NL has no EXT site — the INT site is not its site");
+  assert.equal(m.gaps.notlive.find((g) => g.group === "CAD-SEC-U-DG-INT-NL").members, 1, "not live shows the rest of NL");
+  const eu = m.regions.find((x) => x.name === "Euro");
+  assert.equal(eu.cov.in, 4, "the region still counts every person once: a, b, d, e");
+  const h = DeployDash.html(m, { app: true });
+  assert.match(h, /3 in the group − 2 counted in its sites \(Amsterdam 2\) = <b>1 rest of NL<\/b>/);
+  assert.match(h, /site of INT-NL — counted here, not under INT-NL/);
+  assert.match(DeployDash.toCsv(m), /members_in_group,counted_in_sites/);
+});
+
+// ---- 0.7.2 (33605): a site falls back on its country group, per side
+test("via country: a site with no group of its own is covered by its country group on that side; a side with neither is missing", () => {
+  const f = fixture();
+  f.groups.push({ key: "INT-PL", name: "CAD-SEC-U-DG-INT-PL", id: "g-ipl", direct: set("d"), nested: set() });
+  f.groups.push({ key: "EXT-PL", name: "CAD-SEC-U-DG-EXT-PL", id: "g-epl", direct: set("e"), nested: set() });
+  f.groups.push({ key: "INT-NG", name: "CAD-SEC-U-DG-INT-NG", id: "g-ing", direct: set("d"), nested: set() });
+  f.groups.push({ key: "INT-NL-Ams", name: "CAD-SEC-U-DG-INT-NL-Ams", id: "g-ia", direct: set("a"), nested: set() });
+  f.groups.push({ key: "EXT-NL", name: "CAD-SEC-U-DG-EXT-NL", id: "g-en", direct: set("e"), nested: set() });
+  f.policies.push({ id: "p9", name: "CA240-PL", state: "enabled", includeGroups: ["g-ipl", "g-epl"], excludeGroups: [], excludeUsers: [], excludeRoles: [] });
+  const regions = [["Euro", "PL", ""], ["Euro", "PL", "Warszawa"], ["BAMSCA", "NG", ""], ["BAMSCA", "NG", "Lagos"], ["Euro", "NL", ""], ["Euro", "NL", "Ams"], ["Euro", "PT", ""]].map(([region, code, city]) => ({ region, code, city }));
+  const m = DeployDash.build(Object.assign(f, { regions }));
+  const via = m.gaps.via.map((g) => g.place);
+  assert.deepEqual(via, ["NL · Ams", "PL · Warszawa"], "Warszawa via INT-PL and EXT-PL; Amsterdam own INT, EXT via EXT-NL");
+  const w = m.gaps.via.find((g) => g.place === "PL · Warszawa");
+  assert.equal(w.viaIntLive, true); assert.equal(w.viaExtLive, true);
+  const mi = Object.fromEntries(m.gaps.missing.map((g) => [g.place, g]));
+  assert.equal(mi["NG · Lagos"].kind, "site", "INT via INT-NG, EXT has neither EXT-NG-Lagos nor EXT-NG");
+  assert.equal(mi["NG · Lagos"].viaInt, "CAD-SEC-U-DG-INT-NG");
+  assert.match(DeployDash.gapsText(m, "missing"), /EXT side uncovered — no CAD-SEC-U-DG-EXT-NG-Lagos and no CAD-SEC-U-DG-EXT-NG to fall back on/);
+  assert.equal(mi["NG"].kind, "twin"); assert.equal(mi["PT"].kind, "nogroup");
+  assert.equal(mi["NL"].kind, "twin", "the country NL has only EXT-NL — a country has nothing to fall back on");
+  const h = DeployDash.html(m, { app: true, gaps: "via" });
+  assert.match(h, /data-dd-gaps="via">Via country · 2/);
+  assert.match(h, /via INT-PL/);
+  assert.match(DeployDash.gapsCsv(m, "via"), /^region,country_site,int_group,ext_group,int_via,ext_via,covered_by/);
+});
+
+test("0.7.3: UAE / UEA read as AE, POL as PL, UK as GB, a short city (SKARB) as the list's (Skarbimierz); SA-GLO and WID stay No region", () => {
+  const f = fixture();
+  const g = (key, id, who) => f.groups.push({ key, name: `CAD-SEC-U-DG-${key}`, id, direct: set(who), nested: set() });
+  g("INT-UAE", "g1", "d"); g("EXT-UEA", "g2", "e"); g("INT-UK", "g3", "d");
+  g("INT-POL-Warszawa", "g4", "d"); g("EXT-POL-Warszawa", "g5", "e"); g("INT-POL-SKARB", "g6", "d"); g("EXT-POL-SKARB", "g7", "e");
+  g("SA-GLO", "g8", "d"); g("WID", "g9", "d");
+  f.regions = DeployDash.DEFAULT_REGIONS;
+  const m = DeployDash.build(f);
+  const reg = Object.fromEntries(m.groups.map((r) => [r.key, r.region]));
+  assert.equal(reg["INT-UAE"], "BAMSCA"); assert.equal(reg["EXT-UEA"], "BAMSCA"); assert.equal(reg["INT-UK"], "Euro");
+  assert.equal(reg["INT-POL-Warszawa"], "Euro"); assert.equal(reg["EXT-POL-SKARB"], "Euro");
+  assert.equal(reg["SA-GLO"], "No region"); assert.equal(reg["WID"], "No region");
+  const places = [...m.gaps.missing, ...m.gaps.via].map((x) => x.place);
+  for (const p of ["AE", "PL · Warszawa", "PL · Skarbimierz", "UAE", "POL · Warszawa", "PL · SKARB"]) assert.ok(!places.includes(p), `${p} neither missing nor a place of its own`);
+  assert.equal(DeployDash.parseRegionCsv("region,code\nBAMSCA,UAE").rows[0].code, "AE");
+});
