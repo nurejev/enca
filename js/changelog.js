@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34301, date: "2026-12-16", title: "Production is build 342 (v2.0.20)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 341, ENCA v2.0.19 (🧩 custom policies CUS, beta 34103), and build 342, ENCA v2.0.20: ↩ Back to persona for a whole persona (beta 34104), 📊 Deployment dashboard by region and what's missing (beta 33602–33606), 🔄 Update tenant from baseline (beta 34002, 34102) and the 🧬 Baseline ticks with 📥 Import selected (beta 34102). This channel moves to cycle 343 (v2.0.21-beta.N)." }
+    ],
+  },
+  {
     build: 34104, date: "2026-12-16", title: "↩ Back to persona for a whole persona",
     items: [
       { kind: "new", tool: "Policies", text: "A persona with policies on a deployment group (after 🚀 Trial on deployment group or the 🚀 Deployment groups import) has ↩ Back to persona (n) on its header, in the list and the cards. One dialog lists those policies with the include each one goes back to, all ticked; untick any to leave it on its deployment group. One run puts the ticked ones back one at a time, reads each back and gives one report. The state is not touched: a Report-only policy stays Report-only." },
