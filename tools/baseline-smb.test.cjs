@@ -565,3 +565,14 @@ test('1.0.11 (Pjotr 15 Dec: optional policies for Entra ID P2, user risk and sig
   assert.ok(!S.replacing().some((n) => /^CA01[12]/.test(n)), 'not part of the switch off security defaults');
   assert.ok(S.policies.filter((p) => p.num === 11 || p.num === 12).every((p) => p.tag === 'NEW' && p.requiresP2));
 });
+
+test('34102 (Pjotr 15 Dec: "ik zou checkboxen hier verwachten, en dan een import from baseline button"): with pick, every row to import carries a tick, unticked ones stay unticked', () => {
+  const { B } = world();
+  const r = B.compare([], 'smb');
+  const off = new Set([r.toImport[0].baseline.name]);
+  const html = B.renderTable(r, 'all', '', new Set(), { pick: { off } });
+  assert.equal((html.match(/data-blpick="/g) || []).length, 21);
+  assert.equal((html.match(/data-blpick="[^"]+" checked/g) || []).length, 20);
+  assert.match(html, /data-blpickall="1"\s+title=/, 'select-all is not ticked while one is unticked');
+  assert.doesNotMatch(B.renderTable(r, 'all', '', new Set(), {}), /data-blpick/, 'no ticks without pick');
+});

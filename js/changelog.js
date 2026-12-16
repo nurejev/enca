@@ -19,6 +19,16 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 342, date: "2026-12-16", release: "2.0.20",
+    title: "ENCA 2.0.20 — ↩ Back to persona for a whole persona; 📊 Deployment dashboard by region; 🔄 Update tenant from baseline",
+    items: [
+      { kind: "new", tool: "Policies", text: "Production is build 342 (v2.0.20). A persona with policies on a deployment group (after 🚀 Trial on deployment group or the 🚀 Deployment groups import) has ↩ Back to persona (n) on its header, in the list and the cards. One dialog lists those policies with the include each one goes back to, all ticked; untick any to leave it on its deployment group. One run puts the ticked ones back one at a time, reads each back and gives one report. The state is not touched: a Report-only policy stays Report-only." },
+      { kind: "new", tool: "Deployment dashboard", text: "📊 Deployment dashboard 0.6.0–0.7.3: the deploy groups sit in one chip row per region (Core, the regions of the list, No region), with a coverage ring and an exclusions pie per region. 🗺 Regions holds the dashboard's own region list (region, country code, city): a default list, Import CSV, Export CSV. What's missing lists the countries and sites with no deploy group or one twin missing, the ones covered via their country group, and the groups no enforced policy reaches, each with Copy list and CSV. A country row counts the rest of the country, its site groups deducted." },
+      { kind: "new", tool: "Baseline", text: "🔄 Update tenant from baseline (SMB Basic): the SMB policies a tenant already runs are brought to the catalog in place, after a preview that writes nothing and an explicit confirm. The state, the assignment and every exclusion stay; a policy changed in the tenant since the preview is skipped. Graph's @odata annotations no longer count as a change." },
+      { kind: "improved", tool: "Baseline", text: "🧬 Baseline under SMB Basic, and under Joey Verlinden read live: every missing or outdated policy has a tick, and the button reads 📥 Import selected (k of n); 📥 Import opens with exactly the ticked ones." },
+    ],
+  },
+  {
     build: 341, date: "2026-12-15", release: "2.0.19",
     title: "ENCA 2.0.19 — 🧩 custom policies (CUS): Limon-IT's own series CA800–CA899, starting with Claude",
     items: [

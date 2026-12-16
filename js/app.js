@@ -1970,12 +1970,12 @@
     $("stateChips").innerHTML = Render.stateChips(pool, stateFilter)
       + (idFilter ? `<button class="fchip active" data-idclear title="Policies named by the Overview finding you came from">From the Overview: ${pool.length} polic${pool.length === 1 ? "y" : "ies"} ✕</button>` : "");
     renderPersonaChips();
-    $("cardsView").innerHTML = Render.groupedCards(vis, selected, collapsedGroups)
+    $("cardsView").innerHTML = Render.groupedCards(vis, selected, collapsedGroups, { onTrial: dgtOnTrial })
       || '<p class="mini" style="padding:20px">No policies match the current filter.</p>';
     // listRows re-applies state + search to the POOL itself, so it has to be
     // handed an already-persona-filtered pool or the List view would quietly
     // ignore the chips while Cards and Matrix honoured them.
-    document.querySelector("#ptable tbody").innerHTML = Render.listRows(pool.filter(personaMatch), selected, stateFilter, query, collapsedGroups);
+    document.querySelector("#ptable tbody").innerHTML = Render.listRows(pool.filter(personaMatch), selected, stateFilter, query, collapsedGroups, { onTrial: dgtOnTrial });
     $("mtable").innerHTML = Render.matrix(vis.length ? vis : policies);
     // group checkboxes: indeterminate when only part of the group is selected
     document.querySelectorAll("[data-gsel]").forEach(cb => {
@@ -2338,11 +2338,118 @@
     html += `<h4 class="sd-h4">Needs</h4><p class="mini" style="margin:0">Conditional Access Administrator or higher · consent for Policy.ReadWrite.ConditionalAccess, asked at the click.</p>`;
     $("dgtBody").innerHTML = html;
   }
+  // ---------- ↩ Back to persona for a whole persona (beta 34104) ----------
+  // Pjotr, 16 Dec 2026: "should also have an option to do it per persona".
+  // The persona header in 🗂 Policies (list and cards) shows ↩ Back to persona
+  // (n) when n of its policies sit on a deployment group. One dialog lists
+  // them, each with the include it goes back to (the record saved in this
+  // browser, else the catalog's include rebuilt by name), ticked by default;
+  // one run writes them one by one through the same DgTrial.back as the card
+  // (read back each), one report. The state is never touched: a Report-only
+  // policy stays Report-only.
+  async function dgbResolve(p) {
+    const it = { p, on: true, original: null, source: null, rec: null, err: null, force: false };
+    const rec = dgtStore().get(p.id);
+    if (rec) { it.original = rec.original; it.source = "record"; it.rec = rec; }
+    else if (isDemo) { it.original = { includeUsers: [], includeGroups: ["demo-persona"], includeRoles: [], includeGuestsOrExternalUsers: null }; it.source = "catalog"; }
+    else {
+      try { it.original = await DgTrial.resolveSpec(dgtCatalogSpec(p), dgtResolvers); it.source = "catalog"; }
+      catch (e) { it.err = e.message || String(e); }
+    }
+    if (!it.original) it.on = false;
+    return it;
+  }
+  const dgbBlocked = (it) => !it.original || !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(DgTrial.includeOf(it.p.raw), it.rec.dgId) && !it.force);
+  async function dgbOpen(key) {
+    if (typeof DgTrial === "undefined") return;
+    const ps = policies.filter((p) => String(Render.caGroup(p.name).key) === String(key) && dgtOnTrial(p))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    if (!ps.length) { toast("No policy of this persona sits on a deployment group"); return; }
+    const label = (Render.caGroup(ps[0].name).label || "this persona").replace(/\s*\(.*\)$/, "");
+    dgt = { kind: "bulk", key, label, items: [], reading: true };
+    $("dgtLedger").innerHTML = "";
+    $("dgtTitle").textContent = `↩ Back to persona — ${label} (${ps.length})`;
+    $("dgtGo").style.display = ""; $("dgtGo").disabled = true;
+    $("dgtGo").textContent = "↩ Back to persona";
+    $("dgtBody").innerHTML = `<p class="mini muted">Reading the saved include of ${ps.length} ${ps.length === 1 ? "policy" : "policies"}…</p>`;
+    $("dgtModal").classList.add("open");
+    const mine = dgt;
+    for (const p of ps) { const it = await dgbResolve(p); if (dgt !== mine) return; mine.items.push(it); }
+    mine.reading = false;
+    dgbPaint();
+  }
+  function dgbPaint() {
+    if (!dgt || dgt.kind !== "bulk") return;
+    const items = dgt.items, picked = items.filter((it) => it.on && !dgbBlocked(it));
+    const nOn = picked.filter((it) => it.p.raw && it.p.raw.state === "enabled").length;
+    let html = `<p class="mini muted" style="margin:0 0 10px">Tenant: <b>${esc(tenantName || "")}</b> · ${items.length} ${items.length === 1 ? "policy" : "policies"} of ${esc(dgt.label)} on a deployment group${isDemo ? " · demo — simulated" : ""}</p>
+      <h4 class="sd-h4">What changes</h4>
+      <p class="mini" style="margin:0 0 6px">Each ticked policy gets its own include back. Exclusions, conditions, controls and the <b>state</b> stay as they are — a Report-only policy stays Report-only.</p>
+      <ul style="list-style:none;margin:0;padding:0">`;
+    items.forEach((it, i) => {
+      const p = it.p, nameOf = dgtNameOf(p), cur = DgTrial.includeOf(p.raw);
+      const changed = !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(cur, it.rec.dgId));
+      html += `<li class="mini" style="margin:6px 0;padding:6px 8px;border:1px solid var(--border);border-radius:6px">
+        <label class="chk" style="margin:0;align-items:flex-start"><input type="checkbox" data-dgb="${i}" ${it.on && it.original ? "checked" : ""} ${it.original ? "" : "disabled"}>
+        <span><b>${esc(p.name)}</b> <span class="muted">· ${esc(STATE_WORD_UI[p.raw && p.raw.state] || (p.raw && p.raw.state) || "")}</span><br>`;
+      if (!it.original) html += `<span style="color:var(--off)">${esc(it.err || "No saved include.")} Restore this one by hand or with ♻️ Match &amp; replace.</span>`;
+      else html += `Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → <b>${esc(DgTrial.describe(it.original, nameOf))}</b><br><span class="muted">From ${it.source === "record" ? `the include saved in this browser${it.rec && it.rec.at ? ` (${esc(new Date(it.rec.at).toLocaleString())})` : ""}` : "<b>the catalog</b>, rebuilt by name in this tenant — compare it before you run"}</span>`;
+      html += `</span></label>`;
+      if (it.original && changed) html += `<label class="chk" style="margin:4px 0 0 24px;align-items:flex-start"><input type="checkbox" data-dgbforce="${i}" ${it.force ? "checked" : ""}><span>The include changed since the trial (no longer ${esc(it.rec.dg)} alone). Restore the saved include anyway.</span></label>`;
+      html += `</li>`;
+    });
+    html += `</ul>
+      <h4 class="sd-h4">Impact</h4>
+      <div class="sd-box warn mini">${nOn ? `<b>${nOn}</b> of the ticked ${nOn === 1 ? "policy is" : "policies are"} <b>On</b>: from the next sign-in ${nOn === 1 ? "it applies" : "they apply"} to the whole persona again, not only the testers.` : "None of the ticked policies is On: nothing changes for users until one is. Report-only policies start reporting on the whole persona."}</div>
+      <h4 class="sd-h4">If it goes wrong</h4>
+      <div class="sd-box ok mini">Policies are written one at a time and each is read back; a failure stops nothing else and keeps that policy's saved record. 🚀 Trial on deployment group on a card moves one onto the testers again.</div>
+      <h4 class="sd-h4">Needs</h4><p class="mini" style="margin:0">Conditional Access Administrator or higher · consent for Policy.ReadWrite.ConditionalAccess, asked at the click.</p>`;
+    $("dgtBody").innerHTML = html;
+    $("dgtGo").textContent = `↩ Back to persona (${picked.length})`;
+    $("dgtGo").disabled = !picked.length;
+  }
+  async function dgbRun() {
+    const run = dgt.items.filter((it) => it.on && !dgbBlocked(it));
+    if (!run.length) return;
+    if (!isDemo && !await preConsent([...AUTH_CONFIG.scopes, ...DGT_WRITE])) return;
+    $("dgtGo").disabled = true;
+    $("dgtBody").querySelectorAll("input").forEach((x) => { x.disabled = true; });
+    const L = RunLedger.create($("dgtLedger"), { unit: "policy", items: run.map((it) => ({ label: it.p.name, sub: "include → the saved one" })) });
+    const rows = [];
+    for (let i = 0; i < run.length; i++) {
+      const it = run[i];
+      L.start(i);
+      const row = { name: it.p.name, action: "back", source: it.source, original: it.original };
+      try {
+        if (isDemo) await new Promise((r) => setTimeout(r, 80));
+        else { const r = await DgTrial.back(Graph, it.p.id, { store: dgtStore(), original: it.source === "catalog" ? it.original : null, source: it.source, force: it.force }); row.source = r.source; }
+        row.ok = true;
+        L.done(i, "persona include restored, read back");
+      } catch (e) { row.ok = false; row.error = e.message || String(e); L.fail(i, row.error); }
+      rows.push(row);
+    }
+    L.finish();
+    $("dgtGo").style.display = "none";
+    const ok = rows.filter((r) => r.ok).length;
+    showReport(`↩ Back to persona — ${dgt.label}`, "CA-DG-Trial-Report", DgTrial.report({ tenant: tenantName }, rows));
+    toast(ok === rows.length ? `${ok} ${ok === 1 ? "policy is" : "policies are"} back on <span>${esc(dgt.label)}</span>` : `${ok} of ${rows.length} back — <span>see the report for the rest</span>`);
+    if (!isDemo && ok) await loadFromGraph(true);
+  }
   const STATE_WORD_UI = { enabled: "On", enabledForReportingButNotEnforced: "Report-only", disabled: "Off" };
   $("dgtCancel").addEventListener("click", () => { $("dgtModal").classList.remove("open"); dgt = null; });
-  $("dgtBody").addEventListener("change", (e) => { if (e.target.id === "dgtForce" && dgt) { dgt.force = e.target.checked; dgtPaint(); } });
+  $("dgtBody").addEventListener("change", (e) => {
+    if (!dgt) return;
+    if (dgt.kind === "bulk") {
+      const a = e.target.dataset.dgb, b = e.target.dataset.dgbforce;
+      if (a != null && dgt.items[+a]) { dgt.items[+a].on = e.target.checked; dgbPaint(); }
+      if (b != null && dgt.items[+b]) { dgt.items[+b].force = e.target.checked; dgbPaint(); }
+      return;
+    }
+    if (e.target.id === "dgtForce") { dgt.force = e.target.checked; dgtPaint(); }
+  });
   $("dgtGo").addEventListener("click", async () => {
     if (!dgt) return;
+    if (dgt.kind === "bulk") { await dgbRun(); return; }
     const { kind, p } = dgt;
     if (!isDemo && !await preConsent([...AUTH_CONFIG.scopes, ...DGT_WRITE])) return;
     $("dgtGo").disabled = true;
@@ -11889,7 +11996,13 @@ This is a directory write. Nothing else changes.`)) return;
   // Pure client-side comparison against the bundled catalog — no Graph calls
   // beyond the policies already loaded, so it is instant and re-runs on filter.
   let blResult = null, blFilter = "all", blQuery = "", blCat = "limonit", blForeignOpen = false;
+  let buState = null;   // 🔄 Update tenant from baseline: { busy, pv, take:Set, ack, error, running, ran }
   const blCollapsed = new Set();
+  // 34102: the baseline rows left UNticked for 📥 Import selected (by policy
+  // name); empty means every missing or outdated policy is ticked
+  const blPickOff = new Set();
+  const blPickOn = () => blCat === "smb" || (blCat === "joey" && !isDemo && typeof BaselineLive !== "undefined");
+  const blPicked = (res) => (res ? res.toImport.filter((r) => !(blPickOn() && blPickOff.has(r.baseline.name))) : []);
   // 33205: the catalog the tool opens on — the one last shown for this tenant
   // (devcf holds all three baselines; Mihai picks which one to read), else
   // the active baseline (saved choice, or the best match). Looking at a
@@ -11934,7 +12047,7 @@ This is a directory write. Nothing else changes.`)) return;
     }
     blResult = Baseline.compare(policies, blCat, { byDefinition: isBaselineTenant() });
     if (!keepView) {
-      blFilter = blDefaultFilter(blResult, blCat); blQuery = ""; blCollapsed.clear(); blForeignOpen = false; $("blSearch").value = "";
+      blFilter = blDefaultFilter(blResult, blCat); blQuery = ""; blCollapsed.clear(); blPickOff.clear(); blForeignOpen = false; $("blSearch").value = "";
     }
     renderBaseline();
     if (blCat === "joey") blLiveEnsure();
@@ -11950,12 +12063,20 @@ This is a directory write. Nothing else changes.`)) return;
         .map((c) => { const n = fam[c.id] || 0, on = Baseline.isActive(c.id);
           return `<button class="${c.id === blCat ? "active" : ""}" data-blcat="${esc(c.id)}" title="Compare this tenant with ${esc(c.label)} only — ${n} of its policies carry ${esc(c.label)}'s naming${on ? ". ★ the active baseline for this tenant" : ""}. Remembered for this tenant in this browser.">${c.icon || "🧬"} ${esc(c.label)}${n ? ` <span class="mini">(${n})</span>` : ""}${on ? " ★" : ""}</button>`; }).join(""); }
     $("blChips").innerHTML = Baseline.chips(blResult, blFilter);
-    $("blBody").innerHTML = Baseline.renderTable(blResult, blFilter, blQuery, blCollapsed, { foreignOpen: blForeignOpen });
+    $("blBody").innerHTML = Baseline.renderTable(blResult, blFilter, blQuery, blCollapsed, { foreignOpen: blForeignOpen, pick: blPickOn() ? { off: blPickOff } : null });
     const shown = Baseline.personas(blResult, blFilter, blQuery);
     const allCollapsed = shown.length > 0 && shown.every((g) => blCollapsed.has(g));
     $("blCollapseAll").textContent = allCollapsed ? "⊞ Expand all" : "⊟ Collapse all";
-    const n = blResult.toImport.length;
-    $("blImport").textContent = n ? `📥 Import baseline (${n}) →` : "📥 Import baseline →";
+    const n = blResult.toImport.length, k = blPicked(blResult).length;
+    $("blImport").textContent = !n ? "📥 Import baseline →" : blPickOn() ? `📥 Import selected (${k} of ${n}) →` : `📥 Import baseline (${n}) →`;
+    $("blImport").disabled = !!(n && blPickOn() && !k);
+    $("blImport").title = blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
+    // 34002: 🔄 Update tenant from baseline, SMB Basic only (Pjotr, 8 Dec)
+    { const on = blCat === "smb" && typeof BaselineUpdate !== "undefined";
+      const nU = on ? (blResult.counts.outdated || 0) : 0;   // the older versions; the preview finds the rest
+      $("blTenantUpdate").style.display = on ? "" : "none";
+      $("blTenantUpdate").textContent = nU ? `🔄 Update tenant from baseline (${nU})` : "🔄 Update tenant from baseline";
+      if (!on && buState) { buState = null; renderTenantUpdate(); } }
     // 33311: the E-Admins this tenant still needs, as their own import — only
     // where there is a gap, and never under a catalog that covers its own
     // break-glass (SMB Basic: toCreateEAdmins is empty there)
@@ -12140,7 +12261,7 @@ This is a directory write. Nothing else changes.`)) return;
     blCat = id;
     try { Baseline.setViewed(id); } catch {}
     blResult = Baseline.compare(policies, blCat, { byDefinition: isBaselineTenant() });
-    blFilter = blDefaultFilter(blResult, blCat); blCollapsed.clear(); blForeignOpen = false; renderBaseline();
+    blFilter = blDefaultFilter(blResult, blCat); blCollapsed.clear(); blPickOff.clear(); blForeignOpen = false; renderBaseline();
     if (blCat === "joey") blLiveEnsure();
   }
   $("blCatalog").addEventListener("click", (e) => {
@@ -12433,6 +12554,17 @@ This is a directory write. Nothing else changes.`)) return;
     if (blCollapsed.has(g)) blCollapsed.delete(g); else blCollapsed.add(g);
     renderBaseline();
   });
+  // 34102: the ticks for 📥 Import selected
+  $("blBody").addEventListener("change", (e) => {
+    const one = e.target.closest("[data-blpick]"), all = e.target.closest("[data-blpickall]");
+    if (!one && !all) return;
+    if (one) { if (one.checked) blPickOff.delete(one.dataset.blpick); else blPickOff.add(one.dataset.blpick); }
+    else {
+      const names = [...$("blBody").querySelectorAll("[data-blpick]")].map((x) => x.dataset.blpick);
+      names.forEach((nm) => (all.checked ? blPickOff.delete(nm) : blPickOff.add(nm)));
+    }
+    renderBaseline();
+  });
   $("blCollapseAll").addEventListener("click", () => {
     const shown = Baseline.personas(blResult, blFilter, blQuery);
     const allCollapsed = shown.length > 0 && shown.every((g) => blCollapsed.has(g));
@@ -12515,11 +12647,12 @@ This is a directory write. Nothing else changes.`)) return;
   $("blImport").addEventListener("click", async () => {
     const res = blResult;
     const n = res ? res.toImport.length : 0;
+    const picked = blPicked(res);
     const gapNote = () => `Baseline ${res.catalog.label} ${res.catalog.release}: ${n} ${n === 1 ? "policy is" : "policies are"} missing or outdated in this tenant`
       + (res.toImportShared && res.toImportShared.length ? `, plus ${res.toImportShared.length} shared E-Admins ${res.toImportShared.length === 1 ? "policy" : "policies"}${res.catalog.id === "limonit" ? " — not in this file unless your backup holds them: 🚨 Create E-Admins on the 🧬 Baseline screen brings them in from ENCA's own copy, without a ZIP" : ", added from ENCA's own copy (or ＋ Create below)"}` : "") + ". ";
     if (res && res.catalog.id === "smb") {
-      const only = new Set(res.toImport.map((r) => r.baseline.name));
-      if (await imSmbLoad({ only })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} in the gap are ticked. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
+      const only = new Set(picked.map((r) => r.baseline.name));
+      if (await imSmbLoad({ only })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} you ticked on 🧬 Baseline are ticked here${only.size < n ? ` (${n - only.size} left out)` : ""}. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
       return;
     }
     if (res && res.catalog.id === "joey" && typeof BaselineLive !== "undefined" && !isDemo) {
@@ -12535,7 +12668,7 @@ This is a directory write. Nothing else changes.`)) return;
         if (b && b.complete) {
           $("toolImport").click();
           $("imDesc").textContent = gapNote() + `Reading the repository at ${b.release}${b.commit ? ` (${String(b.commit).slice(0, 7)})` : ""}…`;
-          const only = new Set(res.toImport.map((r) => r.baseline.name));
+          const only = new Set(picked.map((r) => r.baseline.name));
           await imLoaded(b, `${b.label} ${b.release} — read from the repository${b.commit ? ` at ${String(b.commit).slice(0, 7)}` : ""}`, { only });
           // 32706: the shared E-Admins come with a Joey import, from ENCA's own copy
           await imEaAddBundled({ auto: true });
@@ -12553,6 +12686,136 @@ This is a directory write. Nothing else changes.`)) return;
         + "Select the baseline backup zip (or its extracted folder). Choose an assignment mode: deploy new policies onto this tenant's persona groups, "
         + "match & replace — an updated policy keeps the current one's assignment and its old version is switched Off — or switch baseline, which carries the members of the other baseline's groups across.";
     }
+  });
+
+  // ---------- 🔄 Update tenant from baseline (34002) ----------
+  // SMB Basic policies the tenant already runs, brought to the catalog IN
+  // PLACE (js/baselineUpdate.js). The button opens a PREVIEW: it reads the
+  // tenant and lists, per policy, every change the PATCH would make —
+  // nothing is written. The write is a second, explicit step under it: the
+  // ticked policies, a confirm box, then the button. 📥 Import stays the
+  // way to create what is missing.
+  const BU_WRITE = ["Policy.ReadWrite.ConditionalAccess", "Application.Read.All", "Group.ReadWrite.All"];
+  function renderTenantUpdate() {
+    const panel = $("blUpdatePanel");
+    if (!buState) { panel.style.display = "none"; panel.innerHTML = ""; return; }
+    panel.style.display = "";
+    const st = buState;
+    const head = (inner) => `<div class="list-card readme"><div class="fx-body">
+      <div style="display:flex;gap:16px;align-items:baseline;justify-content:space-between;flex-wrap:wrap">
+        <h4 style="margin:0">🔄 Update tenant from baseline</h4>
+        <button class="btn sm" id="buClose">Close</button>
+      </div>${inner}</div></div>`;
+    if (st.busy) { panel.innerHTML = head(`<p class="mini" style="margin:8px 0 0">⟳ Reading the tenant for the preview… nothing is written.</p>`); return; }
+    if (st.error) { panel.innerHTML = head(`<p class="mini" style="margin:8px 0 0;color:var(--off)">Could not build the preview: ${esc(st.error)}</p>`); return; }
+    const pv = st.pv;
+    if (st.ran) { panel.innerHTML = head(`<div id="buLedger" style="margin-top:8px"></div>`); return; }
+    const items = pv.items.filter((x) => !x.error), broken = pv.items.filter((x) => x.error);
+    const n = items.filter((x) => st.take.has(x.num)).length;
+    const STATE = { enabled: "On", disabled: "Off", enabledForReportingButNotEnforced: "Report-only" };
+    const chg = (c) => {
+      const body = c.added || c.removed
+        ? `${(c.added || []).length ? `<div class="mini bl-diffv">＋ ${esc(c.added.join(", "))}</div>` : ""}${(c.removed || []).length ? `<div class="mini bl-diffv" style="color:var(--off)">－ ${esc(c.removed.join(", "))}</div>` : ""}${!(c.added || []).length && !(c.removed || []).length ? `<div class="mini muted bl-diffv">now: ${esc(c.before)}</div><div class="mini bl-diffv">becomes: ${esc(c.after)}</div>` : ""}`
+        : `<div class="mini muted bl-diffv">now: ${esc(c.before)}</div><div class="mini bl-diffv">becomes: ${esc(c.after)}</div>`;
+      return `<li><b>${esc(c.section)}</b>${c.section === "Name" ? "" : ` <span class="mini muted">${esc(c.path)}</span>`}${body}</li>`;
+    };
+    const card = (x) => `<div class="list-card" style="margin:8px 0"><div class="fx-body">
+      <div class="bl-cardhead">
+        <span class="tag ${x.status === "outdated" ? "block" : ""}">${x.status === "outdated" ? "OLDER VERSION" : "DEFINITION DIFFERS"}</span>
+        <b>CA${String(x.num).padStart(3, "0")}</b> <span class="mini bl-cardname">${esc(x.name)}</span>
+        <span class="tag" title="The state is never changed by an update">${esc(STATE[x.state] || x.state)}, stays so</span>
+      </div>
+      ${x.to && x.to !== x.name ? `<p class="mini" style="margin:6px 0 0">becomes <b>${esc(x.to)}</b></p>` : ""}
+      <ul class="plist2" style="border:1px solid var(--border);border-radius:8px;margin:8px 0 0">${x.changes.map(chg).join("")}</ul>
+      ${x.keptInclude ? `<p class="mini muted" style="margin:6px 0 0">Its include is not the catalog's (a trial on a deployment group, or set by hand): it is kept as it is.</p>` : ""}
+      ${(x.warnings || []).map((w) => `<p class="mini muted" style="margin:4px 0 0">${esc(w)}</p>`).join("")}
+      <div class="bl-cardact"><label class="chk"><input type="checkbox" data-butake="${x.num}" ${st.take.has(x.num) ? "checked" : ""}> Update this policy</label></div>
+    </div></div>`;
+    panel.innerHTML = head(`
+      <p class="mini" style="margin:8px 0 0">${esc(pv.label)} ${esc(pv.release || "")} against the policies of <b>${esc(tenantName || "this tenant")}</b> as read now. Each policy below is brought to the catalog <b>in place</b>: same policy, same state, its own assignment kept, with the catalog's exclusions added and none taken away. <b>Nothing has been written.</b></p>
+      <p class="mini" style="margin:6px 0 0"><b>${items.length}</b> to update · <b>${pv.upToDate.length}</b> already as the catalog · <b>${pv.skipped.length}</b> left alone · <b>${pv.missing.length}</b> missing</p>
+      ${pv.toCreate.length ? `<p class="mini" style="margin:6px 0 0">Created first, because the update needs ${pv.toCreate.length === 1 ? "it" : "them"}: ${pv.toCreate.map((d) => `${esc(d.kind)} <b>${esc(d.name)}</b>`).join(", ")}.</p>` : ""}
+      ${pv.readErrors.length ? `<p class="mini" style="margin:6px 0 0;color:var(--report)">⚠ Not everything could be read: ${esc(pv.readErrors.join("; "))}. What could not be read is shown as "will be created"; the update itself looks again before it creates anything.</p>` : ""}
+      ${pv.skipped.length ? `<p class="mini muted" style="margin:6px 0 0">Left alone: ${pv.skipped.map((x) => `${esc(x.name)} (${esc(x.why)})`).join("; ")}.</p>` : ""}
+      ${pv.missing.length ? `<p class="mini muted" style="margin:6px 0 0">Missing here, and not created by an update: ${pv.missing.length}. <button class="btn sm" id="buImport">📥 Import the missing</button></p>` : ""}
+      ${items.length ? `<div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn sm" id="buAll">☑ Select all (${items.length})</button>
+        <button class="btn sm" id="buNone" ${st.take.size ? "" : "disabled"}>☐ Deselect all</button>
+        <span class="mini muted">${n} selected</span></div>` : `<p class="mini" style="margin:8px 0 0">✅ Every SMB Basic policy in this tenant already matches the catalog. Nothing to update.</p>`}`)
+      + items.map(card).join("")
+      + broken.map((x) => `<div class="list-card" style="margin:8px 0"><div class="fx-body"><b>CA${String(x.num).padStart(3, "0")}</b> <span class="mini">${esc(x.name)}</span><p class="mini" style="margin:6px 0 0;color:var(--off)">Cannot be updated: ${esc(x.error)}</p></div></div>`).join("")
+      + (items.length ? `<div class="list-card"><div class="fx-body">
+        <label class="chk" style="margin:0 0 10px"><input type="checkbox" id="buAck" ${st.ack ? "checked" : ""}> I have read the changes above. Update the <b>${n}</b> selected ${n === 1 ? "policy" : "policies"} in <b>${esc(tenantName || "this tenant")}</b> now.</label>
+        <button class="btn primary" id="buGo" ${n && st.ack ? "" : "disabled"}>✅ Update ${n} ${n === 1 ? "policy" : "policies"} in the tenant</button>
+        <span class="mini muted" style="margin-left:8px">${isDemo ? "demo: simulated, nothing is written" : "writes to Entra: a PATCH per policy, then a read-back"}</span>
+      </div></div>` : "");
+  }
+  async function buOpen() {
+    if (!blResult) return;
+    buState = { busy: true, take: new Set(), ack: false };
+    renderTenantUpdate();
+    try { $("blUpdatePanel").scrollIntoView({ block: "start", behavior: "smooth" }); } catch { /* jsdom */ }
+    try {
+      const pv = await BaselineUpdate.preview(blResult, { demo: isDemo });
+      if (!buState) return;
+      buState = { pv, take: new Set(pv.items.filter((x) => !x.error).map((x) => x.num)), ack: false };
+    } catch (e) {
+      console.error(e);
+      if (buState) buState = { error: e.message || String(e) };
+    }
+    renderTenantUpdate();
+  }
+  async function buGo() {
+    const st = buState;
+    if (!st || !st.pv || !st.ack || st.running) return;
+    const res = blResult;
+    const nums = st.pv.items.filter((x) => !x.error && st.take.has(x.num)).map((x) => x.num);
+    if (!nums.length) return;
+    const strength = st.pv.toCreate.some((d) => /strength/.test(d.kind));
+    const scopes = [...AUTH_CONFIG.scopes, ...BU_WRITE, ...(strength ? ["Policy.ReadWrite.AuthenticationMethod"] : [])];
+    if (!isDemo && !await preConsent(scopes)) return;
+    st.running = true; st.ran = true;
+    renderTenantUpdate();
+    const chosen = st.pv.items.filter((x) => nums.includes(x.num));
+    const L = RunLedger.create($("buLedger"), { unit: "steps", title: "Updating the tenant from the baseline", items: [
+      { label: "Groups, named locations and strengths the update needs", sub: st.pv.toCreate.length ? `${st.pv.toCreate.length} to create` : "found" },
+      ...chosen.map((x) => ({ label: x.to && x.to !== x.name ? `${x.name} → ${x.to}` : x.name, sub: "PATCH in place" })) ] });
+    let run;
+    if (isDemo) {
+      L.start(0); L.done(0, "simulated");
+      chosen.forEach((x, i) => { L.start(i + 1); L.done(i + 1, "simulated"); });
+      run = { results: chosen.map((x) => ({ num: x.num, name: x.name, to: x.to, ok: true, changed: true, sections: x.sections, readBack: true, warnings: [] })), log: { created: [], reused: [], warnings: [] } };
+    } else {
+      run = await BaselineUpdate.apply(st.pv, res, nums, { scopes,
+        hooks: { start: (i) => L.start(i), done: (i, n) => L.done(i, n), fail: (i, w) => L.fail(i, w), skip: (i, w) => L.skip(i, w), part: (i, n) => L.part(i, n), stopped: () => L.stopped } });
+    }
+    const md = BaselineUpdate.report({ tenantName, pv: st.pv, run });
+    L.finish({ report: () => showReport("🔄 Update tenant from baseline", `ENCA-Baseline-Update-${(tenantName || "tenant").replace(/[^\w.-]+/g, "-")}`, md) });
+    st.running = false;
+    const ok = run.results.filter((r) => r.ok && r.changed).length, bad = run.results.filter((r) => !r.ok).length;
+    toast(`<span>${ok}</span> ${ok === 1 ? "policy" : "policies"} updated in place${bad ? ` · ${bad} not` : ""} — the report has every one`);
+    if (!isDemo) {
+      try { await loadFromGraph(true); } catch (e) { console.warn("re-read after the update:", e); }
+      if ($("screen-baseline").classList.contains("active")) {
+        blResult = Baseline.compare(policies, blCat, { byDefinition: isBaselineTenant() });
+        renderBaseline();   // the ledger stays in its panel
+      }
+    }
+  }
+  $("blTenantUpdate").addEventListener("click", () => { if (buState && buState.running) return; if (buState) { buState = null; renderTenantUpdate(); return; } buOpen(); });
+  $("blUpdatePanel").addEventListener("click", (e) => {
+    const st = buState; if (!st) return;
+    if (e.target.id === "buClose") { if (!st.running) { buState = null; renderTenantUpdate(); } return; }
+    if (e.target.id === "buImport") { buState = null; renderTenantUpdate(); $("blImport").click(); return; }
+    if (e.target.id === "buAll") { st.pv.items.filter((x) => !x.error).forEach((x) => st.take.add(x.num)); renderTenantUpdate(); return; }
+    if (e.target.id === "buNone") { st.take.clear(); st.ack = false; renderTenantUpdate(); return; }
+    if (e.target.id === "buGo") { buGo(); }
+  });
+  $("blUpdatePanel").addEventListener("change", (e) => {
+    const st = buState; if (!st || !st.pv) return;
+    if (e.target.id === "buAck") { st.ack = e.target.checked; renderTenantUpdate(); return; }
+    const t = e.target.closest("[data-butake]");
+    if (t) { const n = +t.dataset.butake; if (t.checked) st.take.add(n); else st.take.delete(n); st.ack = false; renderTenantUpdate(); }
   });
 
   // ---------- 🛡 Security defaults → a baseline (32706) ----------
@@ -24304,7 +24567,7 @@ This is a directory write. Nothing else changes.`)) return;
   // page never waits for it.
   const DD_SEL = "id,userPrincipalName,displayName,userType,accountEnabled";
   const DD_PREFIX = "CAD-SEC-U-DG-";
-  let ddExOpen = new Set(); let ddModel = null, ddRaw = null, ddBusy = false, ddErr = null, ddGroup = "", ddList = "", ddReadiness = null, ddReadinessAt = null, ddRdBusy = false;
+  let ddExOpen = new Set(); let ddModel = null, ddRaw = null, ddBusy = false, ddErr = null, ddGroup = "", ddRegion = "", ddGaps = "missing", ddList = "", ddReadiness = null, ddReadinessAt = null, ddRdBusy = false;
   const ddProg = makeProgress("dd");
   const DD_HEAD_TEXT = '<p class="mini" style="margin:6px 0 0">The rollout as a picture: every enabled user in the tenant against the CAD-SEC-U-DG-* deploy groups — who is in which group and how, who is <b>left out</b> of every group, which policies reach each group and in what state, and how many members an <b>exclusion</b> takes back out again. Readiness per group is 🌊 Who is the wave\'s verdict, read on request. One page, exportable as HTML for people without ENCA. Nothing here writes.</p>';
 
@@ -24327,15 +24590,45 @@ This is a directory write. Nothing else changes.`)) return;
     b.disabled = ddRdBusy;
     b.textContent = ddRdBusy ? "🌊 Reading readiness…" : ddReadiness ? "🌊 Read readiness again" : "🌊 Read readiness";
   }
+  // The dashboard's OWN region list (0.6.0, 33602): DeployDash.DEFAULT_REGIONS
+  // until a CSV is imported, then that list, per tenant under
+  // `enca-ddregions:<tenantId>` — { file, at, rows }. Nothing else reads it,
+  // and it reads nothing of 🌍 Fill from regions (separate, no dependencies).
+  const ddRegKey = () => `enca-ddregions:${tenantId || "demo"}`;
+  function ddRegStored() { try { const v = JSON.parse(localStorage.getItem(ddRegKey()) || "null"); return v && Array.isArray(v.rows) && v.rows.length ? v : null; } catch (e) { return null; } }
+  const ddRegionList = () => { const v = ddRegStored(); return v ? v.rows : DeployDash.DEFAULT_REGIONS; };
+  function ddPaintRegions() {
+    const host = $("ddRegPanel"); if (!host || host.hidden) return;
+    const v = ddRegStored(), list = ddRegionList();
+    const src = v ? `Imported from <b>${esc(v.file || "a CSV")}</b> on ${esc(new Date(v.at).toLocaleString())} · ${fmtN(v.rows.length)} rows` : `The default list · ${fmtN(list.length)} rows — country codes and cities; import a CSV to replace it`;
+    host.innerHTML = `<section class="dd-panel"><div class="dd-panel-head"><div><h4>🗺 Regions</h4><p class="mini muted" style="margin:0">${src}. A deploy group joins a region by the country code in its name — CAD-SEC-U-DG-EXT-NL-Sittard is NL, city Sittard; a city row wins over its country. GLO, INT, EXT and the other framework groups are Core. This list is the dashboard's own, kept in this browser for this tenant.</p></div>
+      <div class="dd-ctrl"><button type="button" class="btn" data-ddreg="import">Import CSV</button><button type="button" class="btn" data-ddreg="export">Export CSV</button>${v ? '<button type="button" class="btn" data-ddreg="reset">Back to the default list</button>' : ""}<button type="button" class="btn" data-ddreg="close">Close</button></div></div>
+      ${DeployDash.regionListHtml(list)}
+      <p class="mini muted" style="margin:8px 0 0">The CSV is <code>region,code,city</code> (city may be empty) — or the <code>region,group,label,ticked,mode</code> file 🌍 Fill from regions takes, read for the country and city after USERS- in each group name; rows marked ticked=no or mode=ignore are skipped.</p></section>`;
+  }
+  const fmtN = (n) => Number(n || 0).toLocaleString("en-US");
+  function ddRegImport() {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".csv,text/csv,text/plain";
+    inp.addEventListener("change", async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      const res = DeployDash.parseRegionCsv(await f.text());
+      if (!res.rows.length) { toast(res.error ? esc(res.error) : `No region rows in ${esc(f.name)}${res.skipped ? ` — ${res.skipped} skipped` : ""}`); return; }
+      try { localStorage.setItem(ddRegKey(), JSON.stringify({ file: f.name, at: Date.now(), rows: res.rows })); } catch (e) { toast("Could not keep the list in this browser — storage is full or blocked"); return; }
+      toast(`Imported ${fmtN(res.rows.length)} region rows from ${esc(f.name)}${res.skipped ? ` · ${res.skipped} skipped` : ""}`);
+      ddRegion = ""; ddPaintRegions(); if (ddRaw) renderDeployDash();
+    });
+    inp.click();
+  }
   function ddRebuild() {
     if (!ddRaw) { ddModel = null; return; }
-    ddModel = DeployDash.build(Object.assign({}, ddRaw, { readiness: ddReadiness || new Map(), readinessAt: ddReadinessAt, tenant: tenantName }));
+    ddModel = DeployDash.build(Object.assign({}, ddRaw, { readiness: ddReadiness || new Map(), readinessAt: ddReadinessAt, tenant: tenantName, regions: ddRegionList() }));
   }
   function renderDeployDash() {
     ddRebuild();
     if (!ddModel) return;
     ddPaintButtons();
-    $("ddBody").innerHTML = DeployDash.html(ddModel, { app: true, group: ddGroup, list: ddList, exOpen: ddExOpen });
+    if (ddRegion && !(ddModel.regions || []).some((x) => x.name === ddRegion)) ddRegion = "";
+    $("ddBody").innerHTML = DeployDash.html(ddModel, { app: true, group: ddGroup, region: ddRegion, gaps: ddGaps, list: ddList, exOpen: ddExOpen });
     const strip = $("ddRead");
     if (strip) strip.innerHTML = ddRaw.times.map(([label, t]) => `<span>${esc(label)} · ${esc(new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span>`).join("") + (ddReadinessAt ? `<span>Readiness (🌊) · ${esc(new Date(ddReadinessAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span>` : "");
   }
@@ -24352,7 +24645,7 @@ This is a directory write. Nothing else changes.`)) return;
   }
   async function readDeployDash() {
     if (ddBusy) return;
-    ddBusy = true; ddErr = null; ddModel = null; ddReadiness = null; ddReadinessAt = null; ddList = ""; ddGroup = "";
+    ddBusy = true; ddErr = null; ddModel = null; ddReadiness = null; ddReadinessAt = null; ddList = ""; ddGroup = ""; ddRegion = "";
     ddProg.begin();
     const say = (m, note) => { if ($("screen-deploydash").classList.contains("active")) $("ddBody").innerHTML = ddProg.panel(m, note); };
     const times = [];
@@ -24553,7 +24846,20 @@ This is a directory write. Nothing else changes.`)) return;
   $("ddBody").addEventListener("click", async (e) => {
     const t = e.target;
     const run = t.closest("[data-ddrun]"); if (run) { $("ddBody").innerHTML = ddProg.panel("Reading the deployment…"); readDeployDash(); return; }
-    const chip = t.closest("[data-dd-chip]"); if (chip) { ddGroup = chip.dataset.ddChip || ""; renderDeployDash(); return; }
+    const chip = t.closest("[data-dd-chip]"); if (chip) { ddGroup = chip.dataset.ddChip || ""; ddRegion = ""; renderDeployDash(); return; }
+    const gk = t.closest("[data-dd-gaps]"); if (gk) { ddGaps = ["notlive", "via"].includes(gk.dataset.ddGaps) ? gk.dataset.ddGaps : "missing"; renderDeployDash(); return; }
+    const gc = t.closest("[data-dd-gapcopy]");
+    if (gc) { const txt = DeployDash.gapsText(ddModel, gc.dataset.ddGapcopy, ddRegion); try { await navigator.clipboard.writeText(txt); toast(`Copied — ${esc(txt.split("\n")[0])}`); } catch (err) { downloadText("ENCA-rollout-gaps", "txt", "text/plain", txt); toast("The clipboard is blocked here — saved as a text file instead"); } return; }
+    const gv = t.closest("[data-dd-gapcsv]"); if (gv) { downloadText(`ENCA-rollout-${{ notlive: "not-live", via: "via-country" }[gv.dataset.ddGapcsv] || "missing"}`, "csv", "text/csv", DeployDash.gapsCsv(ddModel, gv.dataset.ddGapcsv, ddRegion)); return; }
+    const jn = t.closest("[data-dd-jumpname]");
+    if (jn) {
+      const g = ddModel && ddModel.groups.find((r) => r.name === jn.dataset.ddJumpname); if (!g || !g.id) return;
+      if (ddGroup) { ddGroup = ""; renderDeployDash(); }
+      const row = $("ddBody").querySelector(`tr[data-dd-row="${CSS.escape(g.id)}"]`);
+      if (row) { row.scrollIntoView({ block: "center", behavior: "smooth" }); row.classList.add("dd-flash"); setTimeout(() => row.classList.remove("dd-flash"), 1600); }
+      return;
+    }
+    const reg = t.closest("[data-dd-region]"); if (reg) { const n = reg.dataset.ddRegion || ""; ddRegion = ddRegion === n ? "" : n; ddGroup = ""; renderDeployDash(); return; }
     const list = t.closest("[data-dd-list]"); if (list) { ddList = list.dataset.ddList || ""; renderDeployDash(); if (ddList) { const el = $("ddBody").querySelector(".dd-list"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
     const who = t.closest("[data-dd-who]"); if (who) { e.preventDefault(); $("woUser").value = who.dataset.ddWho; $("toolWhoIs").click(); runWhoIs(); return; }
     const wave = t.closest("[data-dd-wave]");
@@ -24571,7 +24877,7 @@ This is a directory write. Nothing else changes.`)) return;
     if (cgb) { const nm = cgb.dataset.ddCg; await openCaGroups(); if (cgRes && cgRes.rows.some((r) => r.name === nm)) cgOpenRow(nm); else { cgQuery = nm; $("cgSearch").value = nm; renderCaGroups(); } return; }
     const jump = t.closest("[data-dd-jump]");
     if (jump) {
-      if (ddGroup) { ddGroup = ""; renderDeployDash(); }
+      if (ddGroup || ddRegion) { ddGroup = ""; ddRegion = ""; renderDeployDash(); }
       const row = $("ddBody").querySelector(`tr[data-dd-row="${CSS.escape(jump.dataset.ddJump)}"]`);
       if (row) { row.scrollIntoView({ block: "center", behavior: "smooth" }); row.classList.add("dd-flash"); setTimeout(() => row.classList.remove("dd-flash"), 1600); }
       return;
@@ -24585,6 +24891,15 @@ This is a directory write. Nothing else changes.`)) return;
     }
   });
   $("toolDeployDash").addEventListener("click", () => openDeployDash());
+  $("ddRegions").addEventListener("click", () => { const h = $("ddRegPanel"); h.hidden = !h.hidden; if (h.hidden) h.innerHTML = ""; else ddPaintRegions(); });
+  $("ddRegPanel").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ddreg]"); if (!b) return;
+    const a = b.dataset.ddreg;
+    if (a === "import") ddRegImport();
+    else if (a === "export") downloadText("ENCA-deployment-regions", "csv", "text/csv", DeployDash.regionsCsv(ddRegionList()));
+    else if (a === "reset") { try { localStorage.removeItem(ddRegKey()); } catch (err) { /* nothing kept */ } ddRegion = ""; ddPaintRegions(); if (ddRaw) renderDeployDash(); toast("Back to the default region list"); }
+    else if (a === "close") { const h = $("ddRegPanel"); h.hidden = true; h.innerHTML = ""; }
+  });
   $("ddRefresh").addEventListener("click", () => { if (ddBusy) return; ddRaw = null; ddModel = null; if ($("screen-deploydash").classList.contains("active")) $("ddBody").innerHTML = ddProg.panel("Reading the deployment…"); readDeployDash(); });
 
   // ======================================================================
@@ -26861,6 +27176,8 @@ This is a directory write. Nothing else changes.`)) return;
   document.querySelector("#ptable tbody").addEventListener("click", (e) => {
     const fb = e.target.closest("[data-flowkey]");
     if (fb) { e.stopPropagation(); openPersonaFlow(+fb.dataset.flowkey); return; }
+    const bb = e.target.closest("[data-dgbackkey]");
+    if (bb) { e.stopPropagation(); dgbOpen(bb.dataset.dgbackkey); return; }
     const gr = e.target.closest(".grouprow");
     if (gr) {
       if (e.target.matches("[data-gsel]")) return; // handled by change event
@@ -26891,6 +27208,8 @@ This is a directory write. Nothing else changes.`)) return;
   $("cardsView").addEventListener("click", (e) => {
     const fb = e.target.closest("[data-flowkey]");
     if (fb) { e.stopPropagation(); openPersonaFlow(+fb.dataset.flowkey); return; }
+    const bb = e.target.closest("[data-dgbackkey]");
+    if (bb) { e.stopPropagation(); dgbOpen(bb.dataset.dgbackkey); return; }
     const gh = e.target.closest(".cardgroup"); // persona header: collapse/expand or group-select
     if (gh) {
       if (e.target.matches("[data-gsel]")) return; // handled by change event
