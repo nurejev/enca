@@ -325,7 +325,11 @@ const DgTrial = (() => {
     const url = URL_OF(policyId);
     const fresh = await G.gget(url);
     const rec = o.store.get(policyId);
-    const original = (rec && rec.original) || o.original || null;
+    // 34302 (Pjotr 17 Dec: "everything went to the joey groups, but we use
+    // different groups"): o.override is the include the person chose in the
+    // dialog — their own persona group — and wins over the saved record and
+    // the catalog, which both hold what the BASELINE ships.
+    const original = o.override || (rec && rec.original) || o.original || null;
     if (!original) throw new Error("no saved include for this policy in this browser, and none from the catalog — restore it by hand from the trial report or a backup; nothing was written");
     const now = includeOf(fresh);
     if (rec && rec.dgId && !onlyOn(now, rec.dgId) && !o.force) throw new Error(`the include changed since the trial (it is no longer ${rec.dg} alone) — nothing was written; tick “restore anyway” to put the saved include back over it`);
@@ -342,6 +346,19 @@ const DgTrial = (() => {
     const r = await G.ggetAll(`/groups/${id}/transitiveMembers/microsoft.graph.user?$select=id,displayName,userPrincipalName&$top=999`);
     return (r || []).map((x) => ({ id: x.id, displayName: x.displayName || "", userPrincipalName: x.userPrincipalName || "" }));
   }
+  // 34302: the tenant's own persona group for a deployment group — the
+  // CAB-SEC-U-Persona-* twin of CAD-SEC-U-DG-<CODE>. Only a suggestion: the
+  // dialog shows it, checks it exists and lets the person type another. No
+  // suggestion where the persona has no group of its own (Global is All
+  // users; service accounts and factory workers vary per tenant).
+  const OWN_PERSONA = { ADM: "CAB-SEC-U-Persona-Admins", INT: "CAB-SEC-U-Persona-Internals", EXT: "CAB-SEC-U-Persona-Externals",
+    GUESTADMINS: "CAB-SEC-U-Persona-GuestAdmins", DEVOPS: "CAB-SEC-U-Persona-DevOps", GUESTUSERS: "CAB-SEC-U-Persona-GuestUsers" };
+  function ownGroupFor(dgName) {
+    const m = /^CAD-SEC-U-DG-(.+)$/i.exec(String(dgName || "").replace(/\s*\(group\)$/i, "").trim());
+    return (m && OWN_PERSONA[m[1].toUpperCase()]) || null;
+  }
+  // The include that puts a policy on exactly one group: no users, no roles, no guests.
+  const ownInclude = (groupId) => ({ includeUsers: [], includeGroups: [groupId], includeRoles: [], includeGuestsOrExternalUsers: null });
   async function groupByName(G, name) {
     if (!name) return null;
     const hit = await G.ggetAll(`/groups?$filter=displayName eq '${String(name).replace(/'/g, "''")}'&$select=id,displayName`);
@@ -377,8 +394,8 @@ const DgTrial = (() => {
       L.push(`## ${r.name}`, "");
       L.push(`- **Action:** ${r.action === "back" ? "↩ Back to persona" : `🚀 Trial on ${r.dg || "the deployment group"}${r.label ? ` (${r.label})` : ""}`}`);
       L.push(`- **Result:** ${r.ok ? "done, read back" : `not done — ${r.error || "?"}`}`);
-      if (r.source) L.push(`- **Restored from:** ${r.source === "record" ? "the include saved in this browser at the trial" : "the catalog (no record in this browser)"}`);
-      if (r.original) L.push("- **Original include (restore this to undo):**", "", "```json", JSON.stringify(r.original, null, 2), "```");
+      if (r.source) L.push(`- **Restored from:** ${r.source === "own" ? `your persona group${r.ownName ? ` ${r.ownName}` : ""}, chosen in the dialog` : r.source === "record" ? "the include saved in this browser at the trial" : "the catalog (no record in this browser)"}`);
+      if (r.original) L.push(r.source === "own" ? "- **Include written:**" : "- **Original include (restore this to undo):**", "", "```json", JSON.stringify(r.original, null, 2), "```");
       L.push("");
     }
     L.push("Undo a trial: ↩ Back to persona on the policy card (Policies), or put the JSON above back as the policy's include (users / groups / directory roles / guests) by hand.");
@@ -386,5 +403,5 @@ const DgTrial = (() => {
   }
 
   return { RO, CF_ALL_USERS, CF_RULE, SMB_SD_RULE, DG_FALLBACK, catalogOf, dgLabel, rule, includeOf, trialInclude, sameInclude, onlyOn, usersWith, describe,
-    KEY, store, catalogSpec, bundleSpec, resolveSpec, preflight, trial, back, members, groupByName, readPreflight, report };
+    KEY, store, OWN_PERSONA, ownGroupFor, ownInclude, catalogSpec, bundleSpec, resolveSpec, preflight, trial, back, members, groupByName, readPreflight, report };
 })();

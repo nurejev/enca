@@ -2260,6 +2260,51 @@
       return hit && hit.id;
     },
   };
+  // ---------- 34302: put back on YOUR persona group ----------
+  // Pjotr, 17 Dec 2026, after ↩ Back to persona on Joey Verlinden policies:
+  // "everything went to the joey groups, but we use different groups". The
+  // saved record and the catalog both hold the include the BASELINE ships,
+  // so a Joey policy went back onto Joey's own groups. Both dialogs now ask
+  // where the policies go: the tenant's own persona group — the
+  // CAB-SEC-U-Persona-* twin of the deployment group, checked in the tenant,
+  // editable — or what the baseline ships. Nothing is written until one is
+  // chosen; the own group is chosen for you only when it exists here.
+  const dgtDgOf = (p) => (((p && p.users && p.users.inc) || []).map(dgtGroupName).find((n) => /^CAD-SEC-U-DG-/i.test(n))) || null;
+  async function dgtTargetResolve(t) {
+    t.id = null; t.err = null;
+    const n = String(t.name || "").trim();
+    if (!n) { t.err = "type the group's name"; return; }
+    if (isDemo) { t.id = `demo-${n}`; t.name = n; return; }
+    try {
+      const g = await DgTrial.groupByName(Graph, n);
+      if (g) { t.id = g.id; t.name = g.displayName || n; } else t.err = `${n} is not in this tenant`;
+    } catch (e) { t.err = e.message || String(e); }
+  }
+  async function dgtTargetInit(dgName) {
+    const t = { mode: null, name: DgTrial.ownGroupFor(dgName) || "", id: null, err: null, dg: dgName };
+    if (t.name) { await dgtTargetResolve(t); if (t.id) t.mode = "own"; }
+    return t;
+  }
+  const dgtTargetReady = (t) => !!t && (t.mode === "ship" || (t.mode === "own" && !!t.id));
+  const dgtOverride = (t) => (t && t.mode === "own" && t.id ? DgTrial.ownInclude(t.id) : null);
+  function dgtTargetHtml(t, shipText) {
+    if (!t) return "";
+    const st = t.id ? `<span style="color:var(--on)">✓ in this tenant</span>` : t.err ? `<span style="color:var(--off)">⚠ ${esc(t.err)}</span>` : "";
+    return `<h4 class="sd-h4">Put back on</h4>
+      <label class="chk" style="margin:0;align-items:flex-start"><input type="radio" name="dgtTgt" value="own" ${t.mode === "own" ? "checked" : ""}><span class="mini"><b>Your persona group</b> — the include becomes this one group (no users, roles or guests)${t.dg ? `, instead of ${esc(t.dg)}` : ""}</span></label>
+      <div class="mini" style="margin:4px 0 8px 24px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" class="txt" id="dgtOwnName" value="${esc(t.name || "")}" placeholder="Group name, e.g. CAB-SEC-U-Persona-Admins" style="min-width:280px"> <button class="btn sm" id="dgtOwnCheck">Check</button> ${st}</div>
+      <label class="chk" style="margin:0;align-items:flex-start"><input type="radio" name="dgtTgt" value="ship" ${t.mode === "ship" ? "checked" : ""}><span class="mini"><b>What the baseline ships</b> — ${shipText}</span></label>
+      ${t.mode ? "" : `<div class="sd-box warn mini" style="margin-top:8px">Choose where ${dgt && dgt.kind === "bulk" ? "these policies go" : "the policy goes"} back to. Nothing is written until you do.</div>`}`;
+  }
+  const dgtRepaint = () => { if (!dgt) return; if (dgt.kind === "bulk") dgbPaint(); else dgtPaint(); };
+  async function dgtOwnFromInput() {
+    if (!dgt || !dgt.target) return;
+    const el = $("dgtOwnName");
+    dgt.target.name = el ? el.value : dgt.target.name;
+    dgt.target.mode = "own";
+    await dgtTargetResolve(dgt.target);
+    dgtRepaint();
+  }
   async function dgtOpen(kind) {
     const p = policies.find((x) => x.id === detailPolicyId);
     if (!p || typeof DgTrial === "undefined") return;
@@ -2295,6 +2340,7 @@
           try { dgt.original = await DgTrial.resolveSpec(dgtCatalogSpec(p), dgtResolvers); dgt.source = "catalog"; }
           catch (e) { dgt.err = e.message || String(e); }
         }
+        dgt.target = await dgtTargetInit((dgt.rec && dgt.rec.dg) || dgtDgOf(p));
       }
     } catch (e) { dgt.err = e.message || String(e); }
     dgtPaint();
@@ -2322,8 +2368,12 @@
         <div class="sd-box ok mini">The include it has now — ${esc(DgTrial.describe(cur, nameOf))} — is saved in this browser BEFORE the write (and in the report, as JSON). <b>↩ Back to persona</b> on the policy card puts it back exactly and reads it back. Nothing is written if the include cannot be saved.</div>`;
       $("dgtGo").disabled = !(dgt.dg && dgt.dg.id);
     } else {
+      const ov = dgtOverride(dgt.target);
+      html += dgtTargetHtml(dgt.target, dgt.original ? `${esc(DgTrial.describe(dgt.original, nameOf))} (${dgt.source === "record" ? "saved in this browser" : "rebuilt from the catalog"})` : "not available here");
       html += `<h4 class="sd-h4">What changes</h4>`;
-      if (!dgt.original) html += `<div class="danger-note mini">${esc(dgt.err || "No saved include.")} Nothing can be restored from here: put the include back by hand (the trial report holds it as JSON) or import the policy again with ♻️ Match &amp; replace.</div>`;
+      if (ov) html += `<p class="mini" style="margin:0">Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → <b>${esc(dgt.target.name)}</b> only. Exclusions, conditions, controls and the state stay as they are.</p>`;
+      else if (dgt.target && dgt.target.mode !== "ship") html += `<p class="mini muted" style="margin:0">Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → the choice above.</p>`;
+      else if (!dgt.original) html += `<div class="danger-note mini">${esc(dgt.err || "No saved include.")} Nothing can be restored from here: put the include back by hand (the trial report holds it as JSON) or import the policy again with ♻️ Match &amp; replace.</div>`;
       else {
         html += `<p class="mini" style="margin:0">Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → <b>${esc(DgTrial.describe(dgt.original, nameOf))}</b>. Exclusions, conditions, controls and the state stay as they are.</p>
           <p class="mini muted" style="margin:4px 0 0">Source: ${dgt.source === "record" ? `the include saved in this browser at the trial${dgt.rec && dgt.rec.at ? ` (${esc(new Date(dgt.rec.at).toLocaleString())})` : ""}` : "<b>the catalog</b> — no include was saved in this browser for this policy, so the one the baseline ships is rebuilt by name in this tenant. Compare it with the policy you expect."}</p>`;
@@ -2333,7 +2383,7 @@
         <div class="sd-box warn mini">${p.raw.state === "enabled" ? "The policy is <b>On</b>: from the next sign-in it applies to the persona again — everybody the restored include reaches, not only the testers." : "The policy is not On: nothing changes for users until it is."}</div>
         <h4 class="sd-h4">If it goes wrong</h4>
         <div class="sd-box ok mini">The include is read back; a mismatch is reported and the saved record is kept. 🚀 Trial on deployment group moves it onto the testers again.</div>`;
-      $("dgtGo").disabled = !dgt.original || !!(dgt.rec && dgt.rec.dgId && !DgTrial.onlyOn(cur, dgt.rec.dgId) && !dgt.force);
+      $("dgtGo").disabled = !dgtTargetReady(dgt.target) || (!ov && !dgt.original) || !!(dgt.rec && dgt.rec.dgId && !DgTrial.onlyOn(cur, dgt.rec.dgId) && !dgt.force);
     }
     html += `<h4 class="sd-h4">Needs</h4><p class="mini" style="margin:0">Conditional Access Administrator or higher · consent for Policy.ReadWrite.ConditionalAccess, asked at the click.</p>`;
     $("dgtBody").innerHTML = html;
@@ -2356,10 +2406,9 @@
       try { it.original = await DgTrial.resolveSpec(dgtCatalogSpec(p), dgtResolvers); it.source = "catalog"; }
       catch (e) { it.err = e.message || String(e); }
     }
-    if (!it.original) it.on = false;
     return it;
   }
-  const dgbBlocked = (it) => !it.original || !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(DgTrial.includeOf(it.p.raw), it.rec.dgId) && !it.force);
+  const dgbBlocked = (it) => (!dgtOverride(dgt && dgt.target) && !it.original) || !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(DgTrial.includeOf(it.p.raw), it.rec.dgId) && !it.force);
   async function dgbOpen(key) {
     if (typeof DgTrial === "undefined") return;
     const ps = policies.filter((p) => String(Render.caGroup(p.name).key) === String(key) && dgtOnTrial(p))
@@ -2375,24 +2424,33 @@
     $("dgtModal").classList.add("open");
     const mine = dgt;
     for (const p of ps) { const it = await dgbResolve(p); if (dgt !== mine) return; mine.items.push(it); }
+    const dgs = mine.items.map((it) => dgtDgOf(it.p)).filter(Boolean);
+    const dgName = dgs.sort((a, b) => dgs.filter((x) => x === b).length - dgs.filter((x) => x === a).length)[0] || null;
+    const t = await dgtTargetInit(dgName);
+    if (dgt !== mine) return;
+    mine.target = t;
     mine.reading = false;
     dgbPaint();
   }
   function dgbPaint() {
     if (!dgt || dgt.kind !== "bulk") return;
-    const items = dgt.items, picked = items.filter((it) => it.on && !dgbBlocked(it));
+    const items = dgt.items, picked = dgtTargetReady(dgt.target) ? items.filter((it) => it.on && !dgbBlocked(it)) : [];
+    const ov = dgtOverride(dgt.target), ship = dgt.target && dgt.target.mode === "ship";
     const nOn = picked.filter((it) => it.p.raw && it.p.raw.state === "enabled").length;
     let html = `<p class="mini muted" style="margin:0 0 10px">Tenant: <b>${esc(tenantName || "")}</b> · ${items.length} ${items.length === 1 ? "policy" : "policies"} of ${esc(dgt.label)} on a deployment group${isDemo ? " · demo — simulated" : ""}</p>
-      <h4 class="sd-h4">What changes</h4>
-      <p class="mini" style="margin:0 0 6px">Each ticked policy gets its own include back. Exclusions, conditions, controls and the <b>state</b> stay as they are — a Report-only policy stays Report-only.</p>
+      ${dgtTargetHtml(dgt.target, "the include each policy shipped with, listed per policy below (for Joey Verlinden's baseline: his own groups and roles, not yours)")}
+      <h4 class="sd-h4">Policies</h4>
+      <p class="mini" style="margin:0 0 6px">Each ticked policy is put back on the choice above. Exclusions, conditions, controls and the <b>state</b> stay as they are — a Report-only policy stays Report-only.</p>
       <ul style="list-style:none;margin:0;padding:0">`;
     items.forEach((it, i) => {
       const p = it.p, nameOf = dgtNameOf(p), cur = DgTrial.includeOf(p.raw);
       const changed = !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(cur, it.rec.dgId));
       html += `<li class="mini" style="margin:6px 0;padding:6px 8px;border:1px solid var(--border);border-radius:6px">
-        <label class="chk" style="margin:0;align-items:flex-start"><input type="checkbox" data-dgb="${i}" ${it.on && it.original ? "checked" : ""} ${it.original ? "" : "disabled"}>
+        <label class="chk" style="margin:0;align-items:flex-start"><input type="checkbox" data-dgb="${i}" ${it.on && (ov || it.original) ? "checked" : ""} ${ov || it.original ? "" : "disabled"}>
         <span><b>${esc(p.name)}</b> <span class="muted">· ${esc(STATE_WORD_UI[p.raw && p.raw.state] || (p.raw && p.raw.state) || "")}</span><br>`;
-      if (!it.original) html += `<span style="color:var(--off)">${esc(it.err || "No saved include.")} Restore this one by hand or with ♻️ Match &amp; replace.</span>`;
+      if (ov) html += `Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → <b>${esc(dgt.target.name)}</b>`;
+      else if (!ship) html += `Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → the choice above`;
+      else if (!it.original) html += `<span style="color:var(--off)">${esc(it.err || "No saved include.")} Put this one on your persona group instead, or restore it by hand.</span>`;
       else html += `Include: <b>${esc(DgTrial.describe(cur, nameOf))}</b> → <b>${esc(DgTrial.describe(it.original, nameOf))}</b><br><span class="muted">From ${it.source === "record" ? `the include saved in this browser${it.rec && it.rec.at ? ` (${esc(new Date(it.rec.at).toLocaleString())})` : ""}` : "<b>the catalog</b>, rebuilt by name in this tenant — compare it before you run"}</span>`;
       html += `</span></label>`;
       if (it.original && changed) html += `<label class="chk" style="margin:4px 0 0 24px;align-items:flex-start"><input type="checkbox" data-dgbforce="${i}" ${it.force ? "checked" : ""}><span>The include changed since the trial (no longer ${esc(it.rec.dg)} alone). Restore the saved include anyway.</span></label>`;
@@ -2409,6 +2467,8 @@
     $("dgtGo").disabled = !picked.length;
   }
   async function dgbRun() {
+    if (!dgtTargetReady(dgt.target)) return;
+    const ov = dgtOverride(dgt.target), ownName = ov ? dgt.target.name : null;
     const run = dgt.items.filter((it) => it.on && !dgbBlocked(it));
     if (!run.length) return;
     if (!isDemo && !await preConsent([...AUTH_CONFIG.scopes, ...DGT_WRITE])) return;
@@ -2419,10 +2479,10 @@
     for (let i = 0; i < run.length; i++) {
       const it = run[i];
       L.start(i);
-      const row = { name: it.p.name, action: "back", source: it.source, original: it.original };
+      const row = { name: it.p.name, action: "back", source: ov ? "own" : it.source, ownName, original: ov || it.original };
       try {
         if (isDemo) await new Promise((r) => setTimeout(r, 80));
-        else { const r = await DgTrial.back(Graph, it.p.id, { store: dgtStore(), original: it.source === "catalog" ? it.original : null, source: it.source, force: it.force }); row.source = r.source; }
+        else { const r = await DgTrial.back(Graph, it.p.id, { store: dgtStore(), override: ov, original: it.source === "catalog" ? it.original : null, source: it.source, force: it.force }); if (!ov) row.source = r.source; }
         row.ok = true;
         L.done(i, "persona include restored, read back");
       } catch (e) { row.ok = false; row.error = e.message || String(e); L.fail(i, row.error); }
@@ -2437,8 +2497,12 @@
   }
   const STATE_WORD_UI = { enabled: "On", enabledForReportingButNotEnforced: "Report-only", disabled: "Off" };
   $("dgtCancel").addEventListener("click", () => { $("dgtModal").classList.remove("open"); dgt = null; });
+  $("dgtBody").addEventListener("click", (e) => { if (e.target.closest("#dgtOwnCheck")) { e.preventDefault(); dgtOwnFromInput(); } });
+  $("dgtBody").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "dgtOwnName") { e.preventDefault(); dgtOwnFromInput(); } });
   $("dgtBody").addEventListener("change", (e) => {
     if (!dgt) return;
+    if (e.target.name === "dgtTgt" && dgt.target) { dgt.target.mode = e.target.value; dgtRepaint(); return; }
+    if (e.target.id === "dgtOwnName") { dgtOwnFromInput(); return; }
     if (dgt.kind === "bulk") {
       const a = e.target.dataset.dgb, b = e.target.dataset.dgbforce;
       if (a != null && dgt.items[+a]) { dgt.items[+a].on = e.target.checked; dgbPaint(); }
@@ -2457,13 +2521,14 @@
     L.start(0);
     const row = { name: p.name, action: kind, dg: dgt.rule.dg, label: dgt.rule.label };
     try {
-      if (isDemo) { await new Promise((r) => setTimeout(r, 120)); row.ok = true; row.original = kind === "trial" ? DgTrial.includeOf(p.raw) : dgt.original; row.source = kind === "back" ? dgt.source : null; }
+      if (isDemo) { await new Promise((r) => setTimeout(r, 120)); row.ok = true; row.original = kind === "trial" ? DgTrial.includeOf(p.raw) : (dgtOverride(dgt.target) || dgt.original); row.source = kind === "back" ? (dgtOverride(dgt.target) ? "own" : dgt.source) : null; row.ownName = kind === "back" && dgtOverride(dgt.target) ? dgt.target.name : null; }
       else if (kind === "trial") {
         const r = await DgTrial.trial(Graph, p.id, { store: dgtStore(), dgId: dgt.dg.id, dgName: dgt.dg.name, catalogId: dgtCatalogId() });
         row.ok = true; row.original = r.record.original;
       } else {
-        const r = await DgTrial.back(Graph, p.id, { store: dgtStore(), original: dgt.source === "catalog" ? dgt.original : null, source: dgt.source, force: dgt.force });
-        row.ok = true; row.source = r.source; row.original = dgt.original;
+        const ov = dgtOverride(dgt.target);
+        const r = await DgTrial.back(Graph, p.id, { store: dgtStore(), override: ov, original: dgt.source === "catalog" ? dgt.original : null, source: dgt.source, force: dgt.force });
+        row.ok = true; row.source = ov ? "own" : r.source; row.ownName = ov ? dgt.target.name : null; row.original = ov || dgt.original;
       }
       L.done(0, kind === "trial" ? `on ${dgt.rule.dg}, read back` : "persona include restored, read back");
     } catch (e) {
