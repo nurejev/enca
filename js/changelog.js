@@ -19,6 +19,13 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 344, date: "2026-12-17", title: "Create a missing persona group from CA groups",
+    items: [
+      { kind: "fixed", tool: "Conditional Access groups", text: "A missing persona group stays under Missing with ＋ Create when an old group stands in for it (CAB-SEC-U-Persona-Internals while APP_Microsoft365_E5 is in the tenant). The old group's row says to create the new one and move the policies with 🎯 Assign." },
+      { kind: "fixed", tool: "Policies", text: "👥 Assign groups or roles: the persona chips no longer fail with Cannot read properties of undefined, and the Create buttons next to the template dropdown and the custom name stay visible." }
+    ],
+  },
+  {
     build: 343, date: "2026-12-17", release: "2.0.21",
     title: "ENCA 2.0.21 — ↩ Back to persona puts the policies on your own persona group",
     items: [
