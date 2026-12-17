@@ -234,16 +234,18 @@ test('baseline switch cleanup: a shared group is no leftover of the old baseline
 // CAB-SEC-U-Persona-Internals; everything else of his stays as he ships it ----
 const INT = 'CAB-SEC-U-Persona-Internals', E5 = 'APP_Microsoft365_E5';
 
-test('e12 check: the legacy APP_Microsoft365_E5 stands in for CAB-SEC-U-Persona-Internals — not reported missing, not offered for create', async () => {
+test('e12 check (34402): the legacy APP_Microsoft365_E5 stands in for CAB-SEC-U-Persona-Internals — the new name stays a missing, creatable row', async () => {
   const w = world();
   const res = await w.C.scan(POLICIES, { scope: 'all' });
   const r = byName(res);
-  assert.equal(r[INT], undefined, 'the new name is not a missing row while the old group does the job');
-  assert.ok(!w.C.creatable(res).some((x) => x.name === INT));
+  assert.equal(r[INT].status, 'missing', 'Pjotr 17 Dec: the new group is offered for create, not hidden behind the old one');
+  assert.equal(r[INT].standIn, E5);
+  assert.match(r[INT].drift, /stands in for it today — ＋ Create it here, then move the policies to it with 🎯 Assign/);
+  assert.ok(w.C.creatable(res).some((x) => x.name === INT));
   assert.equal(r[E5].status, 'present');
   assert.equal(r[E5].basis, 'legacy');
   assert.equal(r[E5].legacyFor, INT);
-  assert.match(r[E5].drift, /⑦ Migrate renames it/);
+  assert.match(r[E5].drift, /＋ Create that group[\s\S]*⑦ Migrate renames this one/);
   assert.equal(r[JOEY_BG].status, 'present');
   assert.notEqual(r[JOEY_BG].basis, 'legacy', "Joey's break-glass group is NOT legacy — kept as he ships it");
   assert.equal(r['CA-ServiceAccounts'].status, 'missing', 'his service-accounts group stays expected under his name');

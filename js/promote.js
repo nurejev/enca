@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 408,
+      ws: "ca",
+      title: "👥 CA groups: create a missing persona group when an old name stands in; Assign dialog persona chip and Create button fixed",
+      tools: ["Conditional Access groups", "Policies"],
+      builds: [34402],
+      risk: "low",
+      what: "js/cagroups.js scan, e12 legacy pass: the missing target row is kept (standIn, drift naming ＋ Create and 🎯 Assign) instead of spliced away; legacy row drift says create or ⑦ Migrate. js/app.js Assign: data-as-persona chip attribute, flex layout for the two Create rows, Next hint. Test in tools/cagroups-shared.test.cjs.",
+      why: "Pjotr, 17 Dec 2026, cwe tenant: CAB-SEC-U-Persona-Internals is missing and CA200 to CA210 include APP_Microsoft365_E5; CA groups is where a user looks to create a group. In Assign the persona chip failed and Create was out of sight. Risk low: a row is shown, nothing is written without ＋ Create.",
+      test: [
+        "Beta, cwe tenant, 👥 Conditional Access groups → ① Check → Missing: CAB-SEC-U-Persona-Internals is listed with ＋ Create and says APP_Microsoft365_E5 stands in for it; ＋ Create makes the dynamic group.",
+        "Same tenant: the APP_Microsoft365_E5 row says to create the new group and move the policies with 🎯 Assign, or ⑦ Migrate.",
+        "Beta, any tenant, 🗂 Policies → Internals header → 👥 Assign groups or roles → Set INCLUDE groups (replace) → Next: the Internals persona chip adds the group without an error; the Create button next to the template dropdown is visible and creates the picked group.",
+        "node tools/cagroups-shared.test.cjs and the whole suite pass.",
+      ],
+    },
+    {
       n: 368,
       ws: "pim",
       title: "🗺 Regions as lists of countries — usageLocation for users, the Autopilot group tag for devices, the baseline tenant's five regions (framework 5.1, T48 1.2.0)",
