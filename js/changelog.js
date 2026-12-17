@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34302, date: "2026-12-17", title: "↩ Back to persona puts the policies on your own persona group",
+    items: [
+      { kind: "fixed", tool: "Policies", text: "↩ Back to persona put a baseline's policies back on the groups that baseline ships (for Joey Verlinden: his groups and roles), not on the groups the tenant uses. Both dialogs now start with Put back on: your persona group, filled in from the deployment group (CAD-SEC-U-DG-ADM → CAB-SEC-U-Persona-Admins and so on), checked in the tenant and editable; or what the baseline ships. Nothing is written until one is chosen, and the report names the group." },
+    ],
+  },
+  {
     build: 34301, date: "2026-12-16", title: "Production is build 342 (v2.0.20)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 341, ENCA v2.0.19 (🧩 custom policies CUS, beta 34103), and build 342, ENCA v2.0.20: ↩ Back to persona for a whole persona (beta 34104), 📊 Deployment dashboard by region and what's missing (beta 33602–33606), 🔄 Update tenant from baseline (beta 34002, 34102) and the 🧬 Baseline ticks with 📥 Import selected (beta 34102). This channel moves to cycle 343 (v2.0.21-beta.N)." }
