@@ -11662,7 +11662,7 @@ This is a directory write. Nothing else changes.`)) return;
       // the target list is marked so it is obvious it is covered.
       const personaChips = Assign.personasWithGroup().map(p => {
         const on = asGroups.some(g => g.name === p.group && g.checked);
-        return `<button class="btn sm persona-chip ${on ? "on" : ""}" data-asPersona="${esc(p.group)}" title="${esc(p.group)}${p.example ? " — the baseline ships this name as an EXAMPLE include group; your tenant probably uses its own" : ""}">${esc(p.label)}${p.example ? " (example)" : ""}${on ? " ✓" : ""}</button>`;
+        return `<button class="btn sm persona-chip ${on ? "on" : ""}" data-as-persona="${esc(p.group)}" title="${esc(p.group)}${p.example ? " — the baseline ships this name as an EXAMPLE include group; your tenant probably uses its own" : ""}">${esc(p.label)}${p.example ? " (example)" : ""}${on ? " ✓" : ""}</button>`;
       }).join("");
       b.innerHTML = `<h4 class="mini" style="margin-bottom:8px">BY PERSONA</h4>
         <p class="mini muted" style="margin-bottom:6px">Add the group for a persona — created from its baseline template if it is missing.</p>
@@ -11679,12 +11679,12 @@ This is a directory write. Nothing else changes.`)) return;
           : ""}</div>
         <h4 class="mini" style="margin:16px 0 6px">CREATE MISSING GROUP (from baseline templates)</h4>
         <div style="display:flex;gap:8px">
-          <select id="asTpl" class="btn" style="flex:1;cursor:pointer">${tpls.map((t, i) => `<option value="${i}">${assignEsc(t.displayName)}${t.dynamic ? " (dynamic)" : ""}</option>`).join("")}</select>
-          <button class="btn primary" id="asTplCreate" ${tpls.length ? "" : "disabled"}>Create</button>
+          <select id="asTpl" class="btn" style="flex:1 1 0;min-width:0;cursor:pointer">${tpls.map((t, i) => `<option value="${i}">${assignEsc(t.displayName)}${t.dynamic ? " (dynamic)" : ""}</option>`).join("")}</select>
+          <button class="btn primary" id="asTplCreate" style="flex:none" ${tpls.length ? "" : "disabled"}>Create</button>
         </div>
         <div style="display:flex;gap:8px;margin-top:8px">
-          <input id="asNewName" class="btn" style="flex:1;cursor:text" placeholder="…or create a custom group by name (e.g. CAD-SEC-U-DG-CUSTOM)">
-          <button class="btn primary" id="asNewCreate">Create</button>
+          <input id="asNewName" class="btn" style="flex:1 1 0;min-width:0;cursor:text" placeholder="…or create a custom group by name (e.g. CAD-SEC-U-DG-CUSTOM)">
+          <button class="btn primary" id="asNewCreate" style="flex:none">Create</button>
         </div>
         <p class="mini" style="margin-top:10px">Groups are created directly via Graph as plain <b>security groups</b>. <b>Group nesting is not disabled</b> — <code>disableNesting</code> is not generally available yet, so it is off by default everywhere and offered as a tick in ② Create; a restricted administrative unit is the protection that works today. No other group can be made a member,
           so nobody widens a policy's scope by nesting a group inside one. They are <b>not</b> role-assignable: that flag was only ever used to keep membership away from
@@ -11866,7 +11866,11 @@ This is a directory write. Nothing else changes.`)) return;
       }
       renderAssign(); return;
     }
-    const pc = e.target.closest("[data-asPersona]");
+    // 34402 (Pjotr 17 Dec, cwe: Persona group failed: Cannot read properties
+    // of undefined (reading 'replace')): the chip carried data-asPersona, which
+    // HTML lowercases to data-aspersona — dataset.asPersona was undefined, so
+    // every persona chip failed before it read or created anything.
+    const pc = e.target.closest("[data-as-persona]");
     if (pc) {
       const name = pc.dataset.asPersona;
       // already in the list? just tick it, no Graph call
@@ -11958,7 +11962,14 @@ This is a directory write. Nothing else changes.`)) return;
           if (bad.length) { toast(`<span>${esc(bad[0])}</span> is not a tenant ID — these must be directory GUIDs`); return; }
           if (!ids.length) { toast("Add at least one <span>tenant ID</span>, or choose all external tenants"); return; }
         }
-      } else if (!asGroups.some(g => g.checked)) { toast("Select at least one group"); return; }
+      } else if (!asGroups.some(g => g.checked)) {
+        // Picking a template in the dropdown does not create it on its own (Pjotr 17 Dec:
+        // "its selected to create missing group, but doesn't do anything"): say which button does.
+        toast($("asTpl") && $("asTpl").value !== ""
+          ? "Select at least one group — to make the template group, press <span>Create</span> next to the dropdown first"
+          : "Select at least one group");
+        return;
+      }
       asStep = 2; renderAssign();
     } else if (asStep === 2) {
       const wideBox = $("asWideOk");

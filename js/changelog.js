@@ -29,6 +29,19 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34402, date: "2026-12-17", title: "Create a missing persona group from CA groups",
+    items: [
+      { kind: "fixed", tool: "Conditional Access groups", text: "A missing persona group stays under Missing with ＋ Create when an old group stands in for it (CAB-SEC-U-Persona-Internals while APP_Microsoft365_E5 is in the tenant). The old group's row says to create the new one and move the policies with 🎯 Assign." },
+      { kind: "fixed", tool: "Policies", text: "👥 Assign groups or roles: the persona chips no longer fail with Cannot read properties of undefined, and the Create buttons next to the template dropdown and the custom name stay visible." }
+    ],
+  },
+  {
+    build: 34401, date: "2026-12-17", title: "Production is build 343 (v2.0.21)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 343, ENCA v2.0.21: ↩ Back to persona puts the policies on your own persona group (beta 34302). This channel moves to cycle 344 (v2.0.22-beta.N)." }
+    ],
+  },
+  {
     build: 34302, date: "2026-12-17", title: "↩ Back to persona puts the policies on your own persona group",
     items: [
       { kind: "fixed", tool: "Policies", text: "↩ Back to persona put a baseline's policies back on the groups that baseline ships (for Joey Verlinden: his groups and roles), not on the groups the tenant uses. Both dialogs now start with Put back on: your persona group, filled in from the deployment group (CAD-SEC-U-DG-ADM → CAB-SEC-U-Persona-Admins and so on), checked in the tenant and editable; or what the baseline ships. Nothing is written until one is chosen, and the report names the group." },

@@ -108,7 +108,7 @@
 // the app computed v1.0.251-beta.12. Only `productionBuild` stays by hand,
 // because the app genuinely cannot know what the other channel is running.
 const PROMOTE = {
-  productionBuild: "v2.0.20",
+  productionBuild: "v2.0.21",
 
   // Named batches — see `group` in the header. Empty is fine: a group exists
   // only while two or more queued items share its id, and it is deleted when
@@ -182,21 +182,19 @@ const PROMOTE = {
 
   items: [
     {
-      n: 407,
+      n: 408,
       ws: "ca",
-      title: "↩ Back to persona — put back on your own persona group (editable), not the groups the baseline ships",
-      tools: ["Policies"],
-      builds: [34302],
-      risk: "medium",
-      what: "js/dgtrial.js: OWN_PERSONA and ownGroupFor (CAD-SEC-U-DG-ADM → CAB-SEC-U-Persona-Admins and the like; none for GLO, SA, FW), ownInclude(groupId), back() takes opts.override over the record and the catalog, report says your persona group. js/app.js: dgtTargetInit / dgtTargetResolve / dgtTargetHtml — a Put back on block in the card dialog and the persona-header dialog: your persona group (prefilled, Check, typed) or what the baseline ships; Go disabled until one is chosen; dgbRun and the card's Go pass the override. Test in tools/dgtrial.test.cjs.",
-      why: "Pjotr, 17 Dec 2026, after ↩ Back to persona on Joey Verlinden policies in production: everything went to the joey groups, but we use different groups. He chose on the card: our persona group, editable. Medium: it writes the include of Conditional Access policies; the target is shown and checked in the tenant before anything is written, and the state is never touched.",
+      title: "👥 CA groups: create a missing persona group when an old name stands in; Assign dialog persona chip and Create button fixed",
+      tools: ["Conditional Access groups", "Policies"],
+      builds: [34402],
+      risk: "low",
+      what: "js/cagroups.js scan, e12 legacy pass: the missing target row is kept (standIn, drift naming ＋ Create and 🎯 Assign) instead of spliced away; legacy row drift says create or ⑦ Migrate. js/app.js Assign: data-as-persona chip attribute, flex layout for the two Create rows, Next hint. Test in tools/cagroups-shared.test.cjs.",
+      why: "Pjotr, 17 Dec 2026, cwe tenant: CAB-SEC-U-Persona-Internals is missing and CA200 to CA210 include APP_Microsoft365_E5; CA groups is where a user looks to create a group. In Assign the persona chip failed and Create was out of sight. Risk low: a row is shown, nothing is written without ＋ Create.",
       test: [
-        "Test tenant: 📥 Import Joey Verlinden in 🚀 Deployment groups mode, Report-only. 🗂 Policies → Admins header → ↩ Back to persona (n): Put back on shows Your persona group CAB-SEC-U-Persona-Admins with ✓ in this tenant, selected; each row reads CAD-SEC-U-DG-ADM → CAB-SEC-U-Persona-Admins.",
-        "Run: every policy's include is CAB-SEC-U-Persona-Admins alone (no Joey roles), exclusions and Report-only unchanged; the report says your persona group CAB-SEC-U-Persona-Admins, chosen in the dialog.",
-        "Global header (CAD-SEC-U-DG-GLO): no suggestion, nothing selected, the button is disabled with Choose where these policies go back to; type a group name and Check: ✗ for a name not in the tenant, ✓ for one that is.",
-        "Pick What the baseline ships: the rows show Joey's include as before and the run restores it.",
-        "A policy card's ↩ Back to persona shows the same Put back on block and writes the chosen group.",
-        "node --test tools/*.test.cjs — all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+        "Beta, cwe tenant, 👥 Conditional Access groups → ① Check → Missing: CAB-SEC-U-Persona-Internals is listed with ＋ Create and says APP_Microsoft365_E5 stands in for it; ＋ Create makes the dynamic group.",
+        "Same tenant: the APP_Microsoft365_E5 row says to create the new group and move the policies with 🎯 Assign, or ⑦ Migrate.",
+        "Beta, any tenant, 🗂 Policies → Internals header → 👥 Assign groups or roles → Set INCLUDE groups (replace) → Next: the Internals persona chip adds the group without an error; the Create button next to the template dropdown is visible and creates the picked group.",
+        "node tools/cagroups-shared.test.cjs and the whole suite pass.",
       ],
     },
     {
