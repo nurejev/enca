@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34403, date: "2026-12-18", title: "SMB Basic 1.0.12: break-glass sessions end after 3 hours",
+    items: [
+      { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.12 adds CA902 for the break-glass accounts, as CA1105 does for the E-Admins in the Limon-IT baseline: a session of CAB-SEC-U-BreakGlass ends after 3 hours and is never kept in the browser. Session controls only, so it blocks nothing. It has its own exclusion group, CAB-SEC-U-SMB-CA902-Exclusion, and lands Report-only like the rest of the import." },
+    ],
+  },
+  {
     build: 34402, date: "2026-12-17", title: "Create a missing persona group from CA groups",
     items: [
       { kind: "fixed", tool: "Conditional Access groups", text: "A missing persona group stays under Missing with ＋ Create when an old group stands in for it (CAB-SEC-U-Persona-Internals while APP_Microsoft365_E5 is in the tenant). The old group's row says to create the new one and move the policies with 🎯 Assign." },

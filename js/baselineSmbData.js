@@ -23,8 +23,8 @@
 //   * an exclusion group per policy and a restricted unit per section; the
 //     break-glass unit also holds the break-glass ACCOUNTS (T20 places them);
 //   * break-glass sign-in alert: left for later;
-//   * no E-Admins and no deploy groups — CA004, CA101, CA102, CA103 and
-//     CA901 cover the admins and the emergency accounts.
+//   * no E-Admins and no deploy groups — CA004, CA101, CA102, CA103,
+//     CA901 and CA902 (1.0.12) cover the admins and the emergency accounts.
 //
 // NAMING. The mockup showed SMB001…SMB901. Every ENCA tool identifies a
 // policy by the CA number in its name (/CA(\d{3,4})/ — compare, import,
@@ -40,7 +40,8 @@
 //                      exception; CA104 withdrawn)
 //   CN    CA201–CA205  Global Secure Access, per platform (as CA215–CA218),
 //                      and the unknown platforms (1.0.3)
-//   BG    CA901        the break-glass accounts themselves
+//   BG    CA901–CA902  the break-glass accounts themselves (1.0.12: CA902,
+//                      3-hour sessions, never persistent)
 // Exclusion groups: CAB-SEC-U-SMB-CAnnn-Exclusion, one per policy.
 // Restricted units: CA-RMAU-SMB-BASE / -ADM / -CN, and the shared
 // CA-RMAU-BreakGlass (also Joey Verlinden's name for it).
@@ -187,10 +188,14 @@ const BASELINE_SMB = (() => {
     // klant Entra P2 heeft. user risk en signin risk. medium and high"):
     // CA011 and CA012, Entra ID Protection — imported only where the tenant
     // holds Entra ID P2
-    11: "1.0.11", 12: "1.0.11" };
+    11: "1.0.11", 12: "1.0.11",
+    // 1.0.12 (Pjotr 18 Dec: "smb baseline 1 new policies in ca9xx.
+    // CA1105-SESSION-E-Admins-ASR-AllApps-SIF3h-NeverPersistent-v3.0"): the
+    // Limon-IT E-Admins CA1105 for the SMB break-glass accounts — CA902
+    902: "1.0.12" };
   // the catalog's own release: the newest policy version in it
-  const CATALOG_RELEASE = "1.0.11";
-  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11" };
+  const CATALOG_RELEASE = "1.0.12";
+  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11", 902: "1.0.12" };
   const add = (num, kind, persona, words, entry, raw) => {
     const version = VERSION[num] || RELEASE;
     const name = `CA${String(num).padStart(3, "0")}-${kind}-SMB-${persona}-${words}-v${version}`;
@@ -415,6 +420,17 @@ const BASELINE_SMB = (() => {
     { persona: "🚨 Break-glass", include: [`${BG} (group)`], exclude: [`${excl(901)} (group)`], resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Authentication strength: SMB - Passkey (FIDO2)", block: false, session: "",
       description: "The break-glass accounts sign in with a passkey and nothing else — a security key, a passkey in Microsoft Authenticator, or a synced passkey when the Passkey (FIDO2) profile that targets them allows synced passkeys. Excluded from every other SMB policy. Keep it Report-only until both accounts have a passkey registered — no passkey locks the last way in." },
     { conditions: cond(users({ includeGroups: [G_BG] }, [gid(901)])), grantControls: strength(S_PASSKEY) });
+  // 1.0.12 — CA902, the Limon-IT E-Admins CA1105 (SIF 3h, never persistent)
+  // for the SMB break-glass accounts (Pjotr, 18 Dec 2026). An emergency
+  // account's session should not outlive the emergency: after 3 hours it signs
+  // in again (with its passkey, CA901), and the browser never keeps it. Only
+  // session controls, no grant — it blocks nothing, so it cannot lock the last
+  // way in. Lands as the run lands (Report-only).
+  add(902, "SESSION", "BreakGlass", "AnyApp-AnyPlatform-SIF3h-NeverPersistent",
+    { persona: "🚨 Break-glass", include: [`${BG} (group)`], exclude: [`${excl(902)} (group)`], resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "No controls (grant)", block: false, session: "Sign-in frequency: 3 hours · Persistent browser: never",
+      description: "A break-glass session ends after 3 hours and is never kept in the browser, so an emergency sign-in does not stay open after the emergency — as CA1105 does for the E-Admins in the " + (typeof BASELINE_BRAND !== "undefined" ? BASELINE_BRAND : "Limon-IT") + " baseline. Session controls only: it blocks nothing." },
+    { conditions: cond(users({ includeGroups: [G_BG] }, [gid(902)])), grantControls: null,
+      sessionControls: { signInFrequency: { value: 3, type: "hours", authenticationType: "primaryAndSecondaryAuthentication", frequencyInterval: "timeBased", isEnabled: true }, persistentBrowser: { mode: "never", isEnabled: true } } });
 
   // ---- 1.0.3: the exclusions matrix ----
   // One place that says who and what each policy leaves out beyond its own
@@ -497,13 +513,13 @@ const BASELINE_SMB = (() => {
     url: null,
     breakGlassGroup: BG,
     // No CloudFellows E-Admins under this baseline (Mihai, mockup 19 Oct):
-    // CA004, CA101–CA103 and CA901 cover the admins and the emergency accounts.
+    // CA004, CA101–CA103, CA901 and CA902 cover the admins and the emergency accounts.
     sharedEAdmins: false,
     groupPrefixes: ["CAB-SEC"],
     groupFilterPrefix: "CAB-SEC-U-",
     defaultAuName: "CA-RMAU-SMB-BASE",
     exclusionShape: "CAB-SEC-U-SMB-CAnnn-Exclusion",
-    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA012), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass, which also holds the break-glass accounts.",
+    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA012), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass (CA901–CA902), which also holds the break-glass accounts.",
     adminRoles: ADMIN_ROLES.map(([id, name]) => ({ id, name })),
     syncRoles: SYNC_ROLES.map(([id, name]) => ({ id, name })),
     personas: [
@@ -520,10 +536,10 @@ const BASELINE_SMB = (() => {
     sharedDevicesGroup: TSD,
     groups: [BG, TSD, "one CAB-SEC-U-SMB-CAnnn-Exclusion group per policy"],
     namedLocations: ["SMB - Allowed countries", "SMB - Allowed EU countries", "All Compliant Network locations"],
-    note: "Needs Entra ID P1 (Microsoft 365 Business Premium includes it). CA011 and CA012 (sign-in and user risk, medium and high) are optional and need Entra ID P2: the import leaves them unticked in a tenant without it. CA201–CA204 need Global Secure Access with Conditional Access signalling on — they land Off; the admin roles are not held to the compliant network (1.0.9). CA901 needs the Passkey (FIDO2) method on for the break-glass accounts; allow synced passkeys in its profile if they use one.",
+    note: "Needs Entra ID P1 (Microsoft 365 Business Premium includes it). CA011 and CA012 (sign-in and user risk, medium and high) are optional and need Entra ID P2: the import leaves them unticked in a tenant without it. CA201–CA204 need Global Secure Access with Conditional Access signalling on — they land Off; the admin roles are not held to the compliant network (1.0.9). CA901 needs the Passkey (FIDO2) method on for the break-glass accounts; allow synced passkeys in its profile if they use one. CA902 ends a break-glass session after 3 hours and never keeps it in the browser (1.0.12).",
     policies: P.map((p) => ({ num: p.num, name: p.name, version: p.version, tag: p.version === RELEASE || ADDED_IN[p.num] ? "NEW" : "UP", ...p.entry,
       // the CloudFellows entry shape: groups first, then the other exclusions
-      exclude: [`${excl(p.num)} (group)`, ...(p.num === 901 ? [] : [`${BG} (group)`]), ...(p.entry.sharedDevices ? [`${TSD} (group)`] : []), ...((p.entry.exclude || []).filter((x) => !/\(group\)$/.test(x)))] })),
+      exclude: [`${excl(p.num)} (group)`, ...(p.num >= 900 ? [] : [`${BG} (group)`]), ...(p.entry.sharedDevices ? [`${TSD} (group)`] : []), ...((p.entry.exclude || []).filter((x) => !/\(group\)$/.test(x)))] })),
   };
 
   // ---- the contract (same shape as Joey Verlinden's: catalog first) ----
@@ -568,7 +584,7 @@ const BASELINE_SMB = (() => {
   const nick = (s) => String(s || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 60) || "CAGroup";
   cat.templates = function (c) {
     const out = [{ displayName: c.breakGlassGroup, mailNickname: nick(c.breakGlassGroup), persona: "BreakGlass",
-      description: "Break-glass (emergency access) accounts — excluded from every SMB Basic policy except CA901, which asks them for a passkey. Keep it to the two emergency accounts." },
+      description: "Break-glass (emergency access) accounts — excluded from every SMB Basic policy except CA901, which asks them for a passkey, and CA902, which ends their sessions after 3 hours. Keep it to the two emergency accounts." },
       { displayName: TSD, mailNickname: nick(TSD), persona: "GLO", dynamic: !!tsdRule(), membershipRule: tsdRule(),
         description: "Teams Rooms, Teams phones and panels and Surface Hub resource accounts — excluded from the SMB Basic controls they cannot meet (MFA, device-code block, sign-in frequency, persistent browser, the compliant network, app protection). Dynamic membership on the service plans that exist only in device licences, as in the " + BASELINE_BRAND + " baseline; 📞 Teams devices tunes the rule to this tenant's licences." }];
     for (const p of c.policies || []) {
