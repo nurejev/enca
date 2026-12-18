@@ -19,6 +19,16 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 345, date: "2026-12-18", release: "2.0.23",
+    title: "ENCA 2.0.23 — SMB Basic 1.0.14: CA902, CA012 deploys, CA003 split into CA003 and CA013",
+    items: [
+      { kind: "new", tool: "Baseline", text: "Production is build 345 (v2.0.23). SMB Basic 1.0.14 splits CA003. CA003 now blocks the device code flow only (v1.0.14, same name, still replaces security defaults and goes On at the switch). The new CA013 blocks authentication transfer, the QR-code hand-over of a session to another device. Microsoft Learn describes one policy per flow, and one policy for both does not work reliably. CA013 has its own exclusion group, CAB-SEC-U-SMB-CA013-Exclusion, and lands Report-only: security defaults does not block authentication transfer, so it is not part of the switch and goes On by hand after seven days of measuring. In a tenant on an older catalog the import replaces CA003 with v1.0.14 in the same state and adds CA013 Report-only; until CA013 is On, authentication transfer is not blocked there. Both policies leave the shared Teams devices out." },
+      { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.12 adds CA902 for the break-glass accounts, as CA1105 does for the E-Admins in the Limon-IT baseline: a session of CAB-SEC-U-BreakGlass ends after 3 hours and is never kept in the browser. Session controls only, so it blocks nothing. It lands Report-only with its own exclusion group." },
+      { kind: "fixed", tool: "Baseline", text: "SMB Basic 1.0.13: CA012 (user risk, medium and high) failed to deploy with Graph request failed (400) BadRequest. Graph does not accept Require risk remediation alone; it now comes with the built-in Multifactor authentication strength, as the Entra portal does by itself." },
+      { kind: "improved", tool: "Baseline", text: "SMB Basic catalog texts: CA006 and CA007 land Off, because a user action has no Report-only. CA006 goes On right after the switch with CA901 and CA902, once Temporary Access Pass is enabled; CA007 keeps its trial. The CA901 description now says it is excluded from every other SMB policy except CA902, and the unit note reads CA001 to CA013." },
+    ],
+  },
+  {
     build: 344, date: "2026-12-17", title: "Create a missing persona group from CA groups",
     items: [
       { kind: "fixed", tool: "Conditional Access groups", text: "A missing persona group stays under Missing with ＋ Create when an old group stands in for it (CAB-SEC-U-Persona-Internals while APP_Microsoft365_E5 is in the tenant). The old group's row says to create the new one and move the policies with 🎯 Assign." },
