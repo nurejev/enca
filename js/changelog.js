@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34701, date: "2026-12-18", title: "Production is build 346 (v2.0.24)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 346, ENCA v2.0.24: SMB Basic 1.0.14 (CA902, the CA012 fix, CA003 split into CA003 and CA013), the CA groups and Assign persona fixes, and Import selected no longer opening the backup dialog. This channel moves to cycle 347 (v2.0.25-beta.N)." }
+    ],
+  },
+  {
     build: 34407, date: "2026-12-18", title: "Back to persona works for any policy",
     items: [
       { kind: "improved", tool: "Policies", text: "Back to persona is no longer limited to a policy on a deployment group or with a saved trial. Every persona header shows Back to persona (n) for all its policies, and every policy card has the button. The dialog suggests the persona's own group: the CAB-SEC-U-Persona group when it exists in the tenant, otherwise the group most of the persona's other policies include (for service accounts, factory workers and Global there is no fixed name). The group is checked in the tenant first, you can type another, and nothing is written until it is chosen. An imported policy such as CA302 with a plain group id now goes to the persona group in one run. Emergency access, workload identity and agent policies stay out." },
