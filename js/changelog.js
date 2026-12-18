@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34407, date: "2026-12-18", title: "Back to persona works for any policy",
+    items: [
+      { kind: "improved", tool: "Policies", text: "Back to persona is no longer limited to a policy on a deployment group or with a saved trial. Every persona header shows Back to persona (n) for all its policies, and every policy card has the button. The dialog suggests the persona's own group: the CAB-SEC-U-Persona group when it exists in the tenant, otherwise the group most of the persona's other policies include (for service accounts, factory workers and Global there is no fixed name). The group is checked in the tenant first, you can type another, and nothing is written until it is chosen. An imported policy such as CA302 with a plain group id now goes to the persona group in one run. Emergency access, workload identity and agent policies stay out." },
+    ],
+  },
+  {
     build: 34405, date: "2026-12-18", title: "SMB Basic 1.0.14: device code flow and authentication transfer in separate policies",
     items: [
       { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.14 splits CA003. CA003 now blocks the device code flow only (v1.0.14, same name, still replaces security defaults and goes On at the switch). The new CA013 blocks authentication transfer, the QR-code hand-over of a session to another device. Microsoft Learn describes one policy per flow, and one policy for both does not work reliably. CA013 has its own exclusion group, CAB-SEC-U-SMB-CA013-Exclusion, and lands Report-only: security defaults does not block authentication transfer, so it is not part of the switch and goes On by hand after seven days of measuring. In a tenant on 1.0.13 the import replaces CA003 with v1.0.14 in the same state and adds CA013 Report-only; until CA013 is On, authentication transfer is not blocked there. Both policies leave the shared Teams devices out." },

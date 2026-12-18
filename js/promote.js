@@ -182,6 +182,23 @@ const PROMOTE = {
 
   items: [
     {
+      n: 413,
+      ws: "ca",
+      title: "↩ Back to persona works for any policy, with the persona's own group suggested from its other policies",
+      tools: ["Policies"],
+      builds: [34407],
+      risk: "medium",
+      what: "js/dgtrial.js: dgFor (the deployment group of a policy's persona) and inferOwnGroup (the group most of the persona's other policies include alone). js/app.js: dgtBackable replaces dgtOnTrial for the persona header count, the bulk dialog and the card button (↩ is on every card, beside 🚀); dgtTargetInit tries the CAB-SEC-U-Persona twin and then the inferred group, each checked in the tenant. Tests in tools/dgback-any.test.cjs.",
+      why: "Pjotr, 18 Dec 2026: an imported CA302 sat on a plain group id and its persona header offered only Apply flow; Back to persona should always be right. Medium: it can rewrite the include of any non-emergency policy, but only after the person confirms the checked group, one policy at a time, read back.",
+      test: [
+        "Policies, Service accounts persona: the header shows Back to persona (4) and a CA302 card shows Back to persona beside Trial.",
+        "Tick nothing, click the header button: the dialog suggests CA-ServiceAccounts (from the persona's other policies), says so, and shows it as in this tenant.",
+        "Run it on a Report-only policy: its include becomes that one group, exclusions and state are unchanged, and it reads back.",
+        "Type a group name that does not exist: the dialog shows not in this tenant and nothing can be written.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 411,
       ws: "ca",
       title: "🧬 SMB Basic 1.0.14: CA003 device code flow only, new CA013 authentication transfer; CA006 and CA007 land Off",
