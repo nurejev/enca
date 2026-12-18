@@ -26,25 +26,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://limo.goatcounter.com; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://management.azure.com https://limo.goatcounter.com https://enca.limon-it.nl https://api.github.com https://raw.githubusercontent.com https://cloudflare-dns.com; frame-src https://login.microsoftonline.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- FIRST: stops the MSAL sign-in popup (and the silent-renewal iframe)
      from loading the whole app and eating its own auth response. -->
-<script src="js/popup-guard.js?v=34402"></script>
+<script src="js/popup-guard.js?v=34403"></script>
 <title>ENCA · Entra ID Configuration and Administration · Limon-IT</title>
-<link rel="icon" id="favicon" href="assets/favicon.svg?v=34402" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=34402">
+<link rel="icon" id="favicon" href="assets/favicon.svg?v=34403" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=34403">
 <!-- Deliberately BLOCKING, before first paint: applies this browser's known
      self-host branding (palette, logo, favicon) so a branded instance never
      flashes the default look on load. No-op without a stored brand. -->
-<script src="js/selfhost-boot.js?v=34402"></script>
+<script src="js/selfhost-boot.js?v=34403"></script>
 <!-- Anonymous, aggregate usage counting (GoatCounter): page views and
      tool-open counts only. No cookies, no identifiers, no tenant or policy
      data. count.js is self-hosted so the CSP allows only the count endpoint.
      Blocking it breaks nothing. Disclosed in README.md § privacy. -->
-<script src="js/counter.js?v=34402"></script>
-<script data-goatcounter="https://limo.goatcounter.com/count" async src="vendor/count.js?v=34402"></script>
-<link rel="stylesheet" href="css/workspace.css?v=34402">
-<link rel="stylesheet" href="css/workspaces.css?v=34402">
-<link rel="stylesheet" href="css/tool-layout.css?v=34402">
-<link rel="stylesheet" href="css/list-detail.css?v=34402">
-<link rel="stylesheet" href="css/flat-icons.css?v=34402">
+<script src="js/counter.js?v=34403"></script>
+<script data-goatcounter="https://limo.goatcounter.com/count" async src="vendor/count.js?v=34403"></script>
+<link rel="stylesheet" href="css/workspace.css?v=34403">
+<link rel="stylesheet" href="css/workspaces.css?v=34403">
+<link rel="stylesheet" href="css/tool-layout.css?v=34403">
+<link rel="stylesheet" href="css/list-detail.css?v=34403">
+<link rel="stylesheet" href="css/flat-icons.css?v=34403">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
   <div class="hwrap">
     <button class="btn workspace-menu" id="workspaceMenu" aria-label="Open navigation" aria-controls="sideNav" aria-expanded="false" hidden>☰</button>
     <div class="logo" id="logoHome" title="Back to tools">
-      <img id="brandLogo" src="assets/logo-mark-light.svg?v=34402" width="34" height="34" alt="ENCA">
+      <img id="brandLogo" src="assets/logo-mark-light.svg?v=34403" width="34" height="34" alt="ENCA">
       <b id="brandOrg">Limon-<span>IT</span></b>
     </div>
     <span class="app-tag" id="brandTag">ENCA</span>
@@ -105,7 +105,7 @@
   <!-- ============ LOGIN ============ -->
   <section id="screen-login" class="screen active">
     <div class="login-card">
-      <img id="brandLogoLogin" src="assets/logo-mark-light.svg?v=34402" width="76" height="76" alt="ENCA">
+      <img id="brandLogoLogin" src="assets/logo-mark-light.svg?v=34403" width="76" height="76" alt="ENCA">
       <h1 id="brandLoginTitle">ENCA — Entra ID Configuration and Administration</h1>
       <p id="brandLoginBlurb">Sign in with your Microsoft Entra account to browse, document, analyze and back up your Conditional Access baseline — including the newest policy settings.</p>
       <button class="btn primary ms-btn" id="signInBtn">
@@ -3178,7 +3178,7 @@
       <p>Matches this tenant against a baseline catalog and shows the gap. <b>The catalogs live behind the picker in the toolbar</b> — 🧬 <span class="bb-name">Limon-IT</span> R26.6, 🧩 Joey Verlinden and, since beta 32816, 🏢 SMB Basic — which is what T11 🧩 Baseline (Joey Verlinden) was a second tile for until build 25338; it keeps its number and its section below. The bundled catalog is published as the <i><span class="bb-name">Limon-IT</span> baseline</i>: it was the <i>Limon-IT baseline</i> until beta 25151 (production 287), the <i>CloudFellows baseline</i> from then, and Limon-IT again since beta 33702 — the release designation, the catalog and the CAB-SEC / CAD-SEC group names never changed, only the name it goes by.</p>
       <ul>
         <li><b>Status filters</b> — <b>Missing</b> (not in tenant), <b>Outdated</b> (older version present), <b>Up to date</b>, <b>Not in baseline</b> (in tenant but not the catalog). The count chips on the summary card are the same filter: click one to see those rows, click it again for all. An active baseline with missing policies <b>opens on Missing</b>, because what is still to do is the question the screen answers.</li>
-        <li><b>🏢 SMB Basic</b> <span class="tag new">BETA</span> (R91) — a third catalog for small tenants on Microsoft 365 Business Premium: security defaults rebuilt as Conditional Access, with more on top. 20 policies in four sections, each section with its own restricted unit: <b>Base</b> CA001–CA010 (MFA for every user, block legacy authentication, block the device code flow, MFA for the 16 admin roles security defaults names, MFA for the Microsoft admin portals and Azure management, registering security info needs MFA or a Temporary Access Pass, <b>1.0.2:</b> registering or joining a device needs MFA or a TAP, and a Windows PC or Mac that is <b>not Entra joined</b> — hybrid joined counts as unmanaged, a Mac counts as joined once Platform SSO registered it — gets a 4-hour session that is never kept in the browser; <b>1.0.4:</b> CA009 — on iOS and Android only apps under an Intune app protection policy reach company data, guests, shared devices, the Defender mobile apps and — <b>1.0.5</b>, as every <span class="bb-name">Limon-IT</span> app protection policy — Azure Credential Configuration Endpoint Service left out, so a passkey can still be created in Microsoft Authenticator; that resource is also left out of CA103, CA203 and CA204, the policies a phone meets; <b>1.0.6:</b> CA010 blocks every internal user outside the 27 member states of the European Union, Iceland, Liechtenstein, Norway, the United Kingdom and Switzerland — the named location <code>SMB - Allowed EU countries</code>, looked up from the IP address, guests and the two Defender mobile apps left out; <b>1.0.7:</b> through the Global Secure Access client (<code>All Compliant Network locations</code>) a user may sign in from anywhere — on a tenant without Global Secure Access signalling the import creates CA010 without that exception and says so — while CA104 keeps the admins on <code>SMB - Allowed countries</code>, compliant network or not; <b>1.0.8:</b> CA103 and CA201–CA204 leave out Device Registration Service, so a Mac or PC being set up can Entra-join or register Platform SSO before Intune has installed the Global Secure Access client — registering still needs MFA through CA007) in <code>CA-RMAU-SMB-BASE</code>; <b>Admins</b> CA101–CA104 (phishing-resistant MFA, a 4-hour session, the compliant network instead of a compliant device, allowed countries) in <code>CA-RMAU-SMB-ADM</code>; <b>Compliant network</b> CA201–CA205 (Global Secure Access per platform, guests excluded, admins not; <b>1.0.3:</b> CA205 blocks every platform that is not Android, iOS, Windows or macOS, so nobody steps around the per-platform policies) in <code>CA-RMAU-SMB-CN</code>; <b>Break-glass</b> CA901 (a passkey only — synced passkeys too when the Passkey (FIDO2) profile allows them) in <code>CA-RMAU-BreakGlass</code>, which also holds the break-glass accounts. Every policy has its own exclusion group, <code>CAB-SEC-U-SMB-CAnnn-Exclusion</code>, and every policy but CA901 excludes <code>CAB-SEC-U-BreakGlass</code>; the all-users policies that reach every resource (CA001–CA003, CA008, CA201–CA204) and CA005 also exclude the directory sync roles (Directory Synchronization Accounts, On Premises Directory Sync Account), as security defaults does — the sync server runs no Global Secure Access client. <b>1.0.3, the exclusions matrix</b>, from 🛡 Bypass &amp; Swiss cheese and 📘 MS Learn: <code>CAB-SEC-U-TeamsSharedDevices</code> (Teams Rooms, phones, panels, Surface Hub — created <b>dynamic</b> as in the <span class="bb-name">Limon-IT</span> baseline, on the service plans only device licences carry; 📞 Teams devices tunes the rule to the tenant) out of CA001, CA003, CA008 and CA201–CA204; Azure Windows VM Sign-In out of CA001; the two Defender mobile apps, which carry the Global Secure Access client on iOS and Android, out of CA103, CA203 and CA204; B2B direct connect out of CA008. ENCA's own checks on the catalog leave only the documented exclusions under the baseline-scopes change and the sync-role exclusion. In 🗂 Policies and the Checks matrix SMB policies are grouped by these sections, not by the <span class="bb-name">Limon-IT</span> personas. No personas, no deploy groups and no shared 🚨 E-Admins — its own admin and break-glass policies cover them. ENCA carries the catalog: <b>Import baseline</b> and the security-defaults card need no ZIP and no download. CA103 and CA201–CA204 land <b>Off</b> whatever the landing state, because they wait for 🌐 Global Secure Access; at the ⇄ switch CA001–CA005 go On. Every CA number held more than once is shown on its row — <b>⚠ also here</b>, with what the other policy is (an older version, the same version again, another policy on the number) — and the summary counts them, pointing at 🧹 Housekeeping (build 33007).</li>
+        <li><b>🏢 SMB Basic</b> <span class="tag new">BETA</span> (R91) — a third catalog for small tenants on Microsoft 365 Business Premium: security defaults rebuilt as Conditional Access, with more on top. 22 policies in four sections (1.0.12), each section with its own restricted unit: <b>Base</b> CA001–CA010 (MFA for every user, block legacy authentication, block the device code flow, MFA for the 16 admin roles security defaults names, MFA for the Microsoft admin portals and Azure management, registering security info needs MFA or a Temporary Access Pass, <b>1.0.2:</b> registering or joining a device needs MFA or a TAP, and a Windows PC or Mac that is <b>not Entra joined</b> — hybrid joined counts as unmanaged, a Mac counts as joined once Platform SSO registered it — gets a 4-hour session that is never kept in the browser; <b>1.0.4:</b> CA009 — on iOS and Android only apps under an Intune app protection policy reach company data, guests, shared devices, the Defender mobile apps and — <b>1.0.5</b>, as every <span class="bb-name">Limon-IT</span> app protection policy — Azure Credential Configuration Endpoint Service left out, so a passkey can still be created in Microsoft Authenticator; that resource is also left out of CA103, CA203 and CA204, the policies a phone meets; <b>1.0.6:</b> CA010 blocks every internal user outside the 27 member states of the European Union, Iceland, Liechtenstein, Norway, the United Kingdom and Switzerland — the named location <code>SMB - Allowed EU countries</code>, looked up from the IP address, guests and the two Defender mobile apps left out; <b>1.0.7:</b> through the Global Secure Access client (<code>All Compliant Network locations</code>) a user may sign in from anywhere — on a tenant without Global Secure Access signalling the import creates CA010 without that exception and says so — while CA104 keeps the admins on <code>SMB - Allowed countries</code>, compliant network or not; <b>1.0.8:</b> CA103 and CA201–CA204 leave out Device Registration Service, so a Mac or PC being set up can Entra-join or register Platform SSO before Intune has installed the Global Secure Access client — registering still needs MFA through CA007) in <code>CA-RMAU-SMB-BASE</code>; <b>Admins</b> CA101–CA104 (phishing-resistant MFA, a 4-hour session, the compliant network instead of a compliant device, allowed countries) in <code>CA-RMAU-SMB-ADM</code>; <b>Compliant network</b> CA201–CA205 (Global Secure Access per platform, guests excluded, admins not; <b>1.0.3:</b> CA205 blocks every platform that is not Android, iOS, Windows or macOS, so nobody steps around the per-platform policies) in <code>CA-RMAU-SMB-CN</code>; <b>Break-glass</b> CA901 (a passkey only — synced passkeys too when the Passkey (FIDO2) profile allows them) and, <b>1.0.12:</b> CA902 (a break-glass session ends after 3 hours and is never kept in the browser — the E-Admins CA1105 of the <span class="bb-name">Limon-IT</span> baseline) in <code>CA-RMAU-BreakGlass</code>, which also holds the break-glass accounts. Every policy has its own exclusion group, <code>CAB-SEC-U-SMB-CAnnn-Exclusion</code>, and every policy but CA901 and CA902 excludes <code>CAB-SEC-U-BreakGlass</code>; the all-users policies that reach every resource (CA001–CA003, CA008, CA201–CA204) and CA005 also exclude the directory sync roles (Directory Synchronization Accounts, On Premises Directory Sync Account), as security defaults does — the sync server runs no Global Secure Access client. <b>1.0.3, the exclusions matrix</b>, from 🛡 Bypass &amp; Swiss cheese and 📘 MS Learn: <code>CAB-SEC-U-TeamsSharedDevices</code> (Teams Rooms, phones, panels, Surface Hub — created <b>dynamic</b> as in the <span class="bb-name">Limon-IT</span> baseline, on the service plans only device licences carry; 📞 Teams devices tunes the rule to the tenant) out of CA001, CA003, CA008 and CA201–CA204; Azure Windows VM Sign-In out of CA001; the two Defender mobile apps, which carry the Global Secure Access client on iOS and Android, out of CA103, CA203 and CA204; B2B direct connect out of CA008. ENCA's own checks on the catalog leave only the documented exclusions under the baseline-scopes change and the sync-role exclusion. In 🗂 Policies and the Checks matrix SMB policies are grouped by these sections, not by the <span class="bb-name">Limon-IT</span> personas. No personas, no deploy groups and no shared 🚨 E-Admins — its own admin and break-glass policies cover them. ENCA carries the catalog: <b>Import baseline</b> and the security-defaults card need no ZIP and no download. CA103 and CA201–CA204 land <b>Off</b> whatever the landing state, because they wait for 🌐 Global Secure Access; at the ⇄ switch CA001–CA005 go On. Every CA number held more than once is shown on its row — <b>⚠ also here</b>, with what the other policy is (an older version, the same version again, another policy on the number) — and the summary counts them, pointing at 🧹 Housekeeping (build 33007).</li>
         <li><b>🛡 Security defaults</b> <span class="tag new">NEW</span> <span class="tag block">writes to tenant</span> — the security defaults setting is read with the policies (and the P1/P2 licences when the answer needs them). A tenant on security defaults has no Conditional Access policies, and the screen now says that instead of “No policies loaded.” — the table shows the whole catalog as Missing, and the card above it offers both baselines through three steps: <b>① deploy in Report-only</b> (📥 Import opens with new policies landing Report-only; Entra will not turn one On while security defaults is on), <b>② read what it would do</b> (🎚 Report-only impact), <b>③ ⇄ Switch from security defaults</b>. The switch band lists what security defaults does — MFA for every user, MFA for admins, legacy authentication blocked, the device code flow blocked — next to the policy here that takes each part over, plus the break-glass group (it must exist, have members and be excluded by every policy that goes On). The switch stays off until each is ✓. Its confirmation names the policies, the order (security defaults Off and read back, the policies On one by one and read back, the setting read again), the impact and the recovery. A run in which no policy goes On turns security defaults straight back on. <b>↩ Back to security defaults</b> stays on the band in this browser: the policies go back to the state they had, security defaults goes on — and if Entra refuses, the policies are switched On again at once, so the tenant is never left with neither. Without Entra ID P1 the catalog is a preview and deploying is off; with security defaults <b>off and no policies</b> the card says nothing enforces MFA and offers to turn security defaults on. The Overview shows the same card. Try it without a tenant: <code>?demo=sd</code> (on, no policies) and <code>?demo=sdro</code> (after step ①).</li>
         <li><b>🏢 SMB Basic: who goes On at ⇄</b> <span class="tag upd">UPDATED</span> (33203) — under SMB Basic the switch turns exactly <b>CA001–CA005</b> On (the five that replace security defaults, matched by CA number, any version), with security defaults Off in the same run; they are never tried on a deployment group. <b>A tenant that already has Conditional Access</b> (moving from another baseline, as Keij &amp; Stefels from CloudFellows v1.0) has no security defaults to switch: a band on 🧬 Baseline lays out the take-over instead — CA001–CA005 Report-only for a week beside the old policies, then On together, and one week later the old counterparts (the policies doing the same protection; never the E-Admins) Off, with the dates read from the policies. The writes are 🎚 Policy state, by hand; the rest of SMB Basic follows the normal model.</li>
         <li><b>★ Active by match</b> — a tenant that never chose a baseline gets the one it holds most of, by name: 26 policies carrying Joey Verlinden's names and none carrying <span class="bb-name">Limon-IT</span>' makes his the active baseline for the session, and the card says so with the counts. It is not saved — the next read decides again — until <b>📌 Keep</b> or an explicit ★ Switch writes the choice; a saved choice is never overridden by a match.</li>
@@ -4433,131 +4433,131 @@
 <script src="vendor/html-to-image.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="js/branding.js?v=34402"></script>
-<script src="js/selfhost.js?v=34402"></script>
-<script src="js/version.js?v=34402"></script>
-<script src="js/verdict.js?v=34402"></script>
-<script src="js/fork.js?v=34402"></script>
-<script src="js/promote.js?v=34402"></script>
-<script src="js/authConfig.js?v=34402"></script>
-<script src="js/connection.js?v=34402"></script>
-<script src="js/labels.js?v=34402"></script>
-<script src="js/capabilities.js?v=34402"></script>
-<script src="js/graph.js?v=34402"></script>
-<script src="js/model.js?v=34402"></script>
-<script src="js/render.js?v=34402"></script>
-<script src="js/analyze.js?v=34402"></script>
-<script src="js/whatif.js?v=34402"></script>
-<script src="js/mslearn.js?v=34402"></script>
-<script src="js/learntriage.js?v=34402"></script>
-<script src="js/learnfeed.js?v=34402"></script>
-<script src="js/gapcheck.js?v=34402"></script>
-<script src="js/cisdata.js?v=34402"></script>
-<script src="js/cischeck.js?v=34402"></script>
-<script src="js/exclusions.js?v=34402"></script>
-<script src="js/cascope.js?v=34402"></script>
-<script src="js/coverage.js?v=34402"></script>
-<script src="js/runmeta.js?v=34402"></script>
-<script src="js/overview.js?v=34402"></script>
-<script src="js/validator.js?v=34402"></script>
-<script src="js/whatifeval.js?v=34402"></script>
-<script src="js/builder.js?v=34402"></script>
-<script src="js/onboard.js?v=34402"></script>
-<script src="js/compare.js?v=34402"></script>
-<script src="js/whois.js?v=34402"></script>
-<script src="js/wave.js?v=34402"></script>
-<script src="js/sessionctl.js?v=34402"></script>
-<script src="js/spgap.js?v=34402"></script>
-<script src="js/groupuse.js?v=34402"></script>
-<script src="js/iso3166.js?v=34402"></script>
-<script src="js/causes.js?v=34402"></script>
-<script src="js/locations.js?v=34402"></script>
-<script src="js/locsignin.js?v=34402"></script>
-<script src="js/workloadid.js?v=34402"></script>
-<script src="js/whoissp.js?v=34402"></script>
-<script src="js/authcontexts.js?v=34402"></script>
-<script src="js/authstrengths.js?v=34402"></script>
-<script src="js/recycle.js?v=34402"></script>
-<script src="js/rmau.js?v=34402"></script>
-<script src="js/auinv.js?v=34402"></script>
-<script src="js/camap.js?v=34402"></script>
-<script src="js/rmaudoc.js?v=34402"></script>
-<script src="js/termsofuse.js?v=34402"></script>
-<script src="js/audit.js?v=34402"></script>
-<script src="js/drift.js?v=34402"></script>
-<script src="js/guide.js?v=34402"></script>
-<script src="js/userimpact.js?v=34402"></script>
-<script src="js/smsvoice.js?v=34402"></script>
-<script src="js/memberof.js?v=34402"></script>
-<script src="js/devcheck.js?v=34402"></script>
-<script src="js/idscore.js?v=34402"></script>
-<script src="js/xtenant.js?v=34402"></script>
-<script src="js/passkeys.js?v=34402"></script>
-<script src="js/tokencov.js?v=34402"></script>
-<script src="js/naming.js?v=34402"></script>
-<script src="js/licgap.js?v=34402"></script>
-<script src="js/teamsdev.js?v=34402"></script>
-<script src="js/signinstore.js?v=34402"></script>
-<script src="js/signins.js?v=34402"></script>
-<script src="js/reportimpact.js?v=34402"></script>
-<script src="js/changelog.js?v=34402"></script>
-<script src="js/baselineData.js?v=34402"></script>
-<script src="js/baselineJoeyData.js?v=34402"></script>
-<script src="js/customPoliciesData.js?v=34402"></script>
-<script src="js/baselineSmbData.js?v=34402"></script>
-<script src="js/baselineLive.js?v=34402"></script>
-<script src="js/pimBaselineData.js?v=34402"></script>
-<script src="js/pimbaseline.js?v=34402"></script>
-<script src="js/pimplan.js?v=34402"></script>
-<script src="js/encaaccess.js?v=34402"></script>
-<script src="js/pimrmau.js?v=34402"></script>
-<script src="js/intunerbac.js?v=34402"></script>
-<script src="js/pimroles.js?v=34402"></script>
-<script src="js/pimreport.js?v=34402"></script>
-<script src="js/pimdoc.js?v=34402"></script>
-<script src="js/pimmodules.js?v=34402"></script>
-<script src="js/pimdeploy.js?v=34402"></script>
-<script src="js/pimscript.js?v=34402"></script>
-<script src="js/pimdesigner.js?v=34402"></script>
-<script src="js/pimcatalog.js?v=34402"></script>
-<script src="js/pimlens.js?v=34402"></script>
-<script src="js/baseline.js?v=34402"></script>
-<script src="js/eadminsData.js?v=34402"></script>
-<script src="js/joeyPlusData.js?v=34402"></script>
-<script src="js/secdefaults.js?v=34402"></script>
-<script src="js/baselineCleanup.js?v=34402"></script>
-<script src="js/groupTemplates.js?v=34402"></script>
-<script src="js/assign.js?v=34402"></script>
-<script src="js/cagroups.js?v=34402"></script>
-<script src="js/groupmerge.js?v=34402"></script>
-<script src="js/dgfill.js?v=34402"></script>
-<script src="js/dgadd.js?v=34402"></script>
-<script src="js/deploydash.js?v=34402"></script>
-<script src="js/trv2.js?v=34402"></script>
-<script src="js/gsa.js?v=34402"></script>
-<script src="js/egress.js?v=34402"></script>
-<script src="js/devicecleanup.js?v=34402"></script>
-<script src="js/appaccess.js?v=34402"></script>
-<script src="js/m365harden.js?v=34402"></script>
-<script src="js/groupsview.js?v=34402"></script>
-<script src="js/runledger.js?v=34402"></script>
-<script src="js/bgvault.js?v=34402"></script>
-<script src="js/protect.js?v=34402"></script>
-<script src="js/policy-compare.js?v=34402"></script>
-<script src="js/import.js?v=34402"></script>
-<script src="js/baselineUpdate.js?v=34402"></script>
-<script src="js/dgtrial.js?v=34402"></script>
-<script src="js/export.js?v=34402"></script>
-<script src="js/demo.js?v=34402"></script>
-<script src="js/list-detail.js?v=34402"></script>
-<script src="js/flat-icons.js?v=34402"></script>
-<script src="js/workspace.js?v=34402"></script>
-<script src="js/analysis-jobs.js?v=34402"></script>
-<script src="js/search-suggest.js?v=34402"></script>
-<script src="js/app.js?v=34402"></script>
-<script src="js/col-resize.js?v=34402"></script>
-<script src="js/accessibility.js?v=34402"></script>
-<script src="js/workspaces.js?v=34402"></script>
-<script src="js/tool-layout.js?v=34402"></script>
+<script src="js/branding.js?v=34403"></script>
+<script src="js/selfhost.js?v=34403"></script>
+<script src="js/version.js?v=34403"></script>
+<script src="js/verdict.js?v=34403"></script>
+<script src="js/fork.js?v=34403"></script>
+<script src="js/promote.js?v=34403"></script>
+<script src="js/authConfig.js?v=34403"></script>
+<script src="js/connection.js?v=34403"></script>
+<script src="js/labels.js?v=34403"></script>
+<script src="js/capabilities.js?v=34403"></script>
+<script src="js/graph.js?v=34403"></script>
+<script src="js/model.js?v=34403"></script>
+<script src="js/render.js?v=34403"></script>
+<script src="js/analyze.js?v=34403"></script>
+<script src="js/whatif.js?v=34403"></script>
+<script src="js/mslearn.js?v=34403"></script>
+<script src="js/learntriage.js?v=34403"></script>
+<script src="js/learnfeed.js?v=34403"></script>
+<script src="js/gapcheck.js?v=34403"></script>
+<script src="js/cisdata.js?v=34403"></script>
+<script src="js/cischeck.js?v=34403"></script>
+<script src="js/exclusions.js?v=34403"></script>
+<script src="js/cascope.js?v=34403"></script>
+<script src="js/coverage.js?v=34403"></script>
+<script src="js/runmeta.js?v=34403"></script>
+<script src="js/overview.js?v=34403"></script>
+<script src="js/validator.js?v=34403"></script>
+<script src="js/whatifeval.js?v=34403"></script>
+<script src="js/builder.js?v=34403"></script>
+<script src="js/onboard.js?v=34403"></script>
+<script src="js/compare.js?v=34403"></script>
+<script src="js/whois.js?v=34403"></script>
+<script src="js/wave.js?v=34403"></script>
+<script src="js/sessionctl.js?v=34403"></script>
+<script src="js/spgap.js?v=34403"></script>
+<script src="js/groupuse.js?v=34403"></script>
+<script src="js/iso3166.js?v=34403"></script>
+<script src="js/causes.js?v=34403"></script>
+<script src="js/locations.js?v=34403"></script>
+<script src="js/locsignin.js?v=34403"></script>
+<script src="js/workloadid.js?v=34403"></script>
+<script src="js/whoissp.js?v=34403"></script>
+<script src="js/authcontexts.js?v=34403"></script>
+<script src="js/authstrengths.js?v=34403"></script>
+<script src="js/recycle.js?v=34403"></script>
+<script src="js/rmau.js?v=34403"></script>
+<script src="js/auinv.js?v=34403"></script>
+<script src="js/camap.js?v=34403"></script>
+<script src="js/rmaudoc.js?v=34403"></script>
+<script src="js/termsofuse.js?v=34403"></script>
+<script src="js/audit.js?v=34403"></script>
+<script src="js/drift.js?v=34403"></script>
+<script src="js/guide.js?v=34403"></script>
+<script src="js/userimpact.js?v=34403"></script>
+<script src="js/smsvoice.js?v=34403"></script>
+<script src="js/memberof.js?v=34403"></script>
+<script src="js/devcheck.js?v=34403"></script>
+<script src="js/idscore.js?v=34403"></script>
+<script src="js/xtenant.js?v=34403"></script>
+<script src="js/passkeys.js?v=34403"></script>
+<script src="js/tokencov.js?v=34403"></script>
+<script src="js/naming.js?v=34403"></script>
+<script src="js/licgap.js?v=34403"></script>
+<script src="js/teamsdev.js?v=34403"></script>
+<script src="js/signinstore.js?v=34403"></script>
+<script src="js/signins.js?v=34403"></script>
+<script src="js/reportimpact.js?v=34403"></script>
+<script src="js/changelog.js?v=34403"></script>
+<script src="js/baselineData.js?v=34403"></script>
+<script src="js/baselineJoeyData.js?v=34403"></script>
+<script src="js/customPoliciesData.js?v=34403"></script>
+<script src="js/baselineSmbData.js?v=34403"></script>
+<script src="js/baselineLive.js?v=34403"></script>
+<script src="js/pimBaselineData.js?v=34403"></script>
+<script src="js/pimbaseline.js?v=34403"></script>
+<script src="js/pimplan.js?v=34403"></script>
+<script src="js/encaaccess.js?v=34403"></script>
+<script src="js/pimrmau.js?v=34403"></script>
+<script src="js/intunerbac.js?v=34403"></script>
+<script src="js/pimroles.js?v=34403"></script>
+<script src="js/pimreport.js?v=34403"></script>
+<script src="js/pimdoc.js?v=34403"></script>
+<script src="js/pimmodules.js?v=34403"></script>
+<script src="js/pimdeploy.js?v=34403"></script>
+<script src="js/pimscript.js?v=34403"></script>
+<script src="js/pimdesigner.js?v=34403"></script>
+<script src="js/pimcatalog.js?v=34403"></script>
+<script src="js/pimlens.js?v=34403"></script>
+<script src="js/baseline.js?v=34403"></script>
+<script src="js/eadminsData.js?v=34403"></script>
+<script src="js/joeyPlusData.js?v=34403"></script>
+<script src="js/secdefaults.js?v=34403"></script>
+<script src="js/baselineCleanup.js?v=34403"></script>
+<script src="js/groupTemplates.js?v=34403"></script>
+<script src="js/assign.js?v=34403"></script>
+<script src="js/cagroups.js?v=34403"></script>
+<script src="js/groupmerge.js?v=34403"></script>
+<script src="js/dgfill.js?v=34403"></script>
+<script src="js/dgadd.js?v=34403"></script>
+<script src="js/deploydash.js?v=34403"></script>
+<script src="js/trv2.js?v=34403"></script>
+<script src="js/gsa.js?v=34403"></script>
+<script src="js/egress.js?v=34403"></script>
+<script src="js/devicecleanup.js?v=34403"></script>
+<script src="js/appaccess.js?v=34403"></script>
+<script src="js/m365harden.js?v=34403"></script>
+<script src="js/groupsview.js?v=34403"></script>
+<script src="js/runledger.js?v=34403"></script>
+<script src="js/bgvault.js?v=34403"></script>
+<script src="js/protect.js?v=34403"></script>
+<script src="js/policy-compare.js?v=34403"></script>
+<script src="js/import.js?v=34403"></script>
+<script src="js/baselineUpdate.js?v=34403"></script>
+<script src="js/dgtrial.js?v=34403"></script>
+<script src="js/export.js?v=34403"></script>
+<script src="js/demo.js?v=34403"></script>
+<script src="js/list-detail.js?v=34403"></script>
+<script src="js/flat-icons.js?v=34403"></script>
+<script src="js/workspace.js?v=34403"></script>
+<script src="js/analysis-jobs.js?v=34403"></script>
+<script src="js/search-suggest.js?v=34403"></script>
+<script src="js/app.js?v=34403"></script>
+<script src="js/col-resize.js?v=34403"></script>
+<script src="js/accessibility.js?v=34403"></script>
+<script src="js/workspaces.js?v=34403"></script>
+<script src="js/tool-layout.js?v=34403"></script>
 </body>
 </html>

@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 409,
+      ws: "ca",
+      title: "SMB Basic 1.0.12 — CA902 break-glass sessions: sign-in frequency 3 hours, never persistent (the E-Admins CA1105), landing Report-only",
+      tools: ["Baseline"],
+      builds: [34403],
+      risk: "low",
+      what: "js/baselineSmbData.js: CA902-SESSION-SMB-BreakGlass-AnyApp-AnyPlatform-SIF3h-NeverPersistent-v1.0.12 (include CAB-SEC-U-BreakGlass, exclude CAB-SEC-U-SMB-CA902-Exclusion, all resources, any client app, no grant, signInFrequency 3 hours timeBased, persistentBrowser never); catalog 1.0.12; the contract leaves the break-glass group out of every CA900-CA999 policy's exclusions (was CA901 only); group description, note and unit note. index.html Help, SMB Basic. Tests in tools/baseline-smb.test.cjs follow the 22 policies, plus a CA902 test; tools/baseline-update.test.cjs 22 up to date.",
+      why: "Pjotr, 18 Dec 2026: one new policy in the SMB baseline's CA9xx, CA1105-SESSION-E-Admins-ASR-AllApps-SIF3h-NeverPersistent-v3.0. Low: one new session-only policy that blocks nothing and lands Report-only; nothing existing changes.",
+      test: [
+        "Beta, any tenant with SMB Basic: 🧬 Baseline, SMB Basic shows 1.0.12 and CA902 as missing (NEW) under 🚨 Break-glass; the other policies are as before.",
+        "📥 Import SMB Basic with only CA902 ticked: CA902 lands Report-only with the CAB-SEC-U-SMB-CA902-Exclusion group created; in the portal it shows Users include CAB-SEC-U-BreakGlass, exclude CAB-SEC-U-SMB-CA902-Exclusion, Target resources All resources, Grant none, Session Sign-in frequency 3 hours and Persistent browser session Never persistent.",
+        "🛡 Checks, Break-Glass Coverage: CA902 is not reported as missing the break-glass exclusion.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 408,
       ws: "ca",
       title: "👥 CA groups: create a missing persona group when an old name stands in; Assign dialog persona chip and Create button fixed",
