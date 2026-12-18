@@ -182,6 +182,21 @@ const PROMOTE = {
 
   items: [
     {
+      n: 412,
+      ws: "ca",
+      title: "🧬 SMB Basic: 📥 Import baseline opens ENCA's own copy when nothing is missing",
+      tools: ["Baseline"],
+      builds: [34406],
+      risk: "low",
+      what: "js/app.js, blImport click: under SMB Basic with an empty gap (res.toImport empty) the button no longer falls through to the backup ZIP chooser; it calls imSmbLoad with nothing ticked. Tooltip says so.",
+      why: "Pjotr, 18 Dec 2026, Limon-IT tenant: Import baseline for SMB showed the Import backup ZIP/folder chooser. Low: only the empty-gap click path changes.",
+      test: [
+        "Limon-IT tenant (holds all SMB policies), 🧬 Baseline, SMB Basic: click 📥 Import baseline. Import opens with the 23 policies listed, none ticked, and no ZIP chooser.",
+        "A tenant with SMB policies missing: 📥 Import selected (k of n) still opens with the ticked ones, as before.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 411,
       ws: "ca",
       title: "🧬 SMB Basic 1.0.14: CA003 device code flow only, new CA013 authentication transfer; CA006 and CA007 land Off",
