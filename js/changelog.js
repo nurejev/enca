@@ -35,6 +35,12 @@ const CHANGELOG = [
     ],
   },
   {
+    build: 34406, date: "2026-12-18", title: "SMB Basic: Import baseline works when nothing is missing",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "On a tenant that already holds every SMB Basic policy (the Limon-IT tenant), 📥 Import baseline opened the plain backup ZIP chooser. It now opens 📥 Import with ENCA's own copy of SMB Basic, every policy listed and none ticked, so one can still be created again." },
+    ],
+  },
+  {
     build: 34405, date: "2026-12-18", title: "SMB Basic 1.0.14: device code flow and authentication transfer in separate policies",
     items: [
       { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.14 splits CA003. CA003 now blocks the device code flow only (v1.0.14, same name, still replaces security defaults and goes On at the switch). The new CA013 blocks authentication transfer, the QR-code hand-over of a session to another device. Microsoft Learn describes one policy per flow, and one policy for both does not work reliably. CA013 has its own exclusion group, CAB-SEC-U-SMB-CA013-Exclusion, and lands Report-only: security defaults does not block authentication transfer, so it is not part of the switch and goes On by hand after seven days of measuring. In a tenant on 1.0.13 the import replaces CA003 with v1.0.14 in the same state and adds CA013 Report-only; until CA013 is On, authentication transfer is not blocked there. Both policies leave the shared Teams devices out." },
