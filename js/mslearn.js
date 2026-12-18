@@ -1046,6 +1046,9 @@ const MSLearn = (() => {
         if (!isActive(p) || !allUsers(p) || !allApps(p)) return null;
         if (!hasMfa(p) && !hasCompliance(p)) return null;
         if (appsExcLower(p).includes(AZURE_VM_SIGNIN)) return null;
+        // Require risk remediation must target all applications and exclude none
+        // (Graph refuses it otherwise, 400), so the exclusion cannot be made there
+        if (grants(p).includes("riskRemediation")) return null;
         return {
           detail: "Policy requires MFA or device compliance for all users and all resources without excluding the Azure Windows VM Sign-In app — RDP connections to Azure VMs / Arc-enabled servers must supply the MFA claim from the connecting device, which fails without Windows Hello for Business or FIDO2; Windows Server RDP clients cannot satisfy device compliance.",
           impactedResources: [`Azure Windows VM Sign-In (${AZURE_VM_SIGNIN})`, "RDP to Azure VMs", "RDP to Arc-enabled Windows Servers", "Windows Server RDP client devices"],

@@ -70,7 +70,7 @@ test('the catalog: 22 policies in four sections (1.0.10: CA103 the admins\' coun
   assert.equal(S.policies.length, 22);
   assert.deepEqual(plain(S.policies.map((p) => p.num)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 101, 102, 103, 201, 202, 203, 204, 205, 901, 902]);
   for (const p of S.policies) {
-    assert.match(p.name, /^CA\d{3}-(GRANT|BLOCK|SESSION)-SMB-[A-Za-z]+-.+-v1\.0(\.([1-9]|1[0-2]))?$/, p.name);
+    assert.match(p.name, /^CA\d{3}-(GRANT|BLOCK|SESSION)-SMB-[A-Za-z]+-.+-v1\.0(\.([1-9]|1[0-3]))?$/, p.name);
     assert.equal(S.personaOfPolicy(S, p.name) != null, true, `${p.name} has a section`);
   }
   assert.equal(new Set(S.policies.map((p) => p.name)).size, 22, 'names are unique');
@@ -301,7 +301,7 @@ test('1.0.2 (the guide\'s Appendix 1): CA005 adds the admin portals, CA007 guard
   const { S } = world();
   const b = S.bundle();
   const by = (n) => b.policies.find((p) => p.displayName.startsWith(n));
-  assert.equal(S.release, '1.0.12');
+  assert.equal(S.release, '1.0.13');
   assert.deepEqual(plain(by('CA005').conditions.applications.includeApplications), ['MicrosoftAdminPortals', '797f4846-ba00-4fd7-ba43-dac1f8f63013']);
   const ca7 = by('CA007');
   assert.equal(ca7.displayName, 'CA007-GRANT-SMB-Global-RegisterOrJoinDevices-AnyPlatform-MFA-v1.0.2');
@@ -505,7 +505,7 @@ test('1.0.9 (the SMB review, Mihai 30 Oct): admins are not held to the compliant
 test('1.0.10 (Mihai 30 Oct: "103 may become: admins outside the allowed countries only through a compliant network connection"): CA103 replaces CA104', async () => {
   const { S } = world();
   const b = S.bundle();
-  assert.equal(S.release, '1.0.12');
+  assert.equal(S.release, '1.0.13');
   const p = b.policies.find((x) => x.displayName.startsWith('CA103'));
   assert.equal(p.displayName, 'CA103-BLOCK-SMB-Admins-AnyApp-AnyPlatform-OutsideAllowedCountriesUnlessCompliantNetwork-v1.0.10');
   const L = b.namedLocations.find((l) => l.displayName === 'SMB - Allowed countries');
@@ -538,15 +538,18 @@ test('1.0.11 (Pjotr 15 Dec: optional policies for Entra ID P2, user risk and sig
   const sif = { frequencyInterval: 'everyTime', authenticationType: 'primaryAndSecondaryAuthentication', isEnabled: true };
   const s = by('CA011'), u = by('CA012');
   assert.equal(s.displayName, 'CA011-GRANT-SMB-Global-AnyApp-AnyPlatform-MediumHighSignInRisk-v1.0.11');
-  assert.equal(u.displayName, 'CA012-GRANT-SMB-Global-AnyApp-AnyPlatform-MediumHighUserRisk-v1.0.11');
+  assert.equal(u.displayName, 'CA012-GRANT-SMB-Global-AnyApp-AnyPlatform-MediumHighUserRisk-v1.0.13');
   assert.deepEqual(plain(s.conditions.signInRiskLevels), ['high', 'medium']);
   assert.deepEqual(plain(s.conditions.userRiskLevels), []);
   assert.equal(s.grantControls.authenticationStrength.id, '00000000-0000-0000-0000-000000000002', 'the built-in Multifactor authentication strength');
   assert.deepEqual(plain(s.grantControls.builtInControls), []);
   assert.deepEqual(plain(u.conditions.userRiskLevels), ['high', 'medium']);
   assert.deepEqual(plain(u.conditions.signInRiskLevels), []);
-  assert.deepEqual(plain(u.grantControls.builtInControls), ['riskRemediation'], 'Learn: risk remediation stands alone in the grant');
-  assert.equal(u.grantControls.authenticationStrength, undefined);
+  // 34404 (Pjotr 18 Dec: Graph 400 BadRequest on CA012): Graph wants risk remediation AND an authentication strength
+  assert.deepEqual(plain(u.grantControls.builtInControls), ['riskRemediation']);
+  assert.equal(u.grantControls.operator, 'AND', 'Graph: riskRemediation is accompanied by authenticationStrength with AND');
+  assert.equal(u.grantControls.authenticationStrength.id, '00000000-0000-0000-0000-000000000002', 'the built-in Multifactor authentication strength');
+  assert.deepEqual(plain(u.conditions.applications.excludeApplications), [], 'Graph: all applications, none excluded');
   for (const p of [s, u]) {
     assert.deepEqual(plain(p.sessionControls.signInFrequency), sif, `${p.displayName}: sign-in frequency every time`);
     assert.deepEqual(plain(p.conditions.users.includeUsers), ['All']);

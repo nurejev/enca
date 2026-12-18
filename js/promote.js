@@ -182,6 +182,21 @@ const PROMOTE = {
 
   items: [
     {
+      n: 410,
+      ws: "ca",
+      title: "🧬 SMB Basic CA012 deploys: risk remediation with an authentication strength (1.0.13)",
+      tools: ["Baseline"],
+      builds: [34404],
+      risk: "low",
+      what: "js/baselineSmbData.js: CA012 grants riskRemediation AND the built-in Multifactor authentication strength (operator AND), catalog release 1.0.13. js/mslearn.js: azure-vm-signin-mfa skips risk-remediation policies (no app may be excluded). Tests in tools/baseline-smb.test.cjs. Stacked on queue 409 (CA902, same catalog file).",
+      why: "Pjotr, 18 Dec 2026: importing CA012-GRANT-SMB-Global-AnyApp-AnyPlatform-MediumHighUserRisk-v1.0.11 failed with Graph 400 BadRequest. Graph documents that riskRemediation must be accompanied by authenticationStrength with AND. Risk low: one policy definition; it never deployed before.",
+      test: [
+        "Beta, SMB Basic, Entra ID P2 tenant: 📥 Import with CA012 ticked creates CA012-GRANT-SMB-Global-AnyApp-AnyPlatform-MediumHighUserRisk-v1.0.13 Report-only without an error.",
+        "The policy shows grant Require risk remediation plus Authentication strength: Multifactor authentication, sign-in frequency every time.",
+        "node tools/baseline-smb.test.cjs and the whole suite pass.",
+      ],
+    },
+    {
       n: 409,
       ws: "ca",
       title: "SMB Basic 1.0.12 — CA902 break-glass sessions: sign-in frequency 3 hours, never persistent (the E-Admins CA1105), landing Report-only",

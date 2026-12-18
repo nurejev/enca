@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34404, date: "2026-12-18", title: "SMB Basic CA012 deploys again",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "SMB Basic 1.0.13: CA012 (user risk, medium and high) failed to deploy with Graph request failed (400) BadRequest. Graph does not accept Require risk remediation alone; it now comes with the built-in Multifactor authentication strength, as the Entra portal does. The policy is named v1.0.13; a tenant on 1.0.11 never had it." }
+    ],
+  },
+  {
     build: 34403, date: "2026-12-18", title: "SMB Basic 1.0.12: break-glass sessions end after 3 hours",
     items: [
       { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.12 adds CA902 for the break-glass accounts, as CA1105 does for the E-Admins in the Limon-IT baseline: a session of CAB-SEC-U-BreakGlass ends after 3 hours and is never kept in the browser. Session controls only, so it blocks nothing. It has its own exclusion group, CAB-SEC-U-SMB-CA902-Exclusion, and lands Report-only like the rest of the import." },

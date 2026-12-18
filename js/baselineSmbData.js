@@ -188,13 +188,22 @@ const BASELINE_SMB = (() => {
     // klant Entra P2 heeft. user risk en signin risk. medium and high"):
     // CA011 and CA012, Entra ID Protection — imported only where the tenant
     // holds Entra ID P2
-    11: "1.0.11", 12: "1.0.11",
+    11: "1.0.11",
     // 1.0.12 (Pjotr 18 Dec: "smb baseline 1 new policies in ca9xx.
     // CA1105-SESSION-E-Admins-ASR-AllApps-SIF3h-NeverPersistent-v3.0"): the
     // Limon-IT E-Admins CA1105 for the SMB break-glass accounts — CA902
-    902: "1.0.12" };
+    902: "1.0.12",
+    // 1.0.13 (Pjotr 18 Dec: "CA012 ... Graph request failed (400): BadRequest"):
+    // Graph refuses riskRemediation on its own. Graph (conditionalAccessGrant
+    // Controls, special considerations): riskRemediation must be accompanied by
+    // authenticationStrength with the AND operator — the portal ticks Require
+    // authentication strength itself when Require risk remediation is picked.
+    // CA012 now grants risk remediation AND the built-in Multifactor
+    // authentication strength, as every working user-risk policy on devcf does.
+    // 1.0.11's CA012 could never be created, so no tenant holds it
+    12: "1.0.13" };
   // the catalog's own release: the newest policy version in it
-  const CATALOG_RELEASE = "1.0.12";
+  const CATALOG_RELEASE = "1.0.13";
   const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11", 902: "1.0.12" };
   const add = (num, kind, persona, words, entry, raw) => {
     const version = VERSION[num] || RELEASE;
@@ -335,18 +344,18 @@ const BASELINE_SMB = (() => {
   //   CA011 sign-in risk: the built-in Multifactor authentication strength
   //   CA012 user risk: Require risk remediation (Microsoft-managed: a
   //         password user changes the password after MFA, a passwordless
-  //         user's sessions are revoked and it signs in again). Learn: it
-  //         stands alone in the grant, on All resources, and needs Sign-in
-  //         frequency Every time. Needs users registered for MFA (and SSPR),
+  //         user's sessions are revoked and it signs in again). Learn: on All
+  //         resources, Sign-in frequency Every time, and (1.0.13) AND an
+  //         authentication strength — Graph refuses it alone with a 400. Needs users registered for MFA (and SSPR),
   //         and password writeback in a hybrid tenant.
   add(11, "GRANT", "Global", "AnyApp-AnyPlatform-MediumHighSignInRisk",
     { persona: "🌐 Base", include: ["All users"], exclude: [XG, ...SYNC_TXT], resources: "All resources", network: "Any network or location", conditions: ["Sign-in risk: High, Medium", "Client apps: Any client app"], grant: "Authentication strength: Multifactor authentication", block: false, session: "Sign-in frequency: Every time",
       requiresP2: true, description: "OPTIONAL — Entra ID P2 only. A sign-in Entra ID Protection rates medium or high risk needs MFA again, every time, which remediates the sign-in risk. Imported only where the tenant holds Entra ID P2 (without it the import leaves it unticked). Users must be registered for MFA, or the risky sign-in is blocked. Turn off the legacy Identity Protection sign-in risk policy so the two do not both apply. Read the Report-only results before it goes On." },
     { conditions: cond(internalButSync(11), { signInRiskLevels: ["high", "medium"] }), grantControls: strength(S_MFA), sessionControls: sifEveryTime });
   add(12, "GRANT", "Global", "AnyApp-AnyPlatform-MediumHighUserRisk",
-    { persona: "🌐 Base", include: ["All users"], exclude: [XG, ...SYNC_TXT], resources: "All resources", network: "Any network or location", conditions: ["User risk: High, Medium", "Client apps: Any client app"], grant: "Require risk remediation", block: false, session: "Sign-in frequency: Every time",
+    { persona: "🌐 Base", include: ["All users"], exclude: [XG, ...SYNC_TXT], resources: "All resources", network: "Any network or location", conditions: ["User risk: High, Medium", "Client apps: Any client app"], grant: "Require risk remediation<br>Authentication strength: Multifactor authentication<br>_Require all of the selected controls_", block: false, session: "Sign-in frequency: Every time",
       requiresP2: true, description: "OPTIONAL — Entra ID P2 only. A user Entra ID Protection rates medium or high risk must remediate: Microsoft-managed remediation asks MFA and a secure password change, or revokes a passwordless user's sessions — the user risk is then closed. Imported only where the tenant holds Entra ID P2 (without it the import leaves it unticked). Users must be registered for MFA and self-service password reset, or they are blocked instead; a hybrid tenant needs password writeback. Turn off the legacy Identity Protection user risk policy so the two do not both apply. Read the Report-only results before it goes On." },
-    { conditions: cond(internalButSync(12), { userRiskLevels: ["high", "medium"] }), grantControls: { operator: "OR", builtInControls: ["riskRemediation"], customAuthenticationFactors: [], termsOfUse: [] }, sessionControls: sifEveryTime });
+    { conditions: cond(internalButSync(12), { userRiskLevels: ["high", "medium"] }), grantControls: { operator: "AND", builtInControls: ["riskRemediation"], customAuthenticationFactors: [], termsOfUse: [], authenticationStrength: { id: S_MFA } }, sessionControls: sifEveryTime });
 
   // ADM — admins, stricter than security defaults
   add(101, "GRANT", "Admins", "AnyApp-AnyPlatform-PhishingResistantMFA",
