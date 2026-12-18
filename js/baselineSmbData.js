@@ -32,7 +32,7 @@
 // written the CloudFellows way: CAnnn-KIND-SMB-Persona-…-vX.Y. "SMB" is the
 // marker this catalog claims a name by — a CA001 without it is someone
 // else's CA001.
-//   BASE  CA001–CA012  replaces security defaults (+ registration, device
+//   BASE  CA001–CA013  replaces security defaults (+ registration, device
 //                      join, unmanaged desktop sessions — 1.0.2; app
 //                      protection — 1.0.4; EU countries only — 1.0.6)
 //   ADM   CA101–CA103  admins, stricter than security defaults (1.0.10: CA103
@@ -201,10 +201,15 @@ const BASELINE_SMB = (() => {
     // CA012 now grants risk remediation AND the built-in Multifactor
     // authentication strength, as every working user-risk policy on devcf does.
     // 1.0.11's CA012 could never be created, so no tenant holds it
-    12: "1.0.13" };
+    12: "1.0.13",
+    // 1.0.14 (CR 2026-12-04, Pjotr 18 Dec: "splits maar en een nieuw nummer"):
+    // CA003 blocks the device code flow alone; authentication transfer is its
+    // own policy, CA013. Microsoft Learn describes one policy per flow, and
+    // one policy for both does not work reliably
+    3: "1.0.14", 13: "1.0.14" };
   // the catalog's own release: the newest policy version in it
-  const CATALOG_RELEASE = "1.0.13";
-  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11", 902: "1.0.12" };
+  const CATALOG_RELEASE = "1.0.14";
+  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11", 13: "1.0.14", 902: "1.0.12" };
   const add = (num, kind, persona, words, entry, raw) => {
     const version = VERSION[num] || RELEASE;
     const name = `CA${String(num).padStart(3, "0")}-${kind}-SMB-${persona}-${words}-v${version}`;
@@ -241,9 +246,9 @@ const BASELINE_SMB = (() => {
       replacesSd: true, description: "Blocks every legacy-protocol sign-in (IMAP, POP, SMTP AUTH, Exchange ActiveSync basic), as security defaults does. Goes On at the ⇄ switch." },
     { conditions: cond(everyoneButSync(2), { clientAppTypes: ["exchangeActiveSync", "other"] }), grantControls: block });
   add(3, "BLOCK", "Global", "AnyApp-AnyPlatform-DeviceCodeFlow",
-    { persona: "🌐 Base", include: ["All users"], exclude: SYNC_TXT, resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app", "Auth flows: Device code flow, Authentication transfer"], grant: "Block access", block: true, session: "",
-      replacesSd: true, description: "Blocks the device code flow and authentication transfer, as security defaults does for new tenants since 1 July 2026. Goes On at the ⇄ switch." },
-    { conditions: cond(everyoneButSync(3), { authenticationFlows: { transferMethods: "deviceCodeFlow,authenticationTransfer" } }), grantControls: block });
+    { persona: "🌐 Base", include: ["All users"], exclude: SYNC_TXT, resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app", "Auth flows: Device code flow"], grant: "Block access", block: true, session: "",
+      replacesSd: true, description: "Blocks the device code flow, as security defaults does for new tenants since 1 July 2026. Authentication transfer is blocked by CA013, a policy of its own (1.0.14). Goes On at the ⇄ switch." },
+    { conditions: cond(everyoneButSync(3), { authenticationFlows: { transferMethods: "deviceCodeFlow" } }), grantControls: block });
   add(4, "GRANT", "Admins", "AnyApp-AnyPlatform-MFA",
     { persona: "🌐 Base", include: [ROLES_TXT], resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Require multifactor authentication", block: false, session: "",
       replacesSd: true, description: "MFA for the admin roles security defaults names, on every resource. Kept apart from CA001 so an admin is never only as safe as the all-users policy. Goes On at the ⇄ switch." },
@@ -254,7 +259,7 @@ const BASELINE_SMB = (() => {
     { conditions: { ...cond(everyoneButSync(5)), applications: apps({ includeApplications: ["MicrosoftAdminPortals", AZURE_MGMT] }) }, grantControls: mfa });
   add(6, "GRANT", "Global", "RegisterSecurityInfo-AnyPlatform-MFAorTAP",
     { persona: "🌐 Base", include: ["All users"], exclude: [XG], resources: "User action: register security information", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Authentication strength: Multifactor authentication", block: false, session: "",
-      description: "Registering or changing a sign-in method needs MFA — or a Temporary Access Pass, which the built-in Multifactor authentication strength accepts, so a new user's first method is registered with a TAP. Stays Report-only at the switch." },
+      description: "Registering or changing a sign-in method needs MFA — or a Temporary Access Pass, which the built-in Multifactor authentication strength accepts, so a new user's first method is registered with a TAP. Lands Off (a user action has no Report-only); turn it On right after the switch, with CA901 and CA902, once Temporary Access Pass is enabled.", landsOff: true },
     { conditions: { ...cond(internal(6)), applications: apps({ includeApplications: [], includeUserActions: ["urn:user:registersecurityinfo"] }) }, grantControls: strength(S_MFA) });
   // 1.0.2: joining a device to Entra needs MFA (or a TAP). Learn: with this
   // user action only MFA or an authentication strength may be granted, no
@@ -263,7 +268,7 @@ const BASELINE_SMB = (() => {
   // the import's pre-flight reads that setting.
   add(7, "GRANT", "Global", "RegisterOrJoinDevices-AnyPlatform-MFA",
     { persona: "🌐 Base", include: ["All users"], exclude: [XG], resources: "User action: register or join devices", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Authentication strength: Multifactor authentication", block: false, session: "",
-      description: "Registering or Entra-joining a device needs MFA — or a Temporary Access Pass, so a new laptop is joined with a TAP. Needs Entra ID → Devices → Device settings, Require MFA to register or join devices, set to No." },
+      description: "Registering or Entra-joining a device needs MFA — or a Temporary Access Pass, so a new laptop is joined with a TAP. Needs Entra ID → Devices → Device settings, Require MFA to register or join devices, set to No. Lands Off (a user action has no Report-only), and keeps its trial: try it before it goes On.", landsOff: true },
     { conditions: { ...cond(internal(7)), applications: apps({ includeApplications: [], includeUserActions: ["urn:user:registerdevice"] }) }, grantControls: strength(S_MFA) });
   // 1.0.2: Windows and Macs that are not Entra joined are unmanaged — hybrid
   // joined, Entra registered and unregistered alike (Mihai: "hybrid is
@@ -357,6 +362,17 @@ const BASELINE_SMB = (() => {
       requiresP2: true, description: "OPTIONAL — Entra ID P2 only. A user Entra ID Protection rates medium or high risk must remediate: Microsoft-managed remediation asks MFA and a secure password change, or revokes a passwordless user's sessions — the user risk is then closed. Imported only where the tenant holds Entra ID P2 (without it the import leaves it unticked). Users must be registered for MFA and self-service password reset, or they are blocked instead; a hybrid tenant needs password writeback. Turn off the legacy Identity Protection user risk policy so the two do not both apply. Read the Report-only results before it goes On." },
     { conditions: cond(internalButSync(12), { userRiskLevels: ["high", "medium"] }), grantControls: { operator: "AND", builtInControls: ["riskRemediation"], customAuthenticationFactors: [], termsOfUse: [], authenticationStrength: { id: S_MFA } }, sessionControls: sifEveryTime });
 
+  // 1.0.14: authentication transfer (the QR-code hand-over of a session from
+  // one device to another) in a policy of its own. Security defaults does NOT
+  // block it, so CA013 has no replacesSd: it lands as the run lands
+  // (Report-only) and goes On by hand after seven days of measuring, also in a
+  // tenant that already left security defaults. The shared Teams devices are
+  // left out of both CA003 and CA013 (EXCLUDE.shared below).
+  add(13, "BLOCK", "Global", "AnyApp-AnyPlatform-AuthenticationTransfer",
+    { persona: "🌐 Base", include: ["All users"], exclude: SYNC_TXT, resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app", "Auth flows: Authentication transfer"], grant: "Block access", block: true, session: "",
+      description: "Blocks authentication transfer, the hand-over of a signed-in session to another device by scanning a QR code (Outlook on Windows to Outlook on a phone). Security defaults does not block it, so this policy is not part of the ⇄ switch: it lands Report-only and goes On after seven days of measuring. Until then authentication transfer is not blocked. CA003 does the same for the device code flow." },
+    { conditions: cond(everyoneButSync(13), { authenticationFlows: { transferMethods: "authenticationTransfer" } }), grantControls: block });
+
   // ADM — admins, stricter than security defaults
   add(101, "GRANT", "Admins", "AnyApp-AnyPlatform-PhishingResistantMFA",
     { persona: "🛡 Admins", include: [ROLES_TXT], resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Authentication strength: Phishing-resistant MFA", block: false, session: "",
@@ -427,7 +443,7 @@ const BASELINE_SMB = (() => {
   // passkey combination, and the profile decides device-bound or synced.
   add(901, "GRANT", "BreakGlass", "AnyApp-AnyPlatform-Passkey",
     { persona: "🚨 Break-glass", include: [`${BG} (group)`], exclude: [`${excl(901)} (group)`], resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Authentication strength: SMB - Passkey (FIDO2)", block: false, session: "",
-      description: "The break-glass accounts sign in with a passkey and nothing else — a security key, a passkey in Microsoft Authenticator, or a synced passkey when the Passkey (FIDO2) profile that targets them allows synced passkeys. Excluded from every other SMB policy. Keep it Report-only until both accounts have a passkey registered — no passkey locks the last way in." },
+      description: "The break-glass accounts sign in with a passkey and nothing else — a security key, a passkey in Microsoft Authenticator, or a synced passkey when the Passkey (FIDO2) profile that targets them allows synced passkeys. Excluded from every other SMB policy except CA902. Keep it Report-only until both accounts have a passkey registered — no passkey locks the last way in." },
     { conditions: cond(users({ includeGroups: [G_BG] }, [gid(901)])), grantControls: strength(S_PASSKEY) });
   // 1.0.12 — CA902, the Limon-IT E-Admins CA1105 (SIF 3h, never persistent)
   // for the SMB break-glass accounts (Pjotr, 18 Dec 2026). An emergency
@@ -488,7 +504,7 @@ const BASELINE_SMB = (() => {
   //            blocks CA201–CA204 — SMB admins are mostly external people on
   //            their own devices (Mihai, 30 Oct); CA101/CA102/CA103 hold them
   const EXCLUDE = {
-    shared: [1, 3, 8, 9, 11, 12, 201, 202, 203, 204],
+    shared: [1, 3, 8, 9, 11, 12, 13, 201, 202, 203, 204],
     vm: [1, 11],
     defender: [9, 10, 103, 203, 204],
     passkey: [9, 203, 204],
@@ -528,7 +544,7 @@ const BASELINE_SMB = (() => {
     groupFilterPrefix: "CAB-SEC-U-",
     defaultAuName: "CA-RMAU-SMB-BASE",
     exclusionShape: "CAB-SEC-U-SMB-CAnnn-Exclusion",
-    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA012), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass (CA901–CA902), which also holds the break-glass accounts.",
+    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA013), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass (CA901–CA902), which also holds the break-glass accounts.",
     adminRoles: ADMIN_ROLES.map(([id, name]) => ({ id, name })),
     syncRoles: SYNC_ROLES.map(([id, name]) => ({ id, name })),
     personas: [
