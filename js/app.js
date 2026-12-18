@@ -13170,7 +13170,9 @@ This is a directory write. Nothing else changes.`)) return;
     try { Baseline.setActive("smb"); } catch (e) { console.warn("SMB active baseline:", e); }
     $("toolImport").click();
     if (opts.land) imLand = opts.land;
-    await imLoaded(BASELINE_SMB.bundle(), BASELINE_SMB.bundleLabel, opts.only ? { only: opts.only } : {});
+    // a failure inside imLoaded used to leave the empty ZIP chooser on screen with the error only in the console
+    try { await imLoaded(BASELINE_SMB.bundle(), BASELINE_SMB.bundleLabel, opts.only ? { only: opts.only } : {}); }
+    catch (err) { console.error("SMB import:", err); toast(`Could not open ${BASELINE_SMB.label} for import: <span>${esc((err && err.stack ? String(err.stack).split("\n").slice(0, 2).join(" · ") : "") || (err && err.message) || err)}</span>`); return false; }
     return true;
   }
 
