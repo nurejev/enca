@@ -26,25 +26,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://limo.goatcounter.com; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://management.azure.com https://limo.goatcounter.com https://enca.limon-it.nl https://api.github.com https://raw.githubusercontent.com https://cloudflare-dns.com; frame-src https://login.microsoftonline.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <!-- FIRST: stops the MSAL sign-in popup (and the silent-renewal iframe)
      from loading the whole app and eating its own auth response. -->
-<script src="js/popup-guard.js?v=345"></script>
+<script src="js/popup-guard.js?v=346"></script>
 <title>ENCA · Entra ID Configuration and Administration · Limon-IT</title>
-<link rel="icon" id="favicon" href="assets/favicon.svg?v=345" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=345">
+<link rel="icon" id="favicon" href="assets/favicon.svg?v=346" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=346">
 <!-- Deliberately BLOCKING, before first paint: applies this browser's known
      self-host branding (palette, logo, favicon) so a branded instance never
      flashes the default look on load. No-op without a stored brand. -->
-<script src="js/selfhost-boot.js?v=345"></script>
+<script src="js/selfhost-boot.js?v=346"></script>
 <!-- Anonymous, aggregate usage counting (GoatCounter): page views and
      tool-open counts only. No cookies, no identifiers, no tenant or policy
      data. count.js is self-hosted so the CSP allows only the count endpoint.
      Blocking it breaks nothing. Disclosed in README.md § privacy. -->
-<script src="js/counter.js?v=345"></script>
-<script data-goatcounter="https://limo.goatcounter.com/count" async src="vendor/count.js?v=345"></script>
-<link rel="stylesheet" href="css/workspace.css?v=345">
-<link rel="stylesheet" href="css/workspaces.css?v=345">
-<link rel="stylesheet" href="css/tool-layout.css?v=345">
-<link rel="stylesheet" href="css/list-detail.css?v=345">
-<link rel="stylesheet" href="css/flat-icons.css?v=345">
+<script src="js/counter.js?v=346"></script>
+<script data-goatcounter="https://limo.goatcounter.com/count" async src="vendor/count.js?v=346"></script>
+<link rel="stylesheet" href="css/workspace.css?v=346">
+<link rel="stylesheet" href="css/workspaces.css?v=346">
+<link rel="stylesheet" href="css/tool-layout.css?v=346">
+<link rel="stylesheet" href="css/list-detail.css?v=346">
+<link rel="stylesheet" href="css/flat-icons.css?v=346">
 </head>
 <body>
 
@@ -52,7 +52,7 @@
   <div class="hwrap">
     <button class="btn workspace-menu" id="workspaceMenu" aria-label="Open navigation" aria-controls="sideNav" aria-expanded="false" hidden>☰</button>
     <div class="logo" id="logoHome" title="Back to tools">
-      <img id="brandLogo" src="assets/logo-mark-light.svg?v=345" width="34" height="34" alt="ENCA">
+      <img id="brandLogo" src="assets/logo-mark-light.svg?v=346" width="34" height="34" alt="ENCA">
       <b id="brandOrg">Limon-<span>IT</span></b>
     </div>
     <span class="app-tag" id="brandTag">ENCA</span>
@@ -105,7 +105,7 @@
   <!-- ============ LOGIN ============ -->
   <section id="screen-login" class="screen active">
     <div class="login-card">
-      <img id="brandLogoLogin" src="assets/logo-mark-light.svg?v=345" width="76" height="76" alt="ENCA">
+      <img id="brandLogoLogin" src="assets/logo-mark-light.svg?v=346" width="76" height="76" alt="ENCA">
       <h1 id="brandLoginTitle">ENCA — Entra ID Configuration and Administration</h1>
       <p id="brandLoginBlurb">Sign in with your Microsoft Entra account to browse, document, analyze and back up your Conditional Access baseline — including the newest policy settings.</p>
       <button class="btn primary ms-btn" id="signInBtn">
@@ -4063,115 +4063,115 @@
 <script src="vendor/html-to-image.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="js/branding.js?v=345"></script>
-<script src="js/selfhost.js?v=345"></script>
-<script src="js/version.js?v=345"></script>
-<script src="js/verdict.js?v=345"></script>
-<script src="js/fork.js?v=345"></script>
-<script src="js/authConfig.js?v=345"></script>
-<script src="js/connection.js?v=345"></script>
-<script src="js/labels.js?v=345"></script>
-<script src="js/capabilities.js?v=345"></script>
-<script src="js/graph.js?v=345"></script>
-<script src="js/model.js?v=345"></script>
-<script src="js/render.js?v=345"></script>
-<script src="js/analyze.js?v=345"></script>
-<script src="js/whatif.js?v=345"></script>
-<script src="js/mslearn.js?v=345"></script>
-<script src="js/learntriage.js?v=345"></script>
-<script src="js/learnfeed.js?v=345"></script>
-<script src="js/gapcheck.js?v=345"></script>
-<script src="js/exclusions.js?v=345"></script>
-<script src="js/cascope.js?v=345"></script>
-<script src="js/coverage.js?v=345"></script>
-<script src="js/runmeta.js?v=345"></script>
-<script src="js/overview.js?v=345"></script>
-<script src="js/validator.js?v=345"></script>
-<script src="js/whatifeval.js?v=345"></script>
-<script src="js/builder.js?v=345"></script>
-<script src="js/onboard.js?v=345"></script>
-<script src="js/compare.js?v=345"></script>
-<script src="js/whois.js?v=345"></script>
-<script src="js/wave.js?v=345"></script>
-<script src="js/sessionctl.js?v=345"></script>
-<script src="js/spgap.js?v=345"></script>
-<script src="js/groupuse.js?v=345"></script>
-<script src="js/iso3166.js?v=345"></script>
-<script src="js/causes.js?v=345"></script>
-<script src="js/locations.js?v=345"></script>
-<script src="js/locsignin.js?v=345"></script>
-<script src="js/workloadid.js?v=345"></script>
-<script src="js/whoissp.js?v=345"></script>
-<script src="js/authcontexts.js?v=345"></script>
-<script src="js/authstrengths.js?v=345"></script>
-<script src="js/recycle.js?v=345"></script>
-<script src="js/rmau.js?v=345"></script>
-<script src="js/camap.js?v=345"></script>
-<script src="js/rmaudoc.js?v=345"></script>
-<script src="js/termsofuse.js?v=345"></script>
-<script src="js/audit.js?v=345"></script>
-<script src="js/drift.js?v=345"></script>
-<script src="js/guide.js?v=345"></script>
-<script src="js/userimpact.js?v=345"></script>
-<script src="js/smsvoice.js?v=345"></script>
-<script src="js/memberof.js?v=345"></script>
-<script src="js/devcheck.js?v=345"></script>
-<script src="js/idscore.js?v=345"></script>
-<script src="js/xtenant.js?v=345"></script>
-<script src="js/passkeys.js?v=345"></script>
-<script src="js/tokencov.js?v=345"></script>
-<script src="js/naming.js?v=345"></script>
-<script src="js/licgap.js?v=345"></script>
-<script src="js/teamsdev.js?v=345"></script>
-<script src="js/signinstore.js?v=345"></script>
-<script src="js/signins.js?v=345"></script>
-<script src="js/reportimpact.js?v=345"></script>
-<script src="js/changelog.js?v=345"></script>
-<script src="js/baselineData.js?v=345"></script>
-<script src="js/baselineJoeyData.js?v=345"></script>
-<script src="js/customPoliciesData.js?v=345"></script>
-<script src="js/baselineSmbData.js?v=345"></script>
-<script src="js/baselineLive.js?v=345"></script>
-<script src="js/pimplan.js?v=345"></script>
-<script src="js/pimscript.js?v=345"></script>
-<script src="js/encaaccess.js?v=345"></script>
-<script src="js/baseline.js?v=345"></script>
-<script src="js/eadminsData.js?v=345"></script>
-<script src="js/joeyPlusData.js?v=345"></script>
-<script src="js/secdefaults.js?v=345"></script>
-<script src="js/baselineCleanup.js?v=345"></script>
-<script src="js/groupTemplates.js?v=345"></script>
-<script src="js/assign.js?v=345"></script>
-<script src="js/cagroups.js?v=345"></script>
-<script src="js/groupmerge.js?v=345"></script>
-<script src="js/dgfill.js?v=345"></script>
-<script src="js/dgadd.js?v=345"></script>
-<script src="js/deploydash.js?v=345"></script>
-<script src="js/trv2.js?v=345"></script>
-<script src="js/gsa.js?v=345"></script>
-<script src="js/egress.js?v=345"></script>
-<script src="js/devicecleanup.js?v=345"></script>
-<script src="js/appaccess.js?v=345"></script>
-<script src="js/m365harden.js?v=345"></script>
-<script src="js/groupsview.js?v=345"></script>
-<script src="js/runledger.js?v=345"></script>
-<script src="js/bgvault.js?v=345"></script>
-<script src="js/protect.js?v=345"></script>
-<script src="js/policy-compare.js?v=345"></script>
-<script src="js/import.js?v=345"></script>
-<script src="js/baselineUpdate.js?v=345"></script>
-<script src="js/dgtrial.js?v=345"></script>
-<script src="js/export.js?v=345"></script>
-<script src="js/demo.js?v=345"></script>
-<script src="js/list-detail.js?v=345"></script>
-<script src="js/flat-icons.js?v=345"></script>
-<script src="js/workspace.js?v=345"></script>
-<script src="js/analysis-jobs.js?v=345"></script>
-<script src="js/search-suggest.js?v=345"></script>
-<script src="js/app.js?v=345"></script>
-<script src="js/col-resize.js?v=345"></script>
-<script src="js/accessibility.js?v=345"></script>
-<script src="js/workspaces.js?v=345"></script>
-<script src="js/tool-layout.js?v=345"></script>
+<script src="js/branding.js?v=346"></script>
+<script src="js/selfhost.js?v=346"></script>
+<script src="js/version.js?v=346"></script>
+<script src="js/verdict.js?v=346"></script>
+<script src="js/fork.js?v=346"></script>
+<script src="js/authConfig.js?v=346"></script>
+<script src="js/connection.js?v=346"></script>
+<script src="js/labels.js?v=346"></script>
+<script src="js/capabilities.js?v=346"></script>
+<script src="js/graph.js?v=346"></script>
+<script src="js/model.js?v=346"></script>
+<script src="js/render.js?v=346"></script>
+<script src="js/analyze.js?v=346"></script>
+<script src="js/whatif.js?v=346"></script>
+<script src="js/mslearn.js?v=346"></script>
+<script src="js/learntriage.js?v=346"></script>
+<script src="js/learnfeed.js?v=346"></script>
+<script src="js/gapcheck.js?v=346"></script>
+<script src="js/exclusions.js?v=346"></script>
+<script src="js/cascope.js?v=346"></script>
+<script src="js/coverage.js?v=346"></script>
+<script src="js/runmeta.js?v=346"></script>
+<script src="js/overview.js?v=346"></script>
+<script src="js/validator.js?v=346"></script>
+<script src="js/whatifeval.js?v=346"></script>
+<script src="js/builder.js?v=346"></script>
+<script src="js/onboard.js?v=346"></script>
+<script src="js/compare.js?v=346"></script>
+<script src="js/whois.js?v=346"></script>
+<script src="js/wave.js?v=346"></script>
+<script src="js/sessionctl.js?v=346"></script>
+<script src="js/spgap.js?v=346"></script>
+<script src="js/groupuse.js?v=346"></script>
+<script src="js/iso3166.js?v=346"></script>
+<script src="js/causes.js?v=346"></script>
+<script src="js/locations.js?v=346"></script>
+<script src="js/locsignin.js?v=346"></script>
+<script src="js/workloadid.js?v=346"></script>
+<script src="js/whoissp.js?v=346"></script>
+<script src="js/authcontexts.js?v=346"></script>
+<script src="js/authstrengths.js?v=346"></script>
+<script src="js/recycle.js?v=346"></script>
+<script src="js/rmau.js?v=346"></script>
+<script src="js/camap.js?v=346"></script>
+<script src="js/rmaudoc.js?v=346"></script>
+<script src="js/termsofuse.js?v=346"></script>
+<script src="js/audit.js?v=346"></script>
+<script src="js/drift.js?v=346"></script>
+<script src="js/guide.js?v=346"></script>
+<script src="js/userimpact.js?v=346"></script>
+<script src="js/smsvoice.js?v=346"></script>
+<script src="js/memberof.js?v=346"></script>
+<script src="js/devcheck.js?v=346"></script>
+<script src="js/idscore.js?v=346"></script>
+<script src="js/xtenant.js?v=346"></script>
+<script src="js/passkeys.js?v=346"></script>
+<script src="js/tokencov.js?v=346"></script>
+<script src="js/naming.js?v=346"></script>
+<script src="js/licgap.js?v=346"></script>
+<script src="js/teamsdev.js?v=346"></script>
+<script src="js/signinstore.js?v=346"></script>
+<script src="js/signins.js?v=346"></script>
+<script src="js/reportimpact.js?v=346"></script>
+<script src="js/changelog.js?v=346"></script>
+<script src="js/baselineData.js?v=346"></script>
+<script src="js/baselineJoeyData.js?v=346"></script>
+<script src="js/customPoliciesData.js?v=346"></script>
+<script src="js/baselineSmbData.js?v=346"></script>
+<script src="js/baselineLive.js?v=346"></script>
+<script src="js/pimplan.js?v=346"></script>
+<script src="js/pimscript.js?v=346"></script>
+<script src="js/encaaccess.js?v=346"></script>
+<script src="js/baseline.js?v=346"></script>
+<script src="js/eadminsData.js?v=346"></script>
+<script src="js/joeyPlusData.js?v=346"></script>
+<script src="js/secdefaults.js?v=346"></script>
+<script src="js/baselineCleanup.js?v=346"></script>
+<script src="js/groupTemplates.js?v=346"></script>
+<script src="js/assign.js?v=346"></script>
+<script src="js/cagroups.js?v=346"></script>
+<script src="js/groupmerge.js?v=346"></script>
+<script src="js/dgfill.js?v=346"></script>
+<script src="js/dgadd.js?v=346"></script>
+<script src="js/deploydash.js?v=346"></script>
+<script src="js/trv2.js?v=346"></script>
+<script src="js/gsa.js?v=346"></script>
+<script src="js/egress.js?v=346"></script>
+<script src="js/devicecleanup.js?v=346"></script>
+<script src="js/appaccess.js?v=346"></script>
+<script src="js/m365harden.js?v=346"></script>
+<script src="js/groupsview.js?v=346"></script>
+<script src="js/runledger.js?v=346"></script>
+<script src="js/bgvault.js?v=346"></script>
+<script src="js/protect.js?v=346"></script>
+<script src="js/policy-compare.js?v=346"></script>
+<script src="js/import.js?v=346"></script>
+<script src="js/baselineUpdate.js?v=346"></script>
+<script src="js/dgtrial.js?v=346"></script>
+<script src="js/export.js?v=346"></script>
+<script src="js/demo.js?v=346"></script>
+<script src="js/list-detail.js?v=346"></script>
+<script src="js/flat-icons.js?v=346"></script>
+<script src="js/workspace.js?v=346"></script>
+<script src="js/analysis-jobs.js?v=346"></script>
+<script src="js/search-suggest.js?v=346"></script>
+<script src="js/app.js?v=346"></script>
+<script src="js/col-resize.js?v=346"></script>
+<script src="js/accessibility.js?v=346"></script>
+<script src="js/workspaces.js?v=346"></script>
+<script src="js/tool-layout.js?v=346"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
 // ======================================================================
 const APP_BUILD = {
   version: "2.0",
-  build: 345,
+  build: 346,
   // 2.0 counts its own releases: build 322 IS v2.0.0, 323 will be v2.0.1.
   // `build` keeps increasing underneath — ?v= and the What's-new seen-marker
   // compare it numerically, so it never restarts; only the label does.
@@ -24,7 +24,7 @@ const APP_BUILD = {
   // thing I just pushed actually live?" is a question about minutes, not days.
   // UTC deliberately — a shared answer beats a local one when the person
   // asking and the person who pushed are in different places.
-  released: "2026-12-18T07:26Z",
+  released: "2026-12-18T08:11Z",
   // Stored UTC, shown in the reader's own timezone with the offset named.
   // A build is cut once, so one absolute instant is the right thing to record —
   // but "when was this last updated?" is asked by somebody sitting in a
