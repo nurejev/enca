@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34702, date: "2026-12-18", title: "Import: a tenant already on this baseline is not switched",
+    items: [
+      { kind: "fixed", tool: "Import", text: "📥 Import opened with ⇄ Switch baseline preselected on a tenant that already runs SMB Basic, because old exclusion groups of another baseline still stood in its policies. A tenant that already holds policies of the baseline being imported now opens with ♻ Match & replace when a policy is outdated (it is updated in place, the old version switched Off), otherwise 🧩 As shipped. Switch baseline stays one click away." },
+    ],
+  },
+  {
     build: 34701, date: "2026-12-18", title: "Production is build 346 (v2.0.24)",
     items: [
       { kind: "improved", tool: "General", text: "Production is build 346, ENCA v2.0.24: SMB Basic 1.0.14 (CA902, the CA012 fix, CA003 split into CA003 and CA013), the CA groups and Assign persona fixes, and Import selected no longer opening the backup dialog. This channel moves to cycle 347 (v2.0.25-beta.N)." }

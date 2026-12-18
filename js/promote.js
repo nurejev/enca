@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 414,
+      ws: "ca",
+      title: "📥 Import: a tenant already on the baseline opens with Match & replace or As shipped, not Switch",
+      tools: ["Import"],
+      builds: [34702],
+      risk: "low",
+      what: "js/app.js imLoaded: imOnThis (Baseline.familyCounts(policies) holds the bundle's catalog) overrides the ⇄ Switch default of imLooksSwitch; the default becomes replace when the plan has an upgrade, else shipped.",
+      why: "Pjotr, 18 Dec 2026, Limon-IT: Import opened with Switch baseline although the tenant already runs SMB Basic (old CAB-SEC-U-CAnnn-Exclusion groups made it look like a switch). Low: only the preselected radio changes; every mode is still choosable.",
+      test: [
+        "Limon-IT tenant (runs SMB Basic, one outdated CA003, no CA013): 🧬 Baseline, SMB Basic, 📥 Import selected. ♻ Match & replace is preselected, CA003 reads update in place, CA013 new policy.",
+        "A tenant on SMB with nothing outdated: 🧩 As shipped is preselected.",
+        "A CloudFellows-shaped tenant with no SMB policies importing SMB Basic: ⇄ Switch baseline is still preselected.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 413,
       ws: "ca",
       title: "↩ Back to persona works for any policy, with the persona's own group suggested from its other policies",
