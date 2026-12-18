@@ -19,6 +19,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 346, date: "2026-12-18", title: "SMB Basic: Import baseline works when nothing is missing",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "On a tenant that already holds every SMB Basic policy, 📥 Import baseline opened the plain backup ZIP chooser. It now opens 📥 Import with ENCA's own copy of SMB Basic, every policy listed and none ticked, so one can still be created again." },
+    ],
+  },
+  {
     build: 345, date: "2026-12-18", release: "2.0.23",
     title: "ENCA 2.0.23 — SMB Basic 1.0.14: CA902, CA012 deploys, CA003 split into CA003 and CA013",
     items: [

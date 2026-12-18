@@ -12146,7 +12146,7 @@ This is a directory write. Nothing else changes.`)) return;
     const n = blResult.toImport.length, k = blPicked(blResult).length;
     $("blImport").textContent = !n ? "📥 Import baseline →" : blPickOn() ? `📥 Import selected (${k} of ${n}) →` : `📥 Import baseline (${n}) →`;
     $("blImport").disabled = !!(n && blPickOn() && !k);
-    $("blImport").title = blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
+    $("blImport").title = blCat === "smb" && !n ? "Nothing is missing — opens ENCA's own copy of the baseline with none ticked" : blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
     // 34002: 🔄 Update tenant from baseline, SMB Basic only (Pjotr, 8 Dec)
     { const on = blCat === "smb" && typeof BaselineUpdate !== "undefined";
       const nU = on ? (blResult.counts.outdated || 0) : 0;   // the older versions; the preview finds the rest
@@ -12728,6 +12728,8 @@ This is a directory write. Nothing else changes.`)) return;
       + (res.toImportShared && res.toImportShared.length ? `, plus ${res.toImportShared.length} shared E-Admins ${res.toImportShared.length === 1 ? "policy" : "policies"}${res.catalog.id === "limonit" ? " — not in this file unless your backup holds them: 🚨 Create E-Admins on the 🧬 Baseline screen brings them in from ENCA's own copy, without a ZIP" : ", added from ENCA's own copy (or ＋ Create below)"}` : "") + ". ";
     if (res && res.catalog.id === "smb") {
       const only = new Set(picked.map((r) => r.baseline.name));
+      // 346: nothing in the gap (a tenant that holds the whole catalog) still opens ENCA's own copy, never the ZIP chooser
+      if (!n) { if (await imSmbLoad({ only })) $("imDesc").textContent = `Baseline ${res.catalog.label} ${res.catalog.release}: nothing is missing or outdated in this tenant, so none is ticked. Every policy of ENCA's own copy is listed; tick the ones to create.`; return; }
       if (await imSmbLoad({ only })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} you ticked on 🧬 Baseline are ticked here${only.size < n ? ` (${n - only.size} left out)` : ""}. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
       return;
     }
@@ -12990,7 +12992,9 @@ This is a directory write. Nothing else changes.`)) return;
     try { Baseline.setActive("smb"); } catch (e) { console.warn("SMB active baseline:", e); }
     $("toolImport").click();
     if (opts.land) imLand = opts.land;
-    await imLoaded(BASELINE_SMB.bundle(), BASELINE_SMB.bundleLabel, opts.only ? { only: opts.only } : {});
+    // a failure inside imLoaded used to leave the empty ZIP chooser on screen with the error only in the console
+    try { await imLoaded(BASELINE_SMB.bundle(), BASELINE_SMB.bundleLabel, opts.only ? { only: opts.only } : {}); }
+    catch (err) { console.error("SMB import:", err); toast(`Could not open ${BASELINE_SMB.label} for import: <span>${esc((err && err.stack ? String(err.stack).split("\n").slice(0, 2).join(" · ") : "") || (err && err.message) || err)}</span>`); return false; }
     return true;
   }
 
