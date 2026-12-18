@@ -182,6 +182,23 @@ const PROMOTE = {
 
   items: [
     {
+      n: 411,
+      ws: "ca",
+      title: "🧬 SMB Basic 1.0.14: CA003 device code flow only, new CA013 authentication transfer; CA006 and CA007 land Off",
+      tools: ["Baseline"],
+      builds: [34405],
+      risk: "medium",
+      what: "js/baselineSmbData.js: CA003 v1.0.14 transferMethods deviceCodeFlow only; CA013-BLOCK-SMB-Global-AnyApp-AnyPlatform-AuthenticationTransfer-v1.0.14 (all users but the sync roles, exclusion group CAB-SEC-U-SMB-CA013-Exclusion, break-glass and TeamsSharedDevices excluded, block, no replacesSd so it lands Report-only and is not part of the switch); catalog release 1.0.14; unit note CA001-CA013; CA006 and CA007 landsOff with new texts; CA901 text. js/app.js: import descriptions. Tests in tools/baseline-smb.test.cjs. Stacked on nothing: beta main is 34404.",
+      why: "Pjotr, 18 Dec 2026 (CR 2026-12-04 and its addendum): Microsoft Learn describes one policy per authentication flow and one policy for both is not reliable. Medium: an existing policy (CA003) changes definition and a new blocking policy appears; CA013 lands Report-only so nothing is blocked until it is turned On.",
+      test: [
+        "Beta, SMB Basic: 🧬 Baseline shows 1.0.14, CA003 Outdated (v1.0.14) and CA013 new under 🌐 Base.",
+        "📥 Import with CA003 and CA013 ticked in a test tenant: both exist, each with CAB-SEC-U-TeamsSharedDevices, CAB-SEC-U-BreakGlass and its own exclusion group in excludeGroups; CA003 shows Auth flows: Device code flow only, CA013 Authentication transfer; CA013 lands Report-only.",
+        "A tenant on 1.0.13: the import replaces CA003 with v1.0.14 in the same state and adds CA013 Report-only. ⇄ switch still turns CA001-CA005 On and leaves CA013 alone.",
+        "DevCF (after Mihai's go): az login --use-device-code is blocked by CA003; scanning the Outlook QR code on Windows with Outlook on a phone shows CA013 Report-only: Failure in the sign-in logs.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 410,
       ws: "ca",
       title: "🧬 SMB Basic CA012 deploys: risk remediation with an authentication strength (1.0.13)",
