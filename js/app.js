@@ -4915,7 +4915,10 @@
     // 33203 (e04): every baseline — CloudFellows too — lands as shipped, on
     // its own persona groups; 🚀 Trial on deployment group moves ONE policy
     // onto its CAD-SEC-U-DG-* group afterwards (the policy card).
-    imMode = opts.mode || (imSwitch && imLooksSwitch(imSwitch) ? "switch" : "shipped");
+    // 34408: a tenant that already runs THIS baseline is not switching to it, even when old exclusion groups of
+    // another baseline still stand in its policies. Updating what is there is Match & replace; only new policies, As shipped.
+    const imOnThis = !!(imSwitch && (Baseline.familyCounts(policies)[imSwitch.to.id] || 0) > 0);
+    imMode = opts.mode || (imSwitch && imLooksSwitch(imSwitch) && !imOnThis ? "switch" : imOnThis && imPlan.some((p) => p.upgrade) ? "replace" : "shipped");
     const dep = ["groups", "namedLocations", "authStrengths", "authContexts", "termsOfUse"].map(k => `${(bundle[k] || []).length} ${k}`).join(", ");
     $("imDesc").textContent = `${fileName}: ${bundle.policies.length} policies, dependencies: ${dep}.${bundle.depSkipped && bundle.depSkipped.length ? ` ${bundle.depSkipped.length} dependency file(s) could not be read.` : ""}`;
     // Only worth a Graph call when the file actually contains one.
