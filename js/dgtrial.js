@@ -357,6 +357,32 @@ const DgTrial = (() => {
     const m = /^CAD-SEC-U-DG-(.+)$/i.exec(String(dgName || "").replace(/\s*\(group\)$/i, "").trim());
     return (m && OWN_PERSONA[m[1].toUpperCase()]) || null;
   }
+  // 34407 (Pjotr 18 Dec: "back to persona should always be right", on an
+  // imported CA302 with a plain group id): the deployment group of the
+  // persona a policy NAME belongs to, whether or not it sits on it now.
+  function dgFor(name) {
+    const I = imp(); const persona = I ? I.personaOf(clean(name)) : null;
+    return (persona && DG()[persona]) || null;
+  }
+  // The tenant's own persona group, read off the persona's OTHER policies:
+  // the group most of them include as their only include (a deployment
+  // group never counts). incLists = each sibling's include labels, as the
+  // policy list shows them ("CA-ServiceAccounts (group)"). For the personas
+  // with no fixed CAB-SEC-U-Persona-* name (service accounts, factory
+  // workers, Global) this is the only evidence there is; null when none.
+  function inferOwnGroup(incLists) {
+    const n = new Map();
+    for (const inc of incLists || []) {
+      const l = (inc || []).filter((x) => lower(x) !== "none");
+      if (l.length !== 1) continue;
+      const m = /^(.*)\s+\(group\)$/i.exec(String(l[0]).trim());
+      if (!m || /^CAD-SEC-U-DG-/i.test(m[1].trim())) continue;
+      const k = m[1].trim(); n.set(k, (n.get(k) || 0) + 1);
+    }
+    let best = null, c = 0;
+    for (const [k, v] of n) if (v > c) { best = k; c = v; }
+    return best;
+  }
   // The include that puts a policy on exactly one group: no users, no roles, no guests.
   const ownInclude = (groupId) => ({ includeUsers: [], includeGroups: [groupId], includeRoles: [], includeGuestsOrExternalUsers: null });
   async function groupByName(G, name) {
@@ -403,5 +429,5 @@ const DgTrial = (() => {
   }
 
   return { RO, CF_ALL_USERS, CF_RULE, SMB_SD_RULE, DG_FALLBACK, catalogOf, dgLabel, rule, includeOf, trialInclude, sameInclude, onlyOn, usersWith, describe,
-    KEY, store, OWN_PERSONA, ownGroupFor, ownInclude, catalogSpec, bundleSpec, resolveSpec, preflight, trial, back, members, groupByName, readPreflight, report };
+    KEY, store, OWN_PERSONA, ownGroupFor, dgFor, inferOwnGroup, ownInclude, catalogSpec, bundleSpec, resolveSpec, preflight, trial, back, members, groupByName, readPreflight, report };
 })();

@@ -2064,12 +2064,12 @@
     $("stateChips").innerHTML = Render.stateChips(pool, stateFilter)
       + (idFilter ? `<button class="fchip active" data-idclear title="Policies named by the Overview finding you came from">From the Overview: ${pool.length} polic${pool.length === 1 ? "y" : "ies"} ✕</button>` : "");
     renderPersonaChips();
-    $("cardsView").innerHTML = Render.groupedCards(vis, selected, collapsedGroups, { onTrial: dgtOnTrial })
+    $("cardsView").innerHTML = Render.groupedCards(vis, selected, collapsedGroups, { onTrial: dgtBackable })
       || '<p class="mini" style="padding:20px">No policies match the current filter.</p>';
     // listRows re-applies state + search to the POOL itself, so it has to be
     // handed an already-persona-filtered pool or the List view would quietly
     // ignore the chips while Cards and Matrix honoured them.
-    document.querySelector("#ptable tbody").innerHTML = Render.listRows(pool.filter(personaMatch), selected, stateFilter, query, collapsedGroups, { onTrial: dgtOnTrial });
+    document.querySelector("#ptable tbody").innerHTML = Render.listRows(pool.filter(personaMatch), selected, stateFilter, query, collapsedGroups, { onTrial: dgtBackable });
     $("mtable").innerHTML = Render.matrix(vis.length ? vis : policies);
     // group checkboxes: indeterminate when only part of the group is selected
     document.querySelectorAll("[data-gsel]").forEach(cb => {
@@ -2323,8 +2323,19 @@
     const inc = (p.users && p.users.inc) || [];
     return inc.length === 1 && /^CAD-SEC-U-DG-/i.test(dgtGroupName(inc[0]));
   }
+  // 34407: ↩ Back to persona works for ANY policy that has a persona (an
+  // imported one included), not only one on a deployment group.
+  function dgtBackable(p) {
+    if (!p || !p.raw || typeof DgTrial === "undefined") return false;
+    const c = DgTrial.rule({ name: p.name, raw: p.raw }, { catalogId: dgtCatalogId() }).code;
+    return c !== "eadmins" && c !== "workload" && c !== "agents";
+  }
   function dgtButton(p) {
     if (typeof DgTrial === "undefined" || !p || !p.raw) return "";
+    if (!dgtOnTrial(p) && dgtBackable(p)) {
+      const r0 = DgTrial.rule({ name: p.name, raw: p.raw }, { catalogId: dgtCatalogId() });
+      return `<button class="btn" data-dgt="back" title="Put this policy on its persona's own group — the group is suggested from the persona's other policies and checked in this tenant before anything is written">↩ Back to persona</button> <button class="btn" data-dgt="trial"${r0.ok ? "" : ` aria-disabled="true"`} title="${esc(r0.ok ? `Include only ${r0.dg}${r0.label ? ` (${r0.label})` : ""} for a trial — the current include is saved first` : `${r0.reason}${r0.guidance ? `. ${r0.guidance}` : ""}`)}">🚀 Trial on deployment group</button>`;
+    }
     if (dgtOnTrial(p)) return `<button class="btn" data-dgt="back" title="Put back the include this policy had before its deployment-group trial — groups, directory roles and guests, exactly">↩ Back to persona</button>`;
     const r = DgTrial.rule({ name: p.name, raw: p.raw }, { catalogId: dgtCatalogId() });
     return `<button class="btn" data-dgt="trial"${r.ok ? "" : ` aria-disabled="true"`} title="${esc(r.ok ? `Include only ${r.dg}${r.label ? ` (${r.label})` : ""} for a trial — the current include is saved first` : `${r.reason}${r.guidance ? `. ${r.guidance}` : ""}`)}">🚀 Trial on deployment group</button>`;
@@ -2374,11 +2385,27 @@
       if (g) { t.id = g.id; t.name = g.displayName || n; } else t.err = `${n} is not in this tenant`;
     } catch (e) { t.err = e.message || String(e); }
   }
-  async function dgtTargetInit(dgName) {
-    const t = { mode: null, name: DgTrial.ownGroupFor(dgName) || "", id: null, err: null, dg: dgName };
-    if (t.name) { await dgtTargetResolve(t); if (t.id) t.mode = "own"; }
+  // The persona's own group: the CAB-SEC-U-Persona-* twin when it exists in
+  // this tenant, else the group the persona's other policies include (34407),
+  // else nothing — then the person types it. Never written unchecked.
+  // A policy on a deployment group (or with a trial record) knows its persona
+  // from that group. Any other policy is judged by the section it is listed
+  // under, so the persona's other policies come first: a name or number can
+  // read as another persona than the section (CA302 is Externals by the
+  // CloudFellows number range, Service accounts in the Limon-IT ranges).
+  async function dgtTargetInit(dgName, siblings, nameDg) {
+    const t = { mode: null, name: "", id: null, err: null, dg: dgName, from: null };
+    const std = DgTrial.ownGroupFor(dgName || nameDg), inf = DgTrial.inferOwnGroup(siblings);
+    const own = dgName ? [[std, "the persona's standard name"], [inf, "the persona's other policies"]] : [[inf, "the persona's other policies"], [std, "the persona's standard name"]];
+    const cands = own.filter((c) => c[0]);
+    for (const [n, from] of cands) {
+      t.name = n; await dgtTargetResolve(t);
+      if (t.id) { t.mode = "own"; t.from = from; break; }
+    }
+    if (!t.id && !cands.length) t.name = "";
     return t;
   }
+  const dgtSiblingIncs = (p) => { const k = String(Render.caGroup(p.name).key); return policies.filter((x) => x.id !== p.id && String(Render.caGroup(x.name).key) === k).map((x) => (x.users && x.users.inc) || []); };
   const dgtTargetReady = (t) => !!t && (t.mode === "ship" || (t.mode === "own" && !!t.id));
   const dgtOverride = (t) => (t && t.mode === "own" && t.id ? DgTrial.ownInclude(t.id) : null);
   function dgtTargetHtml(t, shipText) {
@@ -2386,7 +2413,7 @@
     const st = t.id ? `<span style="color:var(--on)">✓ in this tenant</span>` : t.err ? `<span style="color:var(--off)">⚠ ${esc(t.err)}</span>` : "";
     return `<h4 class="sd-h4">Put back on</h4>
       <label class="chk" style="margin:0;align-items:flex-start"><input type="radio" name="dgtTgt" value="own" ${t.mode === "own" ? "checked" : ""}><span class="mini"><b>Your persona group</b> — the include becomes this one group (no users, roles or guests)${t.dg ? `, instead of ${esc(t.dg)}` : ""}</span></label>
-      <div class="mini" style="margin:4px 0 8px 24px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" class="txt" id="dgtOwnName" value="${esc(t.name || "")}" placeholder="Group name, e.g. CAB-SEC-U-Persona-Admins" style="min-width:280px"> <button class="btn sm" id="dgtOwnCheck">Check</button> ${st}</div>
+      ${t.from && t.id ? `<div class="mini muted" style="margin:2px 0 0 24px">Suggested from ${esc(t.from)}.</div>` : ""}<div class="mini" style="margin:4px 0 8px 24px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><input type="text" class="txt" id="dgtOwnName" value="${esc(t.name || "")}" placeholder="Group name, e.g. CAB-SEC-U-Persona-Admins" style="min-width:280px"> <button class="btn sm" id="dgtOwnCheck">Check</button> ${st}</div>
       <label class="chk" style="margin:0;align-items:flex-start"><input type="radio" name="dgtTgt" value="ship" ${t.mode === "ship" ? "checked" : ""}><span class="mini"><b>What the baseline ships</b> — ${shipText}</span></label>
       ${t.mode ? "" : `<div class="sd-box warn mini" style="margin-top:8px">Choose where ${dgt && dgt.kind === "bulk" ? "these policies go" : "the policy goes"} back to. Nothing is written until you do.</div>`}`;
   }
@@ -2434,7 +2461,7 @@
           try { dgt.original = await DgTrial.resolveSpec(dgtCatalogSpec(p), dgtResolvers); dgt.source = "catalog"; }
           catch (e) { dgt.err = e.message || String(e); }
         }
-        dgt.target = await dgtTargetInit((dgt.rec && dgt.rec.dg) || dgtDgOf(p));
+        dgt.target = await dgtTargetInit((dgt.rec && dgt.rec.dg) || dgtDgOf(p), dgtSiblingIncs(p), DgTrial.dgFor(p.name));
       }
     } catch (e) { dgt.err = e.message || String(e); }
     dgtPaint();
@@ -2505,9 +2532,9 @@
   const dgbBlocked = (it) => (!dgtOverride(dgt && dgt.target) && !it.original) || !!(it.rec && it.rec.dgId && !DgTrial.onlyOn(DgTrial.includeOf(it.p.raw), it.rec.dgId) && !it.force);
   async function dgbOpen(key) {
     if (typeof DgTrial === "undefined") return;
-    const ps = policies.filter((p) => String(Render.caGroup(p.name).key) === String(key) && dgtOnTrial(p))
+    const ps = policies.filter((p) => String(Render.caGroup(p.name).key) === String(key) && dgtBackable(p))
       .sort((a, b) => String(a.name).localeCompare(String(b.name)));
-    if (!ps.length) { toast("No policy of this persona sits on a deployment group"); return; }
+    if (!ps.length) { toast("No policy of this persona can go back to it"); return; }
     const label = (Render.caGroup(ps[0].name).label || "this persona").replace(/\s*\(.*\)$/, "");
     dgt = { kind: "bulk", key, label, items: [], reading: true };
     $("dgtLedger").innerHTML = "";
@@ -2518,9 +2545,9 @@
     $("dgtModal").classList.add("open");
     const mine = dgt;
     for (const p of ps) { const it = await dgbResolve(p); if (dgt !== mine) return; mine.items.push(it); }
-    const dgs = mine.items.map((it) => dgtDgOf(it.p)).filter(Boolean);
+    const dgs = mine.items.map((it) => (it.rec && it.rec.dg) || dgtDgOf(it.p)).filter(Boolean);
     const dgName = dgs.sort((a, b) => dgs.filter((x) => x === b).length - dgs.filter((x) => x === a).length)[0] || null;
-    const t = await dgtTargetInit(dgName);
+    const t = await dgtTargetInit(dgName, mine.items.flatMap((it) => dgtSiblingIncs(it.p)), DgTrial.dgFor(mine.items[0].p.name));
     if (dgt !== mine) return;
     mine.target = t;
     mine.reading = false;
@@ -2531,7 +2558,7 @@
     const items = dgt.items, picked = dgtTargetReady(dgt.target) ? items.filter((it) => it.on && !dgbBlocked(it)) : [];
     const ov = dgtOverride(dgt.target), ship = dgt.target && dgt.target.mode === "ship";
     const nOn = picked.filter((it) => it.p.raw && it.p.raw.state === "enabled").length;
-    let html = `<p class="mini muted" style="margin:0 0 10px">Tenant: <b>${esc(tenantName || "")}</b> · ${items.length} ${items.length === 1 ? "policy" : "policies"} of ${esc(dgt.label)} on a deployment group${isDemo ? " · demo — simulated" : ""}</p>
+    let html = `<p class="mini muted" style="margin:0 0 10px">Tenant: <b>${esc(tenantName || "")}</b> · ${items.length} ${items.length === 1 ? "policy" : "policies"} of ${esc(dgt.label)}${isDemo ? " · demo — simulated" : ""}</p>
       ${dgtTargetHtml(dgt.target, "the include each policy shipped with, listed per policy below (for Joey Verlinden's baseline: his own groups and roles, not yours)")}
       <h4 class="sd-h4">Policies</h4>
       <p class="mini" style="margin:0 0 6px">Each ticked policy is put back on the choice above. Exclusions, conditions, controls and the <b>state</b> stay as they are — a Report-only policy stays Report-only.</p>
