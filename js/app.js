@@ -26667,7 +26667,7 @@ This is a directory write. Nothing else changes.`)) return;
   // and it is the same window 🚦 and 🎚 share, so a warm cache makes it
   // quick and a cold one on a large tenant does not — which is why the
   // page never waits for it.
-  const DD_SEL = "id,userPrincipalName,displayName,userType,accountEnabled,department,country";
+  const DD_SEL = "id,userPrincipalName,displayName,userType,accountEnabled,department,country,assignedLicenses";
   const DD_PREFIX = "CAD-SEC-U-DG-";
   let ddExOpen = new Set(); let ddModel = null, ddRaw = null, ddBusy = false, ddErr = null, ddGroup = "", ddRegion = "", ddGaps = "missing", ddAll = false, ddLf = {}, ddLpage = 1, ddList = "", ddReadiness = null, ddReadinessAt = null, ddRdBusy = false;
   const ddProg = makeProgress("dd");
