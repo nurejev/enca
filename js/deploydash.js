@@ -298,7 +298,7 @@ const DeployDash = (() => {
     });
     const cov = { enf: 0, ro: 0, none: 0, out: 0, in: 0 };
     const leftOut = [], noPolicy = [];
-    const who = (u) => ({ id: u.id, name: u.displayName || u.userPrincipalName, upn: u.userPrincipalName, type: lc(u.userType) === "guest" ? "guest" : "member" });
+    const who = (u) => Object.assign({ id: u.id, name: u.displayName || u.userPrincipalName, upn: u.userPrincipalName, type: lc(u.userType) === "guest" ? "guest" : "member" }, u.department ? { dept: String(u.department) } : {}, u.country ? { country: String(u.country) } : {});
     enabled.forEach((u) => {
       if (!inAny.has(u.id)) { cov.out++; leftOut.push(who(u)); return; }
       cov.in++;
@@ -666,22 +666,59 @@ const DeployDash = (() => {
 
   // The two lists only this page can make: who is in no deploy group, and
   // who is in one that no live policy includes (with the groups she is in).
+  const listRowsOf = (m, kind) => kind === "disabled" ? m.disabledList : kind === "nopolicy" ? m.noPolicy : m.leftOut;
+  // The search and filters of a list: text in name or UPN, member or guest,
+  // department, country. f = { q, type, dept, country } — all optional.
+  function listFilter(rows, f) {
+    const g = f || {}, q = String(g.q || "").trim().toLowerCase();
+    return rows.filter((r) => (!q || String(r.name).toLowerCase().includes(q) || String(r.upn).toLowerCase().includes(q))
+      && (!g.type || r.type === g.type) && (!g.dept || (g.dept === "-" ? !r.dept : r.dept === g.dept)) && (!g.country || (g.country === "-" ? !r.country : r.country === g.country)));
+  }
+  const tops = (rows, key) => { const c = new Map(); rows.forEach((r) => { const v = r[key] || "-"; c.set(v, (c.get(v) || 0) + 1); }); return [...c].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]))); };
+  const PAGE = 300;
+  // The part of a list that changes while you type: the count, the rows and
+  // the Show more button. The app swaps just this, so a search box keeps focus.
+  function listBody(m, o, kind) {
+    const np = kind === "nopolicy", dis = kind === "disabled";
+    const all = listRowsOf(m, kind), rows = listFilter(all, o.lf);
+    const cap = o.app ? PAGE * Math.max(1, o.lpage || 1) : 2000;
+    const shown = rows.slice(0, cap);
+    const who = (r) => o.app ? `<a href="#" class="dd-who" data-dd-who="${esc(r.upn)}" title="Open 🕵 Who is Anna to CA">${esc(r.name)}</a>` : `<b>${esc(r.name)}</b>`;
+    const more = o.app && rows.length > shown.length ? `<p style="margin:8px 0 0"><button type="button" class="btn" data-dd-more="1">Show ${fmt(Math.min(PAGE, rows.length - shown.length))} more</button></p>` : "";
+    const count = `<p class="mini muted dd-lcount" style="margin:0 0 6px">${rows.length === all.length ? plural(rows.length, "row") : `${fmt(rows.length)} of ${fmt(all.length)} match`}${rows.length > shown.length ? ` · showing ${fmt(shown.length)}` : ""}</p>`;
+    if (!rows.length) return `${count}<p class="mini muted">${all.length ? "No one matches this search." : dis ? "Nobody — no disabled accounts." : np ? "Nobody — every deploy-group member is targeted by a live policy." : "Nobody — every enabled user is in a deploy group."}</p>`;
+    return `${count}<div class="dd-twrap"><table class="cg-table dd-table"><thead><tr><th>Member</th><th>UPN</th><th>Type</th><th>Department</th><th>Country</th>${np || dis ? "<th>Deploy groups</th>" : ""}</tr></thead><tbody>
+      ${shown.map((r) => `<tr><td>${who(r)}</td><td>${esc(r.upn)}</td><td>${esc(r.type)}</td><td>${r.dept ? esc(r.dept) : '<span class="muted">—</span>'}</td><td>${r.country ? esc(r.country) : '<span class="muted">—</span>'}</td>${np ? `<td>${esc(r.groups.join(", "))}</td>` : dis ? `<td>${r.groups.length ? esc(r.groups.join(", ")) : '<span class="muted">no deploy group</span>'}</td>` : ""}</tr>`).join("")}
+      </tbody></table></div>${more}`;
+  }
+  // The list as CSV, with the search and filters applied (the app's Export button).
+  function listCsv(m, kind, f) {
+    const np = kind === "nopolicy", dis = kind === "disabled";
+    const rows = [["upn", "name", "type", "department", "country"].concat(np || dis ? ["deploy_groups"] : [])];
+    listFilter(listRowsOf(m, kind), f).forEach((r) => rows.push([r.upn, r.name, r.type, r.dept || "", r.country || ""].concat(np || dis ? [(r.groups || []).join("; ")] : [])));
+    return rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
+  }
+  // The two lists only this page can make: who is in no deploy group, and
+  // who is in one that no live policy includes (with the groups she is in).
   function listTable(m, o, kind) {
     const np = kind === "nopolicy", dis = kind === "disabled";
-    const rows = dis ? m.disabledList : np ? m.noPolicy : m.leftOut;
-    const cap = o.app ? 300 : 2000;
-    const shown = rows.slice(0, cap);
+    const rows = listRowsOf(m, kind);
     const title = dis ? `Disabled accounts, not counted — ${plural(rows.length, "user")}` : np ? `In a deploy group, no live policy — ${plural(rows.length, "enabled user")}` : `Left out — ${plural(rows.length, "enabled user")} in no deploy group`;
-    const head = o.app ? `<div class="dd-panel-head"><div><h4>${esc(title)}</h4><p class="mini muted" style="margin:0">${rows.length > cap ? `first ${fmt(cap)} of ${fmt(rows.length)} — the CSV and the HTML export hold all` : plural(rows.length, "row")} · ${dis ? "disabled accounts are never counted as left out — this shows where each one sits" : np ? "no enforced or report-only policy includes any of her deploy groups" : "the one list only this page can make"}</p></div>
-      <div class="dd-ctrl"><button type="button" class="btn" data-dd-list="">Close</button></div></div>`
+    const sub = dis ? "disabled accounts are never counted as left out — this shows where each one sits" : np ? "no enforced or report-only policy includes any of her deploy groups" : "the one list only this page can make";
+    const f = o.lf || {};
+    const opt = (list, cur, label) => `<option value="">${label}</option>${list.slice(0, 60).map(([v, n]) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(v === "-" ? "(none set)" : v)} · ${fmt(n)}</option>`).join("")}`;
+    const ctrls = o.app && rows.length ? `<div class="dd-lfilters"><input type="search" class="dd-lq" data-dd-lq placeholder="Search name or UPN…" value="${esc(f.q || "")}" aria-label="Search the list">
+      <select data-dd-lf="type" aria-label="Type"><option value="">Members and guests</option><option value="member"${f.type === "member" ? " selected" : ""}>Members only</option><option value="guest"${f.type === "guest" ? " selected" : ""}>Guests only</option></select>
+      <select data-dd-lf="dept" aria-label="Department">${opt(tops(rows, "dept"), f.dept, "Any department")}</select>
+      <select data-dd-lf="country" aria-label="Country">${opt(tops(rows, "country"), f.country, "Any country")}</select>
+      <button type="button" class="btn" data-dd-lcsv="${kind}">Export CSV (filtered)</button></div>` : "";
+    const head = o.app ? `<div class="dd-panel-head"><div><h4>${esc(title)}</h4><p class="mini muted" style="margin:0">${sub}</p></div>
+      <div class="dd-ctrl"><button type="button" class="btn" data-dd-list="">Close</button></div></div>${ctrls}`
       : `<h4>${esc(title)}</h4>`;
-    if (!rows.length) return `<section class="dd-panel dd-list">${head}<p class="mini muted">${dis ? "Nobody — no disabled accounts." : np ? "Nobody — every deploy-group member is targeted by a live policy." : "Nobody — every enabled user is in a deploy group."}</p></section>`;
-    const who = (r) => o.app ? `<a href="#" class="dd-who" data-dd-who="${esc(r.upn)}" title="Open 🕵 Who is Anna to CA">${esc(r.name)}</a>` : `<b>${esc(r.name)}</b>`;
+    const foot = dis ? "Disabled accounts take no sign-in, so they are outside the coverage numbers. A disabled account still in a deploy group can be cleaned up in 👥 CA groups." : np ? "These are in the deployment but nothing reaches them yet — a policy on their group, or a move to a group that has one, is the deployment's own decision." : "Who is left out is this page's answer; which group each one belongs in is the deployment's own decision — 👥 CA groups adds members, and a name opens 🕵 for her whole picture. Department and country are the directory's own fields, empty where nobody filled them in.";
     return `<section class="dd-panel dd-list" aria-label="${dis ? "Disabled" : np ? "No live policy" : "Left out"}">${head}
-      <div class="dd-twrap"><table class="cg-table dd-table"><thead><tr><th>Member</th><th>UPN</th><th>Type</th>${np || dis ? "<th>Deploy groups</th>" : ""}</tr></thead><tbody>
-      ${shown.map((r) => `<tr><td>${who(r)}</td><td>${esc(r.upn)}</td><td>${esc(r.type)}</td>${np ? `<td>${esc(r.groups.join(", "))}</td>` : dis ? `<td>${r.groups.length ? esc(r.groups.join(", ")) : '<span class="muted">no deploy group</span>'}</td>` : ""}</tr>`).join("")}
-      </tbody></table></div>
-      <p class="mini muted" style="margin:8px 0 0">${dis ? "Disabled accounts take no sign-in, so they are outside the coverage numbers. A disabled account still in a deploy group can be cleaned up in 👥 CA groups." : np ? "These are in the deployment but nothing reaches them yet — a policy on their group, or a move to a group that has one, is the deployment's own decision." : "Who is left out is this page's answer; which group each one belongs in is the deployment's own decision — 👥 CA groups adds members, and a name opens 🕵 for her whole picture."}</p></section>`;
+      <div class="dd-listbody">${listBody(m, o, kind)}</div>
+      <p class="mini muted" style="margin:8px 0 0">${foot}</p></section>`;
   }
   const leftOutTable = (m, o) => listTable(m, o, "leftout");
 
@@ -823,8 +860,8 @@ const DeployDash = (() => {
     SER.cov.forEach((d) => rows.push([d.label, m.cov[d.k]]));
     rows.push([]); rows.push(["no_live_policy_upn", "name", "type", "deploy_groups"]);
     (m.noPolicy || []).forEach((r) => rows.push([r.upn, r.name, r.type, r.groups.join("; ")]));
-    rows.push([]); rows.push(["left_out_upn", "name", "type"]);
-    m.leftOut.forEach((r) => rows.push([r.upn, r.name, r.type]));
+    rows.push([]); rows.push(["left_out_upn", "name", "type", "department", "country"]);
+    m.leftOut.forEach((r) => rows.push([r.upn, r.name, r.type, r.dept || "", r.country || ""]));
     return rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
   }
 
@@ -844,7 +881,7 @@ ${"" /* shared with css/app.css — keep the two in step */}
 .dd-cov{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:center;padding:12px 16px;border-radius:10px;background:var(--soft);margin:0 0 14px}
 .dd-big{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.dd-big small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:4px}
 .dd-kl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin-top:6px}.dd-kl b{font-variant-numeric:tabular-nums}.dd-kl i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
-.dd-out{color:var(--bad-fg);font-weight:600}.dd-miss{margin-top:4px;line-height:1.5}.dd-dis{background:repeating-linear-gradient(45deg,var(--dd-na),var(--dd-na) 3px,transparent 3px,transparent 6px);border:1px solid var(--dd-na);box-sizing:border-box}i.dd-dis{display:inline-block;width:10px;height:10px;border-radius:3px}.dd-view{margin-bottom:6px}@media(max-width:600px){.dd-cov{grid-template-columns:minmax(0,1fr)}}
+.dd-out{color:var(--bad-fg);font-weight:600}.dd-miss{margin-top:4px;line-height:1.5}.dd-lfilters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.dd-lfilters input,.dd-lfilters select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line,#ccd);border-radius:6px;background:var(--surface,#fff);color:inherit;max-width:240px}.dd-lq{min-width:220px}.dd-dis{background:repeating-linear-gradient(45deg,var(--dd-na),var(--dd-na) 3px,transparent 3px,transparent 6px);border:1px solid var(--dd-na);box-sizing:border-box}i.dd-dis{display:inline-block;width:10px;height:10px;border-radius:3px}.dd-view{margin-bottom:6px}@media(max-width:600px){.dd-cov{grid-template-columns:minmax(0,1fr)}}
 .dd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}@media(max-width:1100px){.dd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.dd-grid{grid-template-columns:minmax(0,1fr)}}
 .dd-panel,.dd-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px;min-width:0}.dd-panel h4,.dd-card h4{margin:0 0 10px;font-size:13.5px}
 .dd-card{display:flex;flex-direction:column;gap:10px}.dd-card h4{margin:0}.dd-panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:10px;align-items:baseline}.dd-panel-head h4{margin:0}
@@ -876,6 +913,6 @@ ${html(m, { app: false })}
 </div></body></html>`;
   }
 
-  return { build, html, toCsv, exportHtml, readinessOf, keyOf, sortNames, ORDER, SER, VERDICT, CSS, DEFAULT_REGIONS, regionFor, parseRegionCsv, regionsCsv, regionListHtml, gapsText, gapsCsv };
+  return { build, html, toCsv, listBody, listCsv, listFilter, exportHtml, readinessOf, keyOf, sortNames, ORDER, SER, VERDICT, CSS, DEFAULT_REGIONS, regionFor, parseRegionCsv, regionsCsv, regionListHtml, gapsText, gapsCsv };
 })();
 if (typeof module !== "undefined") module.exports = DeployDash;
