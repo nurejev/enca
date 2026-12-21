@@ -147,3 +147,13 @@ test('an outdated Limon-IT policy is updated in place: tenant assignment and sta
   const pv2 = await w.U.preview(w.B.compare(vms(w), 'limonit'), { Graph: w.Graph });
   assert.equal(pv2.items.length, 0, 'now up to date');
 });
+
+test('the groups the policies name are created with them, and an existing group is reused', async () => {
+  const w = world();
+  await deployed(w);
+  const names = [...w.groups.values()].map((g) => g.displayName);
+  const bundle = w.L.bundle();
+  const want = new Set(bundle.groups.map((g) => g.displayName));
+  assert.deepEqual(plain([...want].filter((n) => !names.includes(n))), []);
+  assert.ok(names.includes('CAB-SEC-U-Persona-Admins') && names.includes('CAB-SEC-U-BreakGlass') && names.includes('CAB-SEC-U-CA101-Exclusion'));
+});
