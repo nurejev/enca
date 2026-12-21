@@ -182,6 +182,21 @@ const PROMOTE = {
 
   items: [
     {
+      n: 415,
+      ws: "ca",
+      title: "🧬 Baseline: admin policies CA101-CA110 and CA112 on the admin roles and the group; CA110 spares admin portals and PIM",
+      tools: ["Baseline"],
+      builds: [34703],
+      risk: "medium",
+      what: "js/baselineData.js: include = CAB-SEC-U-Persona-Admins + the 132 CA100 roles, exclude += CAB-SEC-U-AdminServiceAccounts, patch version up on 11 policies; CA110 resources exclude Office 365 Portal, M365 Admin portal, Exchange Admin Center, ADIbizaUX, MS-PIM. js/groupTemplates.js: CAB-SEC-U-AdminServiceAccounts.",
+      why: "Pjotr, 21 Dec 2026, from a customer Conditional Access review: admins holding a role but outside Persona-Admins escaped CA101-CA112, and CA110 in Report-only would have blocked the admin portals and PIM. Medium: the catalog only drives comparison, but the real policies come from the reference tenant and must be changed there too.",
+      test: [
+        "🧬 Baseline on a tenant with CA101-CA112 at the old version: they read Outdated, and the card shows the roles plus the group.",
+        "Groups: CAB-SEC-U-AdminServiceAccounts is offered to create.",
+        "node --test tools/*.test.cjs all pass.",
+      ],
+    },
+    {
       n: 414,
       ws: "ca",
       title: "📥 Import: a tenant already on the baseline opens with Match & replace or As shipped, not Switch",
