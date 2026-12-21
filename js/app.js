@@ -12285,7 +12285,9 @@ This is a directory write. Nothing else changes.`)) return;
   // 34102: the baseline rows left UNticked for 📥 Import selected (by policy
   // name); empty means every missing or outdated policy is ticked
   const blPickOff = new Set();
-  const blPickOn = () => blCat === "smb" || (blCat === "joey" && !isDemo && typeof BaselineLive !== "undefined");
+  // 34706: the Limon-IT baseline carries its own copy too (js/baselineLimonitData.js), so it is picked, imported and updated the way SMB Basic is
+  const blOwnCopy = () => blCat === "smb" || (blCat === "limonit" && typeof BASELINE_LIMONIT_DATA !== "undefined");
+  const blPickOn = () => blOwnCopy() || (blCat === "joey" && !isDemo && typeof BaselineLive !== "undefined");
   const blPicked = (res) => (res ? res.toImport.filter((r) => !(blPickOn() && blPickOff.has(r.baseline.name))) : []);
   // 33205: the catalog the tool opens on — the one last shown for this tenant
   // (devcf holds all three baselines; Mihai picks which one to read), else
@@ -12354,9 +12356,9 @@ This is a directory write. Nothing else changes.`)) return;
     const n = blResult.toImport.length, k = blPicked(blResult).length;
     $("blImport").textContent = !n ? "📥 Import baseline →" : blPickOn() ? `📥 Import selected (${k} of ${n}) →` : `📥 Import baseline (${n}) →`;
     $("blImport").disabled = !!(n && blPickOn() && !k);
-    $("blImport").title = blCat === "smb" && !n ? "Nothing is missing — opens ENCA's own copy of the baseline with none ticked" : blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
+    $("blImport").title = blOwnCopy() && !n ? "Nothing is missing — opens ENCA's own copy of the baseline with none ticked" : blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
     // 34002: 🔄 Update tenant from baseline, SMB Basic only (Pjotr, 8 Dec)
-    { const on = blCat === "smb" && typeof BaselineUpdate !== "undefined";
+    { const on = blOwnCopy() && typeof BaselineUpdate !== "undefined";
       const nU = on ? (blResult.counts.outdated || 0) : 0;   // the older versions; the preview finds the rest
       $("blTenantUpdate").style.display = on ? "" : "none";
       $("blTenantUpdate").textContent = nU ? `🔄 Update tenant from baseline (${nU})` : "🔄 Update tenant from baseline";
@@ -12934,11 +12936,11 @@ This is a directory write. Nothing else changes.`)) return;
     const picked = blPicked(res);
     const gapNote = () => `Baseline ${res.catalog.label} ${res.catalog.release}: ${n} ${n === 1 ? "policy is" : "policies are"} missing or outdated in this tenant`
       + (res.toImportShared && res.toImportShared.length ? `, plus ${res.toImportShared.length} shared E-Admins ${res.toImportShared.length === 1 ? "policy" : "policies"}${res.catalog.id === "limonit" ? " — not in this file unless your backup holds them: 🚨 Create E-Admins on the 🧬 Baseline screen brings them in from ENCA's own copy, without a ZIP" : ", added from ENCA's own copy (or ＋ Create below)"}` : "") + ". ";
-    if (res && res.catalog.id === "smb") {
+    if (res && (res.catalog.id === "smb" || (res.catalog.id === "limonit" && typeof BASELINE_LIMONIT_DATA !== "undefined"))) {
       const only = new Set(picked.map((r) => r.baseline.name));
       // 34406: nothing in the gap (a baseline tenant holds the catalog's own policies) still opens ENCA's own copy, never the ZIP chooser
-      if (!n) { if (await imSmbLoad({ only })) $("imDesc").textContent = `Baseline ${res.catalog.label} ${res.catalog.release}: nothing is missing or outdated in this tenant, so none is ticked. Every policy of ENCA's own copy is listed; tick the ones to create.`; return; }
-      if (await imSmbLoad({ only })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} you ticked on 🧬 Baseline are ticked here${only.size < n ? ` (${n - only.size} left out)` : ""}. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
+      if (!n) { if (await imSmbLoad({ only, catalog: res.catalog.id })) $("imDesc").textContent = `Baseline ${res.catalog.label} ${res.catalog.release}: nothing is missing or outdated in this tenant, so none is ticked. Every policy of ENCA's own copy is listed; tick the ones to create.`; return; }
+      if (await imSmbLoad({ only, catalog: res.catalog.id })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} you ticked on 🧬 Baseline are ticked here${only.size < n ? ` (${n - only.size} left out)` : ""}. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
       return;
     }
     if (res && res.catalog.id === "joey" && typeof BaselineLive !== "undefined" && !isDemo) {
@@ -13196,6 +13198,17 @@ This is a directory write. Nothing else changes.`)) return;
   // offers ITS units (CA-RMAU-SMB-BASE / -ADM / -CN, CA-RMAU-BreakGlass) and
   // files each exclusion group into its section's unit.
   async function imSmbLoad(opts = {}) {
+    // 34706: the Limon-IT baseline is imported from ENCA's own copy the same way
+    const lim = (opts.catalog || (blCat === "limonit" && blOwnCopy() ? "limonit" : "smb")) === "limonit";
+    if (lim) {
+      if (typeof BASELINE_LIMONIT_DATA === "undefined") { toast("ENCA's own copy of the " + BASELINE_BRAND + " baseline is not loaded in this build"); return false; }
+      try { Baseline.setActive("limonit"); } catch (e) { console.warn("baseline active:", e); }
+      $("toolImport").click();
+      if (opts.land) imLand = opts.land;
+      try { await imLoaded(BASELINE_LIMONIT_DATA.bundle(), BASELINE_LIMONIT_DATA.label, opts.only ? { only: opts.only } : {}); }
+      catch (err) { console.error("Limon-IT import:", err); toast(`Could not open the ${esc(BASELINE_BRAND)} baseline for import: <span>${esc((err && err.stack ? String(err.stack).split("\n").slice(0, 2).join(" · ") : "") || (err && err.message) || err)}</span>`); return false; }
+      return true;
+    }
     if (typeof BASELINE_SMB === "undefined") { toast("The SMB Basic catalog is not loaded in this build"); return false; }
     try { Baseline.setActive("smb"); } catch (e) { console.warn("SMB active baseline:", e); }
     $("toolImport").click();
@@ -26654,9 +26667,9 @@ This is a directory write. Nothing else changes.`)) return;
   // and it is the same window 🚦 and 🎚 share, so a warm cache makes it
   // quick and a cold one on a large tenant does not — which is why the
   // page never waits for it.
-  const DD_SEL = "id,userPrincipalName,displayName,userType,accountEnabled";
+  const DD_SEL = "id,userPrincipalName,displayName,userType,accountEnabled,department,country";
   const DD_PREFIX = "CAD-SEC-U-DG-";
-  let ddExOpen = new Set(); let ddModel = null, ddRaw = null, ddBusy = false, ddErr = null, ddGroup = "", ddRegion = "", ddGaps = "missing", ddAll = false, ddList = "", ddReadiness = null, ddReadinessAt = null, ddRdBusy = false;
+  let ddExOpen = new Set(); let ddModel = null, ddRaw = null, ddBusy = false, ddErr = null, ddGroup = "", ddRegion = "", ddGaps = "missing", ddAll = false, ddLf = {}, ddLpage = 1, ddList = "", ddReadiness = null, ddReadinessAt = null, ddRdBusy = false;
   const ddProg = makeProgress("dd");
   const DD_HEAD_TEXT = '<p class="mini" style="margin:6px 0 0">The rollout as a picture: every enabled user in the tenant against the CAD-SEC-U-DG-* deploy groups — who is in which group and how, who is <b>left out</b> of every group, which policies reach each group and in what state, and how many members an <b>exclusion</b> takes back out again. Readiness per group is 🌊 Who is the wave\'s verdict, read on request. One page, exportable as HTML for people without ENCA. Nothing here writes.</p>';
 
@@ -26717,7 +26730,7 @@ This is a directory write. Nothing else changes.`)) return;
     if (!ddModel) return;
     ddPaintButtons();
     if (ddRegion && !(ddModel.regions || []).some((x) => x.name === ddRegion)) ddRegion = "";
-    $("ddBody").innerHTML = DeployDash.html(ddModel, { app: true, group: ddGroup, region: ddRegion, gaps: ddGaps, all: ddAll, list: ddList, exOpen: ddExOpen });
+    $("ddBody").innerHTML = DeployDash.html(ddModel, { app: true, group: ddGroup, region: ddRegion, gaps: ddGaps, all: ddAll, lf: ddLf, lpage: ddLpage, list: ddList, exOpen: ddExOpen });
     const strip = $("ddRead");
     if (strip) strip.innerHTML = ddRaw.times.map(([label, t]) => `<span>${esc(label)} · ${esc(new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span>`).join("") + (ddReadinessAt ? `<span>Readiness (🌊) · ${esc(new Date(ddReadinessAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span>` : "");
   }
@@ -26932,6 +26945,14 @@ This is a directory write. Nothing else changes.`)) return;
 
   // the clicks: chips, the left-out list, and the drill-throughs into 🌊,
   // 🕵 and 👥 — the dashboard lists nobody but the left-out itself
+  // Search and filters of a list: swap only the rows, so the box keeps focus.
+  function ddListRepaint() {
+    const el = $("ddBody").querySelector(".dd-listbody"); if (!el || !ddModel || !ddList) return;
+    el.innerHTML = DeployDash.listBody(ddModel, { app: true, lf: ddLf, lpage: ddLpage }, ddList);
+  }
+  let ddLqTimer = null;
+  $("ddBody").addEventListener("input", (e) => { if (!e.target.matches("[data-dd-lq]")) return; clearTimeout(ddLqTimer); ddLqTimer = setTimeout(() => { ddLf = Object.assign({}, ddLf, { q: e.target.value }); ddLpage = 1; ddListRepaint(); }, 150); });
+  $("ddBody").addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.ddLf; if (!k) return; ddLf = Object.assign({}, ddLf, { [k]: e.target.value }); ddLpage = 1; ddListRepaint(); });
   $("ddBody").addEventListener("click", async (e) => {
     const t = e.target;
     const run = t.closest("[data-ddrun]"); if (run) { $("ddBody").innerHTML = ddProg.panel("Reading the deployment…"); readDeployDash(); return; }
@@ -26950,7 +26971,9 @@ This is a directory write. Nothing else changes.`)) return;
     }
     const reg = t.closest("[data-dd-region]"); if (reg) { const n = reg.dataset.ddRegion || ""; ddRegion = ddRegion === n ? "" : n; ddGroup = ""; renderDeployDash(); return; }
     const vw = t.closest("[data-dd-all]"); if (vw) { ddAll = vw.dataset.ddAll === "1"; renderDeployDash(); return; }
-    const list = t.closest("[data-dd-list]"); if (list) { ddList = list.dataset.ddList || ""; renderDeployDash(); if (ddList) { const el = $("ddBody").querySelector(".dd-list"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
+    const more = t.closest("[data-dd-more]"); if (more) { ddLpage++; ddListRepaint(); return; }
+    const lcsv = t.closest("[data-dd-lcsv]"); if (lcsv) { if (ddModel) downloadText(`ENCA-deployment-${lcsv.dataset.ddLcsv}`, "csv", "text/csv", DeployDash.listCsv(ddModel, lcsv.dataset.ddLcsv, ddLf)); return; }
+    const list = t.closest("[data-dd-list]"); if (list) { ddList = list.dataset.ddList || ""; ddLf = {}; ddLpage = 1; renderDeployDash(); if (ddList) { const el = $("ddBody").querySelector(".dd-list"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
     const who = t.closest("[data-dd-who]"); if (who) { e.preventDefault(); $("woUser").value = who.dataset.ddWho; $("toolWhoIs").click(); runWhoIs(); return; }
     const wave = t.closest("[data-dd-wave]");
     if (wave) {

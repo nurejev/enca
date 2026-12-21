@@ -180,8 +180,8 @@ test("csv: one row per group, then the left-out rows — who, not where", () => 
   assert.equal(lines[0].split(",")[0], "deploy_group");
   assert.doesNotMatch(lines[0], /by_hand/);
   assert.equal(lines.slice(0, lines.indexOf("")).filter((l) => l.startsWith("CAD-SEC-U-DG-")).length, 5, "the group section — the exclusion lines (0.5.0) come after it");
-  assert.ok(lines.includes("left_out_upn,name,type"));
-  assert.ok(lines.some((l) => l === "dee@contoso.com,d,member"));
+  assert.ok(lines.includes("left_out_upn,name,type,department,country"));
+  assert.ok(lines.some((l) => l === "dee@contoso.com,d,member,,"));
 });
 
 // 0.3.0 (33208) — Mihai 10 Nov: "i dont think that the Covered · of every
@@ -548,4 +548,27 @@ test("Everything view: the Covered card gets a disabled slice and its own list l
   assert.match(all, /Covered · of every account, disabled included/);
   assert.match(all, /1 disabled — list them/);
   assert.match(DeployDash.html(m, { app: true }), /Covered · of every enabled user/);
+});
+
+test("left-out list: search, type, department and country filters, paging, filtered CSV", () => {
+  const users = [];
+  for (let i = 0; i < 700; i++) users.push(U("u" + i, `user${i}@contoso.com`, { displayName: "User " + i, department: i % 2 ? "Sales" : "", country: i % 3 ? "NL" : "PL", userType: i % 10 === 0 ? "Guest" : "Member" }));
+  const m = DeployDash.build({ users, groups: [], policies: [] });
+  assert.equal(m.leftOut.length, 700);
+  assert.equal(DeployDash.listFilter(m.leftOut, { q: "user12@" }).length, 1);
+  assert.equal(DeployDash.listFilter(m.leftOut, { type: "guest" }).length, 70);
+  assert.equal(DeployDash.listFilter(m.leftOut, { dept: "Sales" }).length, 350);
+  assert.equal(DeployDash.listFilter(m.leftOut, { dept: "-" }).length, 350);
+  assert.equal(DeployDash.listFilter(m.leftOut, { country: "PL" }).length, 234);
+  const p1 = DeployDash.listBody(m, { app: true, lf: {}, lpage: 1 }, "leftout");
+  assert.match(p1, /showing 300/);
+  assert.match(p1, /Show 300 more/);
+  assert.doesNotMatch(DeployDash.listBody(m, { app: true, lf: {}, lpage: 3 }, "leftout"), /Show \d+ more/);
+  assert.match(DeployDash.listBody(m, { app: true, lf: { q: "zzz" } }, "leftout"), /No one matches/);
+  const csv = DeployDash.listCsv(m, "leftout", { type: "guest" }).split("\r\n");
+  assert.equal(csv[0], "upn,name,type,department,country");
+  assert.equal(csv.length, 71);
+  const app = DeployDash.html(m, { app: true, list: "leftout" });
+  assert.match(app, /data-dd-lq/);
+  assert.match(app, /data-dd-lcsv="leftout"/);
 });
