@@ -182,6 +182,21 @@ const PROMOTE = {
 
   items: [
     {
+      n: 420,
+      ws: "ca",
+      title: "📊 Deployment dashboard lists: Licensed / Unlicensed filter and column",
+      tools: ["Deployment"],
+      builds: [34708],
+      risk: "low",
+      what: "js/app.js: DD_SEL also reads assignedLicenses. js/deploydash.js: lic on each row (any assigned licence), a lic filter in listFilter, a Licence column, a licensed column in the CSVs.",
+      why: "Pjotr, 21 Dec 2026: the left-out list needs a filter on licensed and unlicensed users. Low: display and export only.",
+      test: [
+        "📊 Deployment dashboard, left out → list them: the new Licensed and unlicensed select narrows to Licensed only or Unlicensed only, the count reads n of 13,938 match.",
+        "The Licence column reads licensed or unlicensed per row; Export CSV (filtered) carries the licensed column.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 419,
       ws: "ca",
       title: "📊 Deployment dashboard: search, filter and export the left-out, no-policy and disabled lists",
