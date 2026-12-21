@@ -35,6 +35,13 @@ const CHANGELOG = [
     ],
   },
   {
+    build: 34703, date: "2026-12-21", title: "Baseline: admin policies target the admin roles and the group; CA110 spares the admin portals and PIM",
+    items: [
+      { kind: "improved", tool: "Baseline", text: "CA101-CA110 and CA112 (admins) now include the 132 admin roles of CA100 as well as CAB-SEC-U-Persona-Admins, like CA113-CA116 already did: a role holder outside the group is covered, and so is an eligible admin who has not activated yet. CA111 is unchanged (all users). Each carries a patch version up (CA101 v1.2.2, CA105/CA106 v3.0.1, CA107 v1.0.2, CA109 v1.0.3, the rest v1.0.1 or v1.0.3 for CA110). A new exclusion group CAB-SEC-U-AdminServiceAccounts keeps service accounts that hold admin roles out of those policies." },
+      { kind: "fixed", tool: "Baseline", text: "CA110 (block Office 365 for admins) would have blocked the admin portals and PIM: Microsoft Office 365 Portal, Microsoft 365 Admin portal and MS-PIM are now excluded (the reference tenant carries the same change). Teams Services, SharePoint Online and Power Platform Policy Services stay blocked. Exchange Admin Center, ADIbizaUX, Teams Admin Portal, Security & Compliance and Microsoft_Azure_PIMCommon are NOT excluded: Entra refuses an app without a service principal in the tenant, or its id is not verified. The reference tenant (devcf) was changed the same way; a ZIP export taken from it carries the new policies." },
+    ],
+  },
+  {
     build: 34702, date: "2026-12-18", title: "Import: a tenant already on this baseline is not switched",
     items: [
       { kind: "fixed", tool: "Import", text: "📥 Import opened with ⇄ Switch baseline preselected on a tenant that already runs SMB Basic, because old exclusion groups of another baseline still stood in its policies. A tenant that already holds policies of the baseline being imported now opens with ♻ Match & replace when a policy is outdated (it is updated in place, the old version switched Off), otherwise 🧩 As shipped. Switch baseline stays one click away." },
