@@ -29,6 +29,13 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34706, date: "2026-12-21", title: "Baseline: deploy and update the Limon-IT baseline straight from ENCA",
+    items: [
+      { kind: "new", tool: "Baseline", text: "The Limon-IT baseline now carries its own copy of the policies, like SMB Basic: 101 policies with their full definitions (the six E-Admins stay with 🚨 Create E-Admins). On 🧬 Baseline, Import selected opens ENCA's own copy with the missing and outdated policies ticked, with no backup ZIP to find first. The definitions were read from the reference tenant, not inferred from the catalog text." },
+      { kind: "new", tool: "Baseline", text: "🔄 Update tenant from baseline now also works under the Limon-IT baseline: it previews every change per policy, then updates the ticked policies in place and keeps their state and the tenant's own assignment and exclusions. Agent policies (CA900) are left to the portal, because Graph reads them back in another shape than they are created in." },
+    ],
+  },
+  {
     build: 34704, date: "2026-12-21", title: "Deployment dashboard: what is missing, and the disabled accounts",
     items: [
       { kind: "improved", tool: "Deployment", text: "Under the coverage bar the 📊 dashboard now says what exactly is missing: the left-out users split into members and guests, and for the users in a deploy group with no live policy, which groups lack a policy and how many people sit in each. The big number stays the enabled users, the people a policy reaches today. A second view, Everything · incl. disabled, adds the disabled accounts to the bar as a hatched part and to the Covered donut as its own slice, and the disabled accounts have a list of their own with the deploy groups they still sit in." },
