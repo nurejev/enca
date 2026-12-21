@@ -541,3 +541,11 @@ test("Everything view: total includes the disabled, the default stays enabled-on
   assert.match(all, /<b>1<\/b> disabled · not reached today/);
   assert.match(all, /data-dd-all="0"/);
 });
+
+test("Everything view: the Covered card gets a disabled slice and its own list link", () => {
+  const m = DeployDash.build(fixture());
+  const all = DeployDash.html(m, { app: true, all: true });
+  assert.match(all, /Covered · of every account, disabled included/);
+  assert.match(all, /1 disabled — list them/);
+  assert.match(DeployDash.html(m, { app: true }), /Covered · of every enabled user/);
+});

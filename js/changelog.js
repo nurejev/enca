@@ -31,7 +31,7 @@ const CHANGELOG = [
   {
     build: 34703, date: "2026-12-21", title: "Deployment dashboard: what is missing, and the disabled accounts",
     items: [
-      { kind: "improved", tool: "Deployment", text: "Under the coverage bar the 📊 dashboard now says what exactly is missing: the left-out users split into members and guests, and for the users in a deploy group with no live policy, which groups lack a policy and how many people sit in each. The big number stays the enabled users, the people a policy reaches today. A second view, Everything · incl. disabled, adds the disabled accounts to the bar as a hatched part, and the disabled accounts have a list of their own with the deploy groups they still sit in." },
+      { kind: "improved", tool: "Deployment", text: "Under the coverage bar the 📊 dashboard now says what exactly is missing: the left-out users split into members and guests, and for the users in a deploy group with no live policy, which groups lack a policy and how many people sit in each. The big number stays the enabled users, the people a policy reaches today. A second view, Everything · incl. disabled, adds the disabled accounts to the bar as a hatched part and to the Covered donut as its own slice, and the disabled accounts have a list of their own with the deploy groups they still sit in." },
     ],
   },
   {
