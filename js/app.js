@@ -26667,9 +26667,9 @@ This is a directory write. Nothing else changes.`)) return;
   // and it is the same window 🚦 and 🎚 share, so a warm cache makes it
   // quick and a cold one on a large tenant does not — which is why the
   // page never waits for it.
-  const DD_SEL = "id,userPrincipalName,displayName,userType,accountEnabled";
+  const DD_SEL = "id,userPrincipalName,displayName,userType,accountEnabled,department,country";
   const DD_PREFIX = "CAD-SEC-U-DG-";
-  let ddExOpen = new Set(); let ddModel = null, ddRaw = null, ddBusy = false, ddErr = null, ddGroup = "", ddRegion = "", ddGaps = "missing", ddAll = false, ddList = "", ddReadiness = null, ddReadinessAt = null, ddRdBusy = false;
+  let ddExOpen = new Set(); let ddModel = null, ddRaw = null, ddBusy = false, ddErr = null, ddGroup = "", ddRegion = "", ddGaps = "missing", ddAll = false, ddLf = {}, ddLpage = 1, ddList = "", ddReadiness = null, ddReadinessAt = null, ddRdBusy = false;
   const ddProg = makeProgress("dd");
   const DD_HEAD_TEXT = '<p class="mini" style="margin:6px 0 0">The rollout as a picture: every enabled user in the tenant against the CAD-SEC-U-DG-* deploy groups — who is in which group and how, who is <b>left out</b> of every group, which policies reach each group and in what state, and how many members an <b>exclusion</b> takes back out again. Readiness per group is 🌊 Who is the wave\'s verdict, read on request. One page, exportable as HTML for people without ENCA. Nothing here writes.</p>';
 
@@ -26730,7 +26730,7 @@ This is a directory write. Nothing else changes.`)) return;
     if (!ddModel) return;
     ddPaintButtons();
     if (ddRegion && !(ddModel.regions || []).some((x) => x.name === ddRegion)) ddRegion = "";
-    $("ddBody").innerHTML = DeployDash.html(ddModel, { app: true, group: ddGroup, region: ddRegion, gaps: ddGaps, all: ddAll, list: ddList, exOpen: ddExOpen });
+    $("ddBody").innerHTML = DeployDash.html(ddModel, { app: true, group: ddGroup, region: ddRegion, gaps: ddGaps, all: ddAll, lf: ddLf, lpage: ddLpage, list: ddList, exOpen: ddExOpen });
     const strip = $("ddRead");
     if (strip) strip.innerHTML = ddRaw.times.map(([label, t]) => `<span>${esc(label)} · ${esc(new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span>`).join("") + (ddReadinessAt ? `<span>Readiness (🌊) · ${esc(new Date(ddReadinessAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span>` : "");
   }
@@ -26945,6 +26945,14 @@ This is a directory write. Nothing else changes.`)) return;
 
   // the clicks: chips, the left-out list, and the drill-throughs into 🌊,
   // 🕵 and 👥 — the dashboard lists nobody but the left-out itself
+  // Search and filters of a list: swap only the rows, so the box keeps focus.
+  function ddListRepaint() {
+    const el = $("ddBody").querySelector(".dd-listbody"); if (!el || !ddModel || !ddList) return;
+    el.innerHTML = DeployDash.listBody(ddModel, { app: true, lf: ddLf, lpage: ddLpage }, ddList);
+  }
+  let ddLqTimer = null;
+  $("ddBody").addEventListener("input", (e) => { if (!e.target.matches("[data-dd-lq]")) return; clearTimeout(ddLqTimer); ddLqTimer = setTimeout(() => { ddLf = Object.assign({}, ddLf, { q: e.target.value }); ddLpage = 1; ddListRepaint(); }, 150); });
+  $("ddBody").addEventListener("change", (e) => { const k = e.target.dataset && e.target.dataset.ddLf; if (!k) return; ddLf = Object.assign({}, ddLf, { [k]: e.target.value }); ddLpage = 1; ddListRepaint(); });
   $("ddBody").addEventListener("click", async (e) => {
     const t = e.target;
     const run = t.closest("[data-ddrun]"); if (run) { $("ddBody").innerHTML = ddProg.panel("Reading the deployment…"); readDeployDash(); return; }
@@ -26963,7 +26971,9 @@ This is a directory write. Nothing else changes.`)) return;
     }
     const reg = t.closest("[data-dd-region]"); if (reg) { const n = reg.dataset.ddRegion || ""; ddRegion = ddRegion === n ? "" : n; ddGroup = ""; renderDeployDash(); return; }
     const vw = t.closest("[data-dd-all]"); if (vw) { ddAll = vw.dataset.ddAll === "1"; renderDeployDash(); return; }
-    const list = t.closest("[data-dd-list]"); if (list) { ddList = list.dataset.ddList || ""; renderDeployDash(); if (ddList) { const el = $("ddBody").querySelector(".dd-list"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
+    const more = t.closest("[data-dd-more]"); if (more) { ddLpage++; ddListRepaint(); return; }
+    const lcsv = t.closest("[data-dd-lcsv]"); if (lcsv) { if (ddModel) downloadText(`ENCA-deployment-${lcsv.dataset.ddLcsv}`, "csv", "text/csv", DeployDash.listCsv(ddModel, lcsv.dataset.ddLcsv, ddLf)); return; }
+    const list = t.closest("[data-dd-list]"); if (list) { ddList = list.dataset.ddList || ""; ddLf = {}; ddLpage = 1; renderDeployDash(); if (ddList) { const el = $("ddBody").querySelector(".dd-list"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); } return; }
     const who = t.closest("[data-dd-who]"); if (who) { e.preventDefault(); $("woUser").value = who.dataset.ddWho; $("toolWhoIs").click(); runWhoIs(); return; }
     const wave = t.closest("[data-dd-wave]");
     if (wave) {

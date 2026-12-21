@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 419,
+      ws: "ca",
+      title: "📊 Deployment dashboard: search, filter and export the left-out, no-policy and disabled lists",
+      tools: ["Deployment"],
+      builds: [34707],
+      risk: "low",
+      what: "js/deploydash.js: listFilter / listBody / listCsv, department and country on each row; the list gets a search box, member or guest, department and country filters, Show more paging and Export CSV (filtered). js/app.js: DD_SEL reads department and country; the rows are swapped in place so the search box keeps focus.",
+      why: "Pjotr, 21 Dec 2026: need a way to find the 13,938 left-out users. The list stopped at 300 rows with no search. Low: display and export only, the coverage numbers are unchanged.",
+      test: [
+        "📊 Deployment dashboard on the big tenant, click list them → beside left out: the count reads 13,938 rows, showing 300; Show 300 more adds rows.",
+        "Type part of a name or UPN: the rows narrow to the matches and the count reads n of 13,938 match, the box keeps focus. Pick Guests only, a department, a country: the rows follow.",
+        "Export CSV (filtered): the file holds exactly the filtered rows with department and country.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 418,
       ws: "ca",
       title: "🧬 Baseline: the Limon-IT baseline deploys and updates straight from ENCA, like SMB Basic",

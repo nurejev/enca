@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34707, date: "2026-12-21", title: "Deployment dashboard: find the left-out users",
+    items: [
+      { kind: "improved", tool: "Deployment", text: "The lists behind the 📊 coverage bar (left out of every deploy group, in a deploy group with no live policy, disabled) are searchable now. Type part of a name or UPN, pick members or guests, a department or a country, and Show more pages through the rest instead of stopping at 300. Export CSV (filtered) downloads exactly what the filters show. Department and country are read with the users and are empty where the directory has none; the whole-dashboard CSV carries them for the left-out users too." },
+    ],
+  },
+  {
     build: 34706, date: "2026-12-21", title: "Baseline: deploy and update the Limon-IT baseline straight from ENCA",
     items: [
       { kind: "new", tool: "Baseline", text: "The Limon-IT baseline now carries its own copy of the policies, like SMB Basic: 101 policies with their full definitions (the six E-Admins stay with 🚨 Create E-Admins). On 🧬 Baseline, Import selected opens ENCA's own copy with the missing and outdated policies ticked, with no backup ZIP to find first. The definitions were read from the reference tenant, not inferred from the catalog text." },
