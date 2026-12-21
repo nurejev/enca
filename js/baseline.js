@@ -128,6 +128,9 @@ const Baseline = (() => {
       release: BASELINE.release, line: BASELINE.line, author: "" + BASELINE_BRAND + "",
       released: BASELINE.revised || null,
       url: null, policies: BASELINE.policies,
+      // 34706: ENCA's own copy of the policies' Graph definitions, so 📥 Import
+      // and 🔄 Update tenant need no backup ZIP (js/baselineLimonitData.js)
+      ...(typeof BASELINE_LIMONIT_DATA !== "undefined" ? { bundle: BASELINE_LIMONIT_DATA.bundle, bundleLabel: BASELINE_LIMONIT_DATA.label } : {}),
       breakGlassGroup: "CAB-SEC-U-BreakGlass",
       groupPrefixes: ["CAB-SEC", "CAD-SEC"],
       groupFilterPrefix: "CAB-SEC-",

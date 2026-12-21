@@ -12285,7 +12285,9 @@ This is a directory write. Nothing else changes.`)) return;
   // 34102: the baseline rows left UNticked for 📥 Import selected (by policy
   // name); empty means every missing or outdated policy is ticked
   const blPickOff = new Set();
-  const blPickOn = () => blCat === "smb" || (blCat === "joey" && !isDemo && typeof BaselineLive !== "undefined");
+  // 34706: the Limon-IT baseline carries its own copy too (js/baselineLimonitData.js), so it is picked, imported and updated the way SMB Basic is
+  const blOwnCopy = () => blCat === "smb" || (blCat === "limonit" && typeof BASELINE_LIMONIT_DATA !== "undefined");
+  const blPickOn = () => blOwnCopy() || (blCat === "joey" && !isDemo && typeof BaselineLive !== "undefined");
   const blPicked = (res) => (res ? res.toImport.filter((r) => !(blPickOn() && blPickOff.has(r.baseline.name))) : []);
   // 33205: the catalog the tool opens on — the one last shown for this tenant
   // (devcf holds all three baselines; Mihai picks which one to read), else
@@ -12354,9 +12356,9 @@ This is a directory write. Nothing else changes.`)) return;
     const n = blResult.toImport.length, k = blPicked(blResult).length;
     $("blImport").textContent = !n ? "📥 Import baseline →" : blPickOn() ? `📥 Import selected (${k} of ${n}) →` : `📥 Import baseline (${n}) →`;
     $("blImport").disabled = !!(n && blPickOn() && !k);
-    $("blImport").title = blCat === "smb" && !n ? "Nothing is missing — opens ENCA's own copy of the baseline with none ticked" : blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
+    $("blImport").title = blOwnCopy() && !n ? "Nothing is missing — opens ENCA's own copy of the baseline with none ticked" : blPickOn() && n ? "Opens 📥 Import with the ticked policies — nothing is written until the run is started there" : "";
     // 34002: 🔄 Update tenant from baseline, SMB Basic only (Pjotr, 8 Dec)
-    { const on = blCat === "smb" && typeof BaselineUpdate !== "undefined";
+    { const on = blOwnCopy() && typeof BaselineUpdate !== "undefined";
       const nU = on ? (blResult.counts.outdated || 0) : 0;   // the older versions; the preview finds the rest
       $("blTenantUpdate").style.display = on ? "" : "none";
       $("blTenantUpdate").textContent = nU ? `🔄 Update tenant from baseline (${nU})` : "🔄 Update tenant from baseline";
@@ -12934,11 +12936,11 @@ This is a directory write. Nothing else changes.`)) return;
     const picked = blPicked(res);
     const gapNote = () => `Baseline ${res.catalog.label} ${res.catalog.release}: ${n} ${n === 1 ? "policy is" : "policies are"} missing or outdated in this tenant`
       + (res.toImportShared && res.toImportShared.length ? `, plus ${res.toImportShared.length} shared E-Admins ${res.toImportShared.length === 1 ? "policy" : "policies"}${res.catalog.id === "limonit" ? " — not in this file unless your backup holds them: 🚨 Create E-Admins on the 🧬 Baseline screen brings them in from ENCA's own copy, without a ZIP" : ", added from ENCA's own copy (or ＋ Create below)"}` : "") + ". ";
-    if (res && res.catalog.id === "smb") {
+    if (res && (res.catalog.id === "smb" || (res.catalog.id === "limonit" && typeof BASELINE_LIMONIT_DATA !== "undefined"))) {
       const only = new Set(picked.map((r) => r.baseline.name));
       // 34406: nothing in the gap (a baseline tenant holds the catalog's own policies) still opens ENCA's own copy, never the ZIP chooser
-      if (!n) { if (await imSmbLoad({ only })) $("imDesc").textContent = `Baseline ${res.catalog.label} ${res.catalog.release}: nothing is missing or outdated in this tenant, so none is ticked. Every policy of ENCA's own copy is listed; tick the ones to create.`; return; }
-      if (await imSmbLoad({ only })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} you ticked on 🧬 Baseline are ticked here${only.size < n ? ` (${n - only.size} left out)` : ""}. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
+      if (!n) { if (await imSmbLoad({ only, catalog: res.catalog.id })) $("imDesc").textContent = `Baseline ${res.catalog.label} ${res.catalog.release}: nothing is missing or outdated in this tenant, so none is ticked. Every policy of ENCA's own copy is listed; tick the ones to create.`; return; }
+      if (await imSmbLoad({ only, catalog: res.catalog.id })) $("imDesc").textContent = gapNote() + `From ENCA's own copy of ${res.catalog.label} ${res.catalog.release}: the ${only.size} you ticked on 🧬 Baseline are ticked here${only.size < n ? ` (${n - only.size} left out)` : ""}. 🧩 As shipped creates the exclusion groups and the break-glass group by name; CA103 and CA201–CA204 land Off.`;
       return;
     }
     if (res && res.catalog.id === "joey" && typeof BaselineLive !== "undefined" && !isDemo) {
@@ -13196,6 +13198,17 @@ This is a directory write. Nothing else changes.`)) return;
   // offers ITS units (CA-RMAU-SMB-BASE / -ADM / -CN, CA-RMAU-BreakGlass) and
   // files each exclusion group into its section's unit.
   async function imSmbLoad(opts = {}) {
+    // 34706: the Limon-IT baseline is imported from ENCA's own copy the same way
+    const lim = (opts.catalog || (blCat === "limonit" && blOwnCopy() ? "limonit" : "smb")) === "limonit";
+    if (lim) {
+      if (typeof BASELINE_LIMONIT_DATA === "undefined") { toast("ENCA's own copy of the " + BASELINE_BRAND + " baseline is not loaded in this build"); return false; }
+      try { Baseline.setActive("limonit"); } catch (e) { console.warn("baseline active:", e); }
+      $("toolImport").click();
+      if (opts.land) imLand = opts.land;
+      try { await imLoaded(BASELINE_LIMONIT_DATA.bundle(), BASELINE_LIMONIT_DATA.label, opts.only ? { only: opts.only } : {}); }
+      catch (err) { console.error("Limon-IT import:", err); toast(`Could not open the ${esc(BASELINE_BRAND)} baseline for import: <span>${esc((err && err.stack ? String(err.stack).split("\n").slice(0, 2).join(" · ") : "") || (err && err.message) || err)}</span>`); return false; }
+      return true;
+    }
     if (typeof BASELINE_SMB === "undefined") { toast("The SMB Basic catalog is not loaded in this build"); return false; }
     try { Baseline.setActive("smb"); } catch (e) { console.warn("SMB active baseline:", e); }
     $("toolImport").click();

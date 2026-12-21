@@ -239,6 +239,10 @@ const BaselineUpdate = (() => {
       const catRaw = catalogRaw(bundle, r);
       const tenantRaw = r.tenant.raw || null;
       if (!catRaw || !tenantRaw) { skipped.push({ name: r.tenant.name, num: r.num, why: !catRaw ? "the catalog's copy of this policy was not found" : "the policy was not read in full — ⟳ Refresh first" }); continue; }
+      // 34706: an agent policy is created in the shape Graph documents for a create
+      // (Importer.agentWriteShape), which the portal reads back differently; its
+      // update is left to the portal rather than guessed at
+      if (Importer.isAgentPolicy(catRaw)) { skipped.push({ name: tenantRaw.displayName, num: r.num, why: "an agent policy: Graph reads it back in another shape than it is created in, so it is left to the portal" }); continue; }
       const warnings = [];
       try {
         const payload = target(catRaw, tenantRaw, deps.maps, warnings);
