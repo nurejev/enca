@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34705, date: "2026-12-21", title: "CA110 spares the Microsoft Admin Portals group",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "CA110 (block Office 365 for admins) now excludes the Microsoft Admin Portals group instead of the single Microsoft Office 365 Portal app. Per Microsoft Learn the group holds Exchange Admin Center, the Azure portal, Microsoft Office 365 Portal and the Microsoft 365 Security and Compliance Center, and needs no service principal in the tenant (Exchange Admin Center has none in the reference tenant). Microsoft 365 Admin portal and MS-PIM stay excluded as apps. Teams Admin Portal and Microsoft_Azure_PIMCommon are not covered: they are not in the group and their ids are not verified. The reference tenant carries the same change." },
+    ],
+  },
+  {
     build: 34704, date: "2026-12-21", title: "Deployment dashboard: what is missing, and the disabled accounts",
     items: [
       { kind: "improved", tool: "Deployment", text: "Under the coverage bar the 📊 dashboard now says what exactly is missing: the left-out users split into members and guests, and for the users in a deploy group with no live policy, which groups lack a policy and how many people sit in each. The big number stays the enabled users, the people a policy reaches today. A second view, Everything · incl. disabled, adds the disabled accounts to the bar as a hatched part and to the Covered donut as its own slice, and the disabled accounts have a list of their own with the deploy groups they still sit in." },

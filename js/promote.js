@@ -182,6 +182,20 @@ const PROMOTE = {
 
   items: [
     {
+      n: 417,
+      ws: "ca",
+      title: "🧬 Baseline: CA110 excludes the Microsoft Admin Portals group",
+      tools: ["Baseline"],
+      builds: [34705],
+      risk: "low",
+      what: "js/baselineData.js CA110 resources: − Microsoft Admin Portals replaces − Microsoft Office 365 Portal. Follows queue 415, ship them together.",
+      why: "Pjotr, 21 Dec 2026: the portals fall under Microsoft Admin Portals; Learn lists four apps in the group, and the group needs no service principal. Low: catalog text only, the reference tenant already carries it.",
+      test: [
+        "🧬 Baseline: CA110 shows − Microsoft Admin Portals among its exclusions.",
+        "node --test tools/*.test.cjs all pass.",
+      ],
+    },
+    {
       n: 416,
       ws: "ca",
       title: "📊 Deployment dashboard shows what is missing and has an Everything view with the disabled accounts",
