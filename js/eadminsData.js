@@ -48,7 +48,7 @@ const E_ADMINS = (() => {
       conditions: cond({ includeGroups: [G_BG] }), grantControls: null,
       sessionControls: { signInFrequency: { value: 3, type: "hours", authenticationType: "primaryAndSecondaryAuthentication", frequencyInterval: "timeBased", isEnabled: true }, persistentBrowser: { mode: "never", isEnabled: true } } },
   ];
-  const group = (id, displayName, mailNickname) => ({ id, displayName, mailNickname, description: "Conditional Access target group. Created by ENCA — Conditional Access Baseline Tools.", securityEnabled: true, mailEnabled: false, groupTypes: [] });
+  const group = (id, displayName, mailNickname) => ({ id, displayName, mailNickname, description: "Conditional Access target group. Created by ENCA — Entra ID Configuration and Administration.", securityEnabled: true, mailEnabled: false, groupTypes: [] });
   const groups = [group(G_EA1, "Emergency_Access1", "EmergencyAccess1"), group(G_EA2, "Emergency_Access2", "EmergencyAccess2"), group(G_BG, "CAB-SEC-U-BreakGlass", "CABSECUBreakGlass")];
   const authStrengths = [{ id: S_PR, displayName: "Phishing-resistant MFA + TAP", description: "", policyType: "custom", requirementsSatisfied: "mfa",
     allowedCombinations: ["windowsHelloForBusiness", "fido2", "temporaryAccessPassOneTime", "temporaryAccessPassMultiUse"] }];

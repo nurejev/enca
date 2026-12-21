@@ -125,6 +125,11 @@ const GROUP_TEMPLATES = [
     "mailNickname": "CABSECUCA018Exclusion"
   },
   {
+    "displayName": "CAB-SEC-U-AdminServiceAccounts",
+    "description": "CA Baseline group - service accounts that hold an Entra admin role (active or eligible). Excluded from the admin policies CA101-CA110 and CA112, which now target the admin roles as well as CAB-SEC-U-Persona-Admins; they get their own policy or an app binding instead of personal MFA",
+    "mailNickname": "CABSECUAdminServiceAccounts"
+  },
+  {
     "displayName": "CAB-SEC-U-CA100-Exclusion",
     "description": "Description of CAB-SEC-U-CA100-Exclusion",
     "mailNickname": "CABSECUCA100Exclusion"

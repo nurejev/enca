@@ -29,16 +29,137 @@
 // ======================================================================
 const CHANGELOG = [
   {
-    build: 34001, date: "2026-12-07", title: "Production is build 339 (v2.0.17)",
+    build: 34704, date: "2026-12-21", title: "Deployment dashboard: what is missing, and the disabled accounts",
     items: [
-      { kind: "improved", tool: "General", text: "Production is build 339, ENCA v2.0.17: 🧩 custom policies (CUS), Limon-IT's own series CA800–CA899 beside the SMB baseline, with CA800 and CA801 for Claude catalogued, from beta 33902. The Limon-IT baseline naming of 33702 stays on beta. This channel moves to cycle 340 (v2.0.18-beta.N)." },
+      { kind: "improved", tool: "Deployment", text: "Under the coverage bar the 📊 dashboard now says what exactly is missing: the left-out users split into members and guests, and for the users in a deploy group with no live policy, which groups lack a policy and how many people sit in each. The big number stays the enabled users, the people a policy reaches today. A second view, Everything · incl. disabled, adds the disabled accounts to the bar as a hatched part and to the Covered donut as its own slice, and the disabled accounts have a list of their own with the deploy groups they still sit in." },
     ],
   },
   {
-    build: 33902, date: "2026-12-07", title: "Custom policies (CUS): Limon-IT's own series CA800–CA899, starting with Claude",
+    build: 34703, date: "2026-12-21", title: "Baseline: admin policies target the admin roles and the group; CA110 spares the admin portals and PIM",
     items: [
-      { kind: "new", tool: "Baseline", text: "Custom Conditional Access policies have their own place beside the baselines: the series CA800–CA899, named the SMB way with CUS in the place of SMB, so a new SMB release never lands on them. CA800 (phishing-resistant MFA and a compliant device for the app Claude) and CA801 (sign-in frequency of 12 hours) are catalogued as Limon-IT custom policies. Under every baseline, 🧬 Baseline lists the tenant's CUS policies apart under the table — catalogued, newer or older than catalogued, or not catalogued — and the Markdown export gives them their own section. They are no longer counted as Not in baseline or read as Limon-IT baseline policies." },
+      { kind: "improved", tool: "Baseline", text: "CA101-CA110 and CA112 (admins) now include the 132 admin roles of CA100 as well as CAB-SEC-U-Persona-Admins, like CA113-CA116 already did: a role holder outside the group is covered, and so is an eligible admin who has not activated yet. CA111 is unchanged (all users). Each carries a patch version up (CA101 v1.2.2, CA105/CA106 v3.0.1, CA107 v1.0.2, CA109 v1.0.3, the rest v1.0.1 or v1.0.3 for CA110). A new exclusion group CAB-SEC-U-AdminServiceAccounts keeps service accounts that hold admin roles out of those policies." },
+      { kind: "fixed", tool: "Baseline", text: "CA110 (block Office 365 for admins) would have blocked the admin portals and PIM: Microsoft Office 365 Portal, Microsoft 365 Admin portal and MS-PIM are now excluded (the reference tenant carries the same change). Teams Services, SharePoint Online and Power Platform Policy Services stay blocked. Exchange Admin Center, ADIbizaUX, Teams Admin Portal, Security & Compliance and Microsoft_Azure_PIMCommon are NOT excluded: Entra refuses an app without a service principal in the tenant, or its id is not verified. The reference tenant (devcf) was changed the same way; a ZIP export taken from it carries the new policies." },
+    ],
+  },
+  {
+    build: 34702, date: "2026-12-18", title: "Import: a tenant already on this baseline is not switched",
+    items: [
+      { kind: "fixed", tool: "Import", text: "📥 Import opened with ⇄ Switch baseline preselected on a tenant that already runs SMB Basic, because old exclusion groups of another baseline still stood in its policies. A tenant that already holds policies of the baseline being imported now opens with ♻ Match & replace when a policy is outdated (it is updated in place, the old version switched Off), otherwise 🧩 As shipped. Switch baseline stays one click away." },
+    ],
+  },
+  {
+    build: 34701, date: "2026-12-18", title: "Production is build 346 (v2.0.24)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 346, ENCA v2.0.24: SMB Basic 1.0.14 (CA902, the CA012 fix, CA003 split into CA003 and CA013), the CA groups and Assign persona fixes, and Import selected no longer opening the backup dialog. This channel moves to cycle 347 (v2.0.25-beta.N)." }
+    ],
+  },
+  {
+    build: 34407, date: "2026-12-18", title: "Back to persona works for any policy",
+    items: [
+      { kind: "improved", tool: "Policies", text: "Back to persona is no longer limited to a policy on a deployment group or with a saved trial. Every persona header shows Back to persona (n) for all its policies, and every policy card has the button. The dialog suggests the persona's own group: the CAB-SEC-U-Persona group when it exists in the tenant, otherwise the group most of the persona's other policies include (for service accounts, factory workers and Global there is no fixed name). The group is checked in the tenant first, you can type another, and nothing is written until it is chosen. An imported policy such as CA302 with a plain group id now goes to the persona group in one run. Emergency access, workload identity and agent policies stay out." },
+    ],
+  },
+  {
+    build: 34406, date: "2026-12-18", title: "SMB Basic: Import baseline works when nothing is missing",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "On a tenant that already holds every SMB Basic policy (the Limon-IT tenant), 📥 Import baseline opened the plain backup ZIP chooser. It now opens 📥 Import with ENCA's own copy of SMB Basic, every policy listed and none ticked, so one can still be created again." },
+    ],
+  },
+  {
+    build: 34405, date: "2026-12-18", title: "SMB Basic 1.0.14: device code flow and authentication transfer in separate policies",
+    items: [
+      { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.14 splits CA003. CA003 now blocks the device code flow only (v1.0.14, same name, still replaces security defaults and goes On at the switch). The new CA013 blocks authentication transfer, the QR-code hand-over of a session to another device. Microsoft Learn describes one policy per flow, and one policy for both does not work reliably. CA013 has its own exclusion group, CAB-SEC-U-SMB-CA013-Exclusion, and lands Report-only: security defaults does not block authentication transfer, so it is not part of the switch and goes On by hand after seven days of measuring. In a tenant on 1.0.13 the import replaces CA003 with v1.0.14 in the same state and adds CA013 Report-only; until CA013 is On, authentication transfer is not blocked there. Both policies leave the shared Teams devices out." },
+      { kind: "improved", tool: "Baseline", text: "SMB Basic catalog texts: CA006 and CA007 land Off, because a user action has no Report-only. CA006 goes On right after the switch with CA901 and CA902, once Temporary Access Pass is enabled; CA007 keeps its trial. The CA901 description now says it is excluded from every other SMB policy except CA902, and the unit note reads CA001 to CA013." },
+    ],
+  },
+  {
+    build: 34404, date: "2026-12-18", title: "SMB Basic CA012 deploys again",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "SMB Basic 1.0.13: CA012 (user risk, medium and high) failed to deploy with Graph request failed (400) BadRequest. Graph does not accept Require risk remediation alone; it now comes with the built-in Multifactor authentication strength, as the Entra portal does. The policy is named v1.0.13; a tenant on 1.0.11 never had it." }
+    ],
+  },
+  {
+    build: 34403, date: "2026-12-18", title: "SMB Basic 1.0.12: break-glass sessions end after 3 hours",
+    items: [
+      { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.12 adds CA902 for the break-glass accounts, as CA1105 does for the E-Admins in the Limon-IT baseline: a session of CAB-SEC-U-BreakGlass ends after 3 hours and is never kept in the browser. Session controls only, so it blocks nothing. It has its own exclusion group, CAB-SEC-U-SMB-CA902-Exclusion, and lands Report-only like the rest of the import." },
+    ],
+  },
+  {
+    build: 34402, date: "2026-12-17", title: "Create a missing persona group from CA groups",
+    items: [
+      { kind: "fixed", tool: "Conditional Access groups", text: "A missing persona group stays under Missing with ＋ Create when an old group stands in for it (CAB-SEC-U-Persona-Internals while APP_Microsoft365_E5 is in the tenant). The old group's row says to create the new one and move the policies with 🎯 Assign." },
+      { kind: "fixed", tool: "Policies", text: "👥 Assign groups or roles: the persona chips no longer fail with Cannot read properties of undefined, and the Create buttons next to the template dropdown and the custom name stay visible." }
+    ],
+  },
+  {
+    build: 34401, date: "2026-12-17", title: "Production is build 343 (v2.0.21)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 343, ENCA v2.0.21: ↩ Back to persona puts the policies on your own persona group (beta 34302). This channel moves to cycle 344 (v2.0.22-beta.N)." }
+    ],
+  },
+  {
+    build: 34302, date: "2026-12-17", title: "↩ Back to persona puts the policies on your own persona group",
+    items: [
+      { kind: "fixed", tool: "Policies", text: "↩ Back to persona put a baseline's policies back on the groups that baseline ships (for Joey Verlinden: his groups and roles), not on the groups the tenant uses. Both dialogs now start with Put back on: your persona group, filled in from the deployment group (CAD-SEC-U-DG-ADM → CAB-SEC-U-Persona-Admins and so on), checked in the tenant and editable; or what the baseline ships. Nothing is written until one is chosen, and the report names the group." },
+    ],
+  },
+  {
+    build: 34301, date: "2026-12-16", title: "Production is build 342 (v2.0.20)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 341, ENCA v2.0.19 (🧩 custom policies CUS, beta 34103), and build 342, ENCA v2.0.20: ↩ Back to persona for a whole persona (beta 34104), 📊 Deployment dashboard by region and what's missing (beta 33602–33606), 🔄 Update tenant from baseline (beta 34002, 34102) and the 🧬 Baseline ticks with 📥 Import selected (beta 34102). This channel moves to cycle 343 (v2.0.21-beta.N)." }
+    ],
+  },
+  {
+    build: 34104, date: "2026-12-16", title: "↩ Back to persona for a whole persona",
+    items: [
+      { kind: "new", tool: "Policies", text: "A persona with policies on a deployment group (after 🚀 Trial on deployment group or the 🚀 Deployment groups import) has ↩ Back to persona (n) on its header, in the list and the cards. One dialog lists those policies with the include each one goes back to, all ticked; untick any to leave it on its deployment group. One run puts the ticked ones back one at a time, reads each back and gives one report. The state is not touched: a Report-only policy stays Report-only." },
+    ],
+  },
+  {
+    build: 34103, date: "2026-12-15", title: "🧩 Custom policies (CUS): Limon-IT's own series CA800–CA899, starting with Claude",
+    items: [
+      { kind: "new", tool: "Baseline", text: "Custom Conditional Access policies have their own place beside the baselines: the series CA800–CA899, named the SMB way with CUS in the place of SMB, so a new SMB release never lands on them. CA800 (phishing-resistant MFA and a compliant device for the app Claude) and CA801 (sign-in frequency of 12 hours) are catalogued as Limon-IT custom policies. Under every baseline, 🧬 Baseline lists the tenant's CUS policies apart under the table — catalogued, newer or older than catalogued, or not catalogued — and the Markdown export gives them their own section. They are no longer counted as Not in baseline or read as baseline policies." },
+      { kind: "improved", tool: "Policies", text: "Every policy with CUS in its name is grouped under its own persona, Custom policies · CUS (CA800–CA899), in the grouped cards, the persona filter, the apply flow and the exports, instead of under Corp service accounts, which its number range would give it. It sorts after every other persona." },
       { kind: "improved", tool: "Naming", text: "📏 Naming leaves custom policies (CUS, CA800–CA899) out of its findings and says how many it left out. A CUS policy numbered outside CA800–CA899 is flagged: a baseline release can land on that number." },
+    ],
+  },
+  {
+    build: 34102, date: "2026-12-15", title: "🧬 Baseline: tick what to import, and the update lists only real changes",
+    items: [
+      { kind: "improved", tool: "Baseline", text: "🧬 Baseline with SMB Basic (and Joey Verlinden's baseline read from its repository): every policy that is missing or outdated carries a tick, all ticked to start with, and a tick in the header ticks or unticks them all. The button reads 📥 Import selected (n of m) and opens 📥 Import with exactly the ticked ones; nothing is written until the run is started there." },
+      { kind: "fixed", tool: "Baseline", text: "🔄 Update tenant from baseline listed nearly every SMB Basic policy as Definition differs, with a Grant change named authenticationStrength@odata.context going to not set. That is a note Graph adds when it reads a policy, not part of the policy, and it is no longer counted as a difference: the preview now lists only the policies that really differ from the catalog, and says what differs." },
+    ],
+  },
+  {
+    build: 34101, date: "2026-12-15", title: "Production is build 340 (v2.0.18)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 340, ENCA v2.0.18: SMB Basic 1.0.11 with the optional Entra ID P2 risk policies CA011 and CA012 (beta 34003). This channel moves to cycle 341 (v2.0.19-beta.N)." }
+    ],
+  },
+  {
+    build: 34003, date: "2026-12-15", title: "SMB Basic 1.0.11: optional risk policies for Entra ID P2",
+    items: [
+      { kind: "new", tool: "Baseline", text: "SMB Basic 1.0.11 adds two OPTIONAL policies for customers with Entra ID P2. CA011: a sign-in Entra ID Protection rates medium or high risk needs MFA again (the built-in Multifactor authentication strength), with sign-in frequency Every time. CA012: a user rated medium or high risk must remediate through Require risk remediation, Microsoft-managed: MFA and a secure password change, or for a passwordless user the sessions revoked. Both are for all users minus the break-glass accounts, guests, the directory sync roles and the shared Teams devices, each with its own exclusion group. 📥 Import ticks them only where the tenant's subscriptions prove Entra ID P2; without it they are left unticked with licence evidence required. They land Report-only and stay so at the ⇄ switch: read the results, check that users are registered for MFA and self-service password reset (and password writeback in a hybrid tenant), turn off the legacy Identity Protection risk policies, then switch them On." },
+      { kind: "fixed", tool: "Checks", text: "🛡 Bypass and Swiss cheese no longer reports a policy granting Require risk remediation as granting access without MFA: Microsoft-managed remediation always asks MFA first." },
+    ],
+  },
+  {
+    build: 34002, date: "2026-12-08", title: "🔄 Update tenant from baseline (SMB Basic)",
+    items: [
+      { kind: "new", tool: "Baseline", text: "🔄 Update tenant from baseline, on the 🧬 Baseline screen with SMB Basic chosen. It brings the SMB Basic policies the tenant already runs up to the catalog IN PLACE: the same policy, its state and its user assignment kept, the catalog's exclusion groups and excluded roles added, none taken away. 📥 Import's match and replace makes a new copy and switches the old one Off; this changes the policy itself, so nothing is left behind to clean up. The button opens a PREVIEW first that writes nothing: per policy, every change the update would make (name and version, conditions, grant, session), what has to be created first (an exclusion group, a named location, the passkey strength), and what is left alone and why. A policy newer than the catalog is never rolled back, a missing one is left to 📥 Import. The write needs the ticks, the I have read the changes box and the button; it re-reads every policy first and skips one that changed since the preview, then reads each one back. A report lists every policy." },
+    ],
+  },
+  {
+    build: 34001, date: "2026-12-08", title: "Production is build 339 (v2.0.17)",
+    items: [
+      { kind: "improved", tool: "General", text: "Production is build 339, ENCA v2.0.17: ENCA is Entra ID Configuration and Administration (beta 33902) and the bundled baseline is Limon-IT again (beta 33702). This channel moves to cycle 340 (v2.0.18-beta.N)." }
+    ],
+  },
+  {
+    build: 33902, date: "2026-12-08", title: "ENCA is Entra ID Configuration and Administration",
+    items: [
+      { kind: "improved", tool: "ENCA", text: "ENCA's full name is now ENCA — Entra ID Configuration and Administration, instead of Conditional Access Baseline Tools. The browser tab, the sign-in heading, About ENCA in Help and the credit line at the end of every export say so. The groups 🚨 Create E-Admins writes into a tenant carry it in their description." },
+      { kind: "fixed", tool: "PIM baseline", text: "The PIM LENS heading in 🛡 Administrative units still said CLOUDFELLOWS PIM FRAMEWORK. It now reads the framework's name like everywhere else: LIMON-IT PIM FRAMEWORK." },
     ],
   },
   {
@@ -318,13 +439,13 @@ const CHANGELOG = [
   {
     build: 33108, date: "2026-10-30", title: "SMB Basic 1.0.10: an admin abroad signs in through the Global Secure Access client",
     items: [
-      { kind: "changed", tool: "Baseline", text: "SMB CA103 is now the admins' country block with a compliant-network exception: outside SMB - Allowed countries an admin gets in only through the Global Secure Access client of the tenant; at home no client is needed. It replaces CA104, which blocked admins abroad without that exception — Conditional Access has no allow and a block always wins, so CA104 could not stay beside it. On a tenant without Global Secure Access signalling the import creates CA103 without the exception (as CA010) and says so. A tenant holding CA104: give CA103 its state, then switch CA104 Off and delete it." },
+      { kind: "improved", tool: "Baseline", text: "SMB CA103 is now the admins' country block with a compliant-network exception: outside SMB - Allowed countries an admin gets in only through the Global Secure Access client of the tenant; at home no client is needed. It replaces CA104, which blocked admins abroad without that exception — Conditional Access has no allow and a block always wins, so CA104 could not stay beside it. On a tenant without Global Secure Access signalling the import creates CA103 without the exception (as CA010) and says so. A tenant holding CA104: give CA103 its state, then switch CA104 Off and delete it." },
     ],
   },
   {
     build: 33107, date: "2026-10-30", title: "SMB Basic 1.0.9: admins are not held to the compliant network; the pre-flight checks guest admins against MFA trust",
     items: [
-      { kind: "changed", tool: "Baseline", text: "SMB Basic 1.0.9 withdraws CA103 (admins only through the Global Secure Access client) and CA201–CA204 now leave the 16 admin roles out. In SMB tenants the admins are mostly external people on their own devices, which never carry this tenant's client. Admins stay held by CA004, CA101 (phishing-resistant MFA), CA102 (4-hour sessions, never persistent) and CA104 (allowed countries). A tenant that already has CA103 holds it Off — 🧬 Baseline lists it as not in the catalog and it can be deleted." },
+      { kind: "improved", tool: "Baseline", text: "SMB Basic 1.0.9 withdraws CA103 (admins only through the Global Secure Access client) and CA201–CA204 now leave the 16 admin roles out. In SMB tenants the admins are mostly external people on their own devices, which never carry this tenant's client. Admins stay held by CA004, CA101 (phishing-resistant MFA), CA102 (4-hour sessions, never persistent) and CA104 (allowed countries). A tenant that already has CA103 holds it Off — 🧬 Baseline lists it as not in the catalog and it can be deleted." },
       { kind: "new", tool: "Import", text: "🛫 Pre-flight: guests that hold an admin role a policy asks a phishing-resistant method of (SMB CA101). A guest can only meet it with MFA from its own tenant, and that only counts with inbound MFA trust for its organisation — without it the guest is locked out once the policy is On. The check names them and says where to turn the trust on. GDAP technicians are not guests and need nothing: Microsoft always trusts their partner-tenant MFA." },
     ],
   },

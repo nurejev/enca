@@ -77,7 +77,7 @@ const Naming = (() => {
     }
     const nextFree = (base) => { const used = byBase.get(base) || new Set(); for (let n = base; n < base + 100; n++) if (!used.has(n)) return n; return null; };
 
-    // 33902 (R95): Limon-IT's custom series — CA800–CA899 with CUS in the
+    // 34103 (R95, queue 405): Limon-IT's custom series — CA800–CA899 with CUS in the
     // place of SMB (js/customPoliciesData.js). Inside the series it is no
     // finding under any baseline; CUS outside it is off the series.
     const CUS = typeof CUSTOM_POLICIES !== "undefined" ? CUSTOM_POLICIES : null;

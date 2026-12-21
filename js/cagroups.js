@@ -378,16 +378,25 @@ const CaGroups = (() => {
       }));
     }
 
-    // e12: a replaced name that still stands in the tenant. Its new name is not
-    // MISSING while the old group does the job — the legacy row carries the
-    // way forward (⑦ Migrate renames it, keeping id and members).
+    // e12: a replaced name that still stands in the tenant. The legacy row
+    // carries both ways forward: ⑦ Migrate renames it (same id, members), or
+    // create the new group and move the policies with 🎯 Assign.
+    // 34402 (Pjotr 17 Dec, cwe: "that is not the right dynamic group … the ca
+    // groups should have a clear fix for this to create"): the new name stays
+    // a MISSING row with its ＋ Create — the old group can be a different
+    // group altogether (a licence group), and renaming it would turn the
+    // wrong members into the persona. It used to vanish from the list while
+    // the old group stood in, so it could only be made from 🎯 Assign.
     for (const lp of legacy) {
       const lo = String(lp.from).toLowerCase();
       const old = found.get(lo) || [...byId.values()].find((g) => String(g.displayName || "").toLowerCase() === lo) || null;
       if (!old) continue;
       const ti = rows.findIndex((r) => r.name.toLowerCase() === String(lp.to).toLowerCase());
       const target = ti >= 0 ? rows[ti] : null;
-      if (target && target.status === "missing") rows.splice(ti, 1);
+      if (target && target.status === "missing") {
+        target.standIn = old.displayName;
+        target.drift = `“${old.displayName}” stands in for it today — ＋ Create it here, then move the policies to it with 🎯 Assign`;
+      }
       let r = rows.find((x) => x.id === old.id);
       if (!r) {
         r = row({ name: old.displayName, group: old, template: null, sources: ["legacy"], status: "present", refs: refs.get(old.id) || null, basis: "legacy" });
@@ -398,7 +407,7 @@ const CaGroups = (() => {
       r.legacyFor = lp.to;
       r.drift = target && target.status === "present"
         ? `legacy name — “${lp.to}” exists as well; move the policies to it with 🎯 Assign`
-        : `legacy name — ⑦ Migrate renames it to “${lp.to}” (same id, same members)`;
+        : `legacy name for “${lp.to}” — ＋ Create that group (its row is missing) and move the policies with 🎯 Assign; or ⑦ Migrate renames this one, if its members are the right ones`;
     }
 
     // tenant scope: every other security group, as "not in the baseline"

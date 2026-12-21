@@ -334,3 +334,26 @@ test('e05: SMB beside CloudFellows v1.0 (K&S) â€” Report-only week, then CA001â€
   assert.equal(t.SD.smbMigration(vms.filter((v) => /SMB/.test(v.name)), {}), null, 'greenfield: the security-defaults band does this');
   assert.equal(t.SD.smbMigration(vms, { sd: { enabled: true } }), null);
 });
+
+// ---- 34302 (Pjotr 17 Dec: "everything went to the joey groups, but we use different groups") ----
+test('34302: the own persona group of a deployment group, and back() puts the chosen group in place of the saved (baseline) include', async () => {
+  const t = tenant({ groups: [{ id: 'dg-adm', displayName: 'CAD-SEC-U-DG-ADM' }, { id: 'g-own-adm', displayName: 'CAB-SEC-U-Persona-Admins' }],
+    policies: [pol('p101', 'CA101-Admins-IdentityProtection-AnyApp-AnyPlatform-MFA', { includeRoles: ROLES.slice(0, 10), excludeGroups: ['g-bg'] })] });
+  const D = t.D;
+  assert.equal(D.ownGroupFor('CAD-SEC-U-DG-ADM'), 'CAB-SEC-U-Persona-Admins');
+  assert.equal(D.ownGroupFor('CAD-SEC-U-DG-INT (group)'), 'CAB-SEC-U-Persona-Internals');
+  assert.equal(D.ownGroupFor('CAD-SEC-U-DG-GUESTAdmins'), 'CAB-SEC-U-Persona-GuestAdmins');
+  assert.equal(D.ownGroupFor('CAD-SEC-U-DG-DevOps'), 'CAB-SEC-U-Persona-DevOps');
+  assert.equal(D.ownGroupFor('CAD-SEC-U-DG-GLO'), null, 'Global has no group of its own');
+  assert.equal(D.ownGroupFor('CA-ServiceAccounts'), null);
+  const st = D.store('t', t.ls);
+  await D.trial(t.Graph, 'p101', { store: st, dgId: 'dg-adm', dgName: 'CAD-SEC-U-DG-ADM', waits: [0] });
+  const b = await D.back(t.Graph, 'p101', { store: st, override: D.ownInclude('g-own-adm'), waits: [0] });
+  assert.equal(b.ok, true);
+  const u = t.pols.get('p101').conditions.users;
+  assert.deepEqual(plain(u.includeGroups), ['g-own-adm'], 'the chosen group, not the roles the baseline ships');
+  assert.deepEqual(plain(u.includeRoles), []);
+  assert.deepEqual(plain(u.excludeGroups), ['g-bg'], 'exclusions untouched');
+  assert.equal(st.get('p101'), null, 'record dropped after a verified write');
+  assert.match(D.report({ tenant: 't' }, [{ name: 'CA101', action: 'back', ok: true, source: 'own', ownName: 'CAB-SEC-U-Persona-Admins' }]), /Restored from:\*\* your persona group CAB-SEC-U-Persona-Admins, chosen in the dialog/);
+});

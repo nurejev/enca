@@ -1,6 +1,6 @@
 // ======================================================================
 // Custom policies (CUS) — Limon-IT's own Conditional Access policies that
-// are NOT baseline policies (beta 33902, roadmap R95).
+// are NOT baseline policies (beta 34103, queue 405, roadmap R95).
 //
 // Mihai, 7 Dec 2026 (handover "custom CA-policy's voor Claude", from the
 // runbook Claude Team v0.8 §5.5 and scripts/Inrichten-Entra-Claude.ps1):

@@ -108,8 +108,8 @@ test('gimi, 19 Oct: a state write answered "does not exist" right after the crea
   const w = world({ notYet: { CA002: 1, CA003: 2, CA005: 1, CA101: 1, CA102: 1, CA901: 2 } });
   const { res } = await smbRun(w);
   assert.deepEqual(plain(res.results.filter((r) => !r.ok).map((r) => r.name)), []);
-  for (const k of ['CA001', 'CA002', 'CA003', 'CA004', 'CA005', 'CA006', 'CA101', 'CA102', 'CA103', 'CA901']) assert.equal(stateOf(w, k), 'enabledForReportingButNotEnforced', k);
-  for (const k of ['CA201', 'CA202', 'CA203', 'CA204']) assert.equal(stateOf(w, k), 'disabled', k);
+  for (const k of ['CA001', 'CA002', 'CA003', 'CA004', 'CA005', 'CA101', 'CA102', 'CA103', 'CA901']) assert.equal(stateOf(w, k), 'enabledForReportingButNotEnforced', k);
+  for (const k of ['CA006', 'CA201', 'CA202', 'CA203', 'CA204']) assert.equal(stateOf(w, k), 'disabled', k);
   assert.equal(res.warnings.filter((x) => /Entra refused/.test(x)).length, 0, res.warnings.join(' | '));
 });
 
@@ -140,13 +140,13 @@ test('a real refusal (400) is not retried: one write, Off, said', async () => {
 test('never twice: a name already in the tenant (read fresh on /beta) is skipped, with its id', async () => {
   const S0 = world().S;
   const w = world({ tenant: [{ id: 'old-901', displayName: smbName(S0, 901), state: 'disabled' }] });
-  const { res } = await smbRun(w, {}, ['CA901', 'CA006']);
+  const { res } = await smbRun(w, {}, ['CA901', 'CA002']);
   const ca901 = res.results.find((r) => r.name.startsWith('CA901'));
   assert.equal(ca901.skipped, true);
   assert.equal(ca901.existingId, 'old-901');
   assert.equal([...w.pols.values()].filter((p) => p.displayName.startsWith('CA901')).length, 0, 'no second CA901');
   assert.ok(res.warnings.some((m) => /skipped, not created twice/.test(m)));
-  assert.equal(stateOf(w, 'CA006'), 'enabledForReportingButNotEnforced');
+  assert.equal(stateOf(w, 'CA002'), 'enabledForReportingButNotEnforced');
 });
 
 test('never twice: a second run in the same session creates nothing, even when the list has not shown the first run yet', async () => {

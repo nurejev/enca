@@ -1,4 +1,4 @@
-# ENCA — Conditional Access Baseline Tools
+# ENCA — Entra ID Configuration and Administration
 
 A browser-based toolset for a Microsoft Entra Conditional Access baseline: **document it, analyse it, check it against best practice, back it up and redeploy it** — from one page, with an interactive Entra sign-in and nothing to install.
 
@@ -225,7 +225,7 @@ A true fork — your own repo, your own identity baked into the code, your own e
 ```js
 const BRANDING = {
   name: "ENCA",                                  // header chip, footer, export credit
-  longName: "Conditional Access Baseline Tools", // the descriptive half
+  longName: "Entra ID Configuration and Administration", // the descriptive half
   org: "Limon-IT", orgSplit: "IT",               // "Limon-<span>IT</span>" — the tail takes the accent colour
   orgUrl: "https://limon-it.nl",
   copyright: "© 2026 Limon-IT",

@@ -309,6 +309,14 @@ const DeployDash = (() => {
     });
     const byName = (a, b) => String(a.name).localeCompare(String(b.name));
     leftOut.sort(byName); noPolicy.sort(byName);
+    // What exactly is missing: for the left out, membership of any deploy
+    // group (members vs guests); for the no-live-policy, which deploy group
+    // has no policy and how many people sit in it. Disabled accounts stay
+    // out of the coverage but get their own list, with where each one sits.
+    const outBy = { member: leftOut.filter((x) => x.type === "member").length, guest: leftOut.filter((x) => x.type === "guest").length };
+    const npg = new Map(); noPolicy.forEach((x) => x.groups.forEach((n) => npg.set(n, (npg.get(n) || 0) + 1)));
+    const noPolicyBy = [...npg].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name)));
+    const disabledList = users.filter((u) => u.accountEnabled === false).map((u) => Object.assign(who(u), { groups: dgOf.get(u.id) || [] })).sort(byName);
 
     // --- per group
     const exclTotal = { ca: 0, bg: 0, group: 0, user: 0, role: 0 };
@@ -485,7 +493,7 @@ const DeployDash = (() => {
     return {
       readAt: I.readAt || null, tenant: I.tenant || "",
       total: { users: users.length, enabled: enabled.length, disabled, guests: enabled.filter((u) => lc(u.userType) === "guest").length },
-      cov, leftOut, noPolicy, route, pol: polTotal, excl: exclTotal, exclMembers,
+      cov, leftOut, noPolicy, outBy, noPolicyBy, disabledList, route, pol: polTotal, excl: exclTotal, exclMembers,
       groups: rows, exclList, biggest, regions, regionsOn: regionList.length > 0, gaps,
       readinessRead: readiness.size > 0, readinessAt: I.readinessAt || null,
       notFound: rows.filter((r) => !r.found).map((r) => r.name),
@@ -611,12 +619,27 @@ const DeployDash = (() => {
   }
 
   function covStrip(m, o) {
-    const c = m.cov, T = m.total.enabled;
+    const c = m.cov, all = !!o.all && m.total.disabled > 0;
+    const T = all ? m.total.enabled + m.total.disabled : m.total.enabled, D = m.total.disabled;
     const k = (d) => `<span${d.k === "out" ? ' class="dd-out"' : ""}><i style="background:${col(d.c)}"></i><b>${fmt(c[d.k])}</b> ${esc(d.label.toLowerCase())} · ${pct(c[d.k], T)}${o.app && c[d.k] && LISTS[d.k] ? ` <button type="button" class="dd-link" data-dd-list="${LISTS[d.k]}">list them →</button>` : ""}</span>`;
-    return `<div class="dd-cov"><div><div class="dd-big">${fmt(T)}<small>enabled users in the tenant</small></div></div><div>
-      <div class="dd-bar dd-bar-lg" title="${esc(SER.cov.map((d) => `${fmt(c[d.k])} ${d.label.toLowerCase()}`).join(" · "))}">${SER.cov.map((d) => c[d.k] ? `<span style="flex:${c[d.k]} 0 0;background:${col(d.c)}"></span>` : "").join("")}</div>
-      <div class="dd-kl">${SER.cov.map(k).join("")}
-      <span class="muted">${fmt(m.total.disabled)} disabled, not counted · ${fmt(m.total.guests)} guests counted</span></div></div></div>`;
+    const dis = `<span><i class="dd-dis"></i><b>${fmt(D)}</b> disabled · not reached today · ${pct(D, T)}${o.app && D ? ` <button type="button" class="dd-link" data-dd-list="disabled">list them →</button>` : ""}</span>`;
+    const tog = o.app && D ? `<div class="dd-ctrl dd-view"><button type="button" class="fchip${all ? "" : " active"}" data-dd-all="0" title="Enabled accounts: what a policy reaches today">Reached today · enabled</button><button type="button" class="fchip${all ? " active" : ""}" data-dd-all="1" title="Every account, disabled ones included">Everything · incl. disabled</button></div>` : "";
+    const tip = SER.cov.map((d) => `${fmt(c[d.k])} ${d.label.toLowerCase()}`).concat(all ? [`${fmt(D)} disabled`] : []).join(" · ");
+    return `<div class="dd-cov"><div><div class="dd-big">${fmt(T)}<small>${all ? "accounts in the tenant, disabled included" : "enabled users in the tenant"}</small></div></div><div>${tog}
+      <div class="dd-bar dd-bar-lg" title="${esc(tip)}">${SER.cov.map((d) => c[d.k] ? `<span style="flex:${c[d.k]} 0 0;background:${col(d.c)}"></span>` : "").join("")}${all ? `<span class="dd-dis" style="flex:${D} 0 0"></span>` : ""}</div>
+      <div class="dd-kl">${SER.cov.map(k).join("")}${all ? dis : ""}
+      <span class="muted">${all ? "" : `${fmt(D)} disabled, not counted${o.app && D ? ` <button type="button" class="dd-link" data-dd-list="disabled">list them →</button>` : ""} · `}${fmt(m.total.guests)} guests counted</span></div>
+      ${missingLine(m, c)}</div></div>`;
+  }
+  // Under the strip: what exactly is missing for the two gaps.
+  function missingLine(m, c) {
+    const bits = [];
+    if (c.out) bits.push(`<span class="dd-out">Left out:</span> in no CAD-SEC-U-DG-* group — ${fmt(m.outBy.member)} members · ${fmt(m.outBy.guest)} guests`);
+    if (c.none) {
+      const top = m.noPolicyBy.slice(0, 4).map((g) => `${esc(g.name)} ${fmt(g.n)}`).join(" · ");
+      bits.push(`<b>No live policy:</b> a policy missing on ${fmt(m.noPolicyBy.length)} ${m.noPolicyBy.length === 1 ? "group" : "groups"} — ${top}${m.noPolicyBy.length > 4 ? ` · +${fmt(m.noPolicyBy.length - 4)} more` : ""}`);
+    }
+    return bits.length ? `<div class="mini muted dd-miss">${bits.join("<br>")}</div>` : "";
   }
   // which coverage slice has a list behind it
   const LISTS = { none: "nopolicy", out: "leftout" };
@@ -644,21 +667,21 @@ const DeployDash = (() => {
   // The two lists only this page can make: who is in no deploy group, and
   // who is in one that no live policy includes (with the groups she is in).
   function listTable(m, o, kind) {
-    const np = kind === "nopolicy";
-    const rows = np ? m.noPolicy : m.leftOut;
+    const np = kind === "nopolicy", dis = kind === "disabled";
+    const rows = dis ? m.disabledList : np ? m.noPolicy : m.leftOut;
     const cap = o.app ? 300 : 2000;
     const shown = rows.slice(0, cap);
-    const title = np ? `In a deploy group, no live policy — ${plural(rows.length, "enabled user")}` : `Left out — ${plural(rows.length, "enabled user")} in no deploy group`;
-    const head = o.app ? `<div class="dd-panel-head"><div><h4>${esc(title)}</h4><p class="mini muted" style="margin:0">${rows.length > cap ? `first ${fmt(cap)} of ${fmt(rows.length)} — the CSV and the HTML export hold all` : plural(rows.length, "row")} · ${np ? "no enforced or report-only policy includes any of her deploy groups" : "the one list only this page can make"}</p></div>
+    const title = dis ? `Disabled accounts, not counted — ${plural(rows.length, "user")}` : np ? `In a deploy group, no live policy — ${plural(rows.length, "enabled user")}` : `Left out — ${plural(rows.length, "enabled user")} in no deploy group`;
+    const head = o.app ? `<div class="dd-panel-head"><div><h4>${esc(title)}</h4><p class="mini muted" style="margin:0">${rows.length > cap ? `first ${fmt(cap)} of ${fmt(rows.length)} — the CSV and the HTML export hold all` : plural(rows.length, "row")} · ${dis ? "disabled accounts are never counted as left out — this shows where each one sits" : np ? "no enforced or report-only policy includes any of her deploy groups" : "the one list only this page can make"}</p></div>
       <div class="dd-ctrl"><button type="button" class="btn" data-dd-list="">Close</button></div></div>`
       : `<h4>${esc(title)}</h4>`;
-    if (!rows.length) return `<section class="dd-panel dd-list">${head}<p class="mini muted">${np ? "Nobody — every deploy-group member is targeted by a live policy." : "Nobody — every enabled user is in a deploy group."}</p></section>`;
+    if (!rows.length) return `<section class="dd-panel dd-list">${head}<p class="mini muted">${dis ? "Nobody — no disabled accounts." : np ? "Nobody — every deploy-group member is targeted by a live policy." : "Nobody — every enabled user is in a deploy group."}</p></section>`;
     const who = (r) => o.app ? `<a href="#" class="dd-who" data-dd-who="${esc(r.upn)}" title="Open 🕵 Who is Anna to CA">${esc(r.name)}</a>` : `<b>${esc(r.name)}</b>`;
-    return `<section class="dd-panel dd-list" aria-label="${np ? "No live policy" : "Left out"}">${head}
-      <div class="dd-twrap"><table class="cg-table dd-table"><thead><tr><th>Member</th><th>UPN</th><th>Type</th>${np ? "<th>Deploy groups</th>" : ""}</tr></thead><tbody>
-      ${shown.map((r) => `<tr><td>${who(r)}</td><td>${esc(r.upn)}</td><td>${esc(r.type)}</td>${np ? `<td>${esc(r.groups.join(", "))}</td>` : ""}</tr>`).join("")}
+    return `<section class="dd-panel dd-list" aria-label="${dis ? "Disabled" : np ? "No live policy" : "Left out"}">${head}
+      <div class="dd-twrap"><table class="cg-table dd-table"><thead><tr><th>Member</th><th>UPN</th><th>Type</th>${np || dis ? "<th>Deploy groups</th>" : ""}</tr></thead><tbody>
+      ${shown.map((r) => `<tr><td>${who(r)}</td><td>${esc(r.upn)}</td><td>${esc(r.type)}</td>${np ? `<td>${esc(r.groups.join(", "))}</td>` : dis ? `<td>${r.groups.length ? esc(r.groups.join(", ")) : '<span class="muted">no deploy group</span>'}</td>` : ""}</tr>`).join("")}
       </tbody></table></div>
-      <p class="mini muted" style="margin:8px 0 0">${np ? "These are in the deployment but nothing reaches them yet — a policy on their group, or a move to a group that has one, is the deployment's own decision." : "Who is left out is this page's answer; which group each one belongs in is the deployment's own decision — 👥 CA groups adds members, and a name opens 🕵 for her whole picture."}</p></section>`;
+      <p class="mini muted" style="margin:8px 0 0">${dis ? "Disabled accounts take no sign-in, so they are outside the coverage numbers. A disabled account still in a deploy group can be cleaned up in 👥 CA groups." : np ? "These are in the deployment but nothing reaches them yet — a policy on their group, or a move to a group that has one, is the deployment's own decision." : "Who is left out is this page's answer; which group each one belongs in is the deployment's own decision — 👥 CA groups adds members, and a name opens 🕵 for her whole picture."}</p></section>`;
   }
   const leftOutTable = (m, o) => listTable(m, o, "leftout");
 
@@ -769,17 +792,18 @@ const DeployDash = (() => {
     const exclN = g1 ? g1.excl : R ? R.exclMembers : m.exclMembers;
     const chips = chipsHtml(m, o, g1, R);
     const out = m.cov.out, none = m.cov.none;
+    const allV = !!o.all && m.total.disabled > 0;
     const cards = [
       R ? card(`Covered · ${R.name}`, regionCov, R.cov, "targeted by an enforced policy", `The ${R.name} groups' enabled members, each once, by her strongest state. Left out of every deploy group has no region — the strip above keeps the tenant's number.`, null, o) :
-      card("Covered · of every enabled user", SER.cov, m.cov, "targeted by an enforced policy", "Covered = in a CAD-SEC-U-DG-* group (transitive) that an enforced policy includes. Each enabled user (members and guests) counts once, by her strongest state; an off policy does not count. Targeted is not proof the policy applied — exclusions are in their own card.",
-        [none ? { text: `${fmt(none)} with no live policy — list them`, attr: 'data-dd-list="nopolicy"' } : null, out ? { text: `${fmt(out)} left out — list them`, attr: 'data-dd-list="leftout"' } : null], o),
+      card(allV ? "Covered · of every account, disabled included" : "Covered · of every enabled user", allV ? SER.cov.concat([{ k: "dis", label: "Disabled · not reached today", c: "blue" }]) : SER.cov, allV ? Object.assign({}, m.cov, { dis: m.total.disabled }) : m.cov, "targeted by an enforced policy", "Covered = in a CAD-SEC-U-DG-* group (transitive) that an enforced policy includes. Each enabled user (members and guests) counts once, by her strongest state; an off policy does not count. Targeted is not proof the policy applied — exclusions are in their own card.",
+        [none ? { text: `${fmt(none)} with no live policy — list them`, attr: 'data-dd-list="nopolicy"' } : null, out ? { text: `${fmt(out)} left out — list them`, attr: 'data-dd-list="leftout"' } : null, allV ? { text: `${fmt(m.total.disabled)} disabled — list them`, attr: 'data-dd-list="disabled"' } : null], o),
       card(g1 ? `Route in · ${short(g1.name)}` : R ? `Route in · ${R.name}` : "Route in · how members got there", SER.route, route, "nested", "Direct membership vs. a group nested inside the deploy group.", null, o),
       card(g1 ? `Policies on ${short(g1.name)}` : R ? `Policies on the ${R.name} groups` : "Policies on the deploy groups", SER.pol, pol, "enforced", "Every policy that includes a deploy group, by state. Report-only on a live group is the go-live question.", null, o),
       card(g1 ? `Exclusions · ${short(g1.name)}` : R ? `Exclusions · ${R.name}` : "Exclusions · taken back out, by what", SER.excl, excl, "", `Deploy-group members an exclusion removes from at least one enforced or report-only policy on their group — ${fmt(exclN)}${g1 ? "" : ` of ${fmt(R ? R.cov.in : m.cov.in)}`}. First route wins: BreakGlass, then a CA*-Exclusion group, another group, a direct user, a role. Excluding another deploy group scopes the policy and is not counted here — see on which policies in the table.`, null, Object.assign({ pie: true }, o)),
     ].join("");
     const missing = m.notFound.length ? `<p class="dd-wait bad">Not in this tenant: ${esc(m.notFound.join(", "))} — 👥 CA groups ② Create makes them.</p>` : "";
-    const list = o.app && (o.list === "leftout" || o.list === "nopolicy") ? listTable(m, o, o.list) : "";
-    const allLists = !o.app ? listTable(m, o, "nopolicy") + listTable(m, o, "leftout") : "";
+    const list = o.app && (o.list === "leftout" || o.list === "nopolicy" || o.list === "disabled") ? listTable(m, o, o.list) : "";
+    const allLists = !o.app ? listTable(m, o, "nopolicy") + listTable(m, o, "leftout") + listTable(m, o, "disabled") : "";
     const foot = `<p class="mini muted dd-foot">Group membership and policy reach are separate checks: a deploy-group member is a target, not proof the policy applied. A read time is not a sign-in time. Disabled accounts are counted apart and never as left out. Missing report-only data stays unknown — never counted as safe.</p>`;
     return `<div class="dd">${covStrip(m, o)}${chips}${regionPanel(m, o)}${gapsPanel(m, o)}<div class="dd-grid">${cards}</div>${missing}${list}${groupsTable(m, o)}${allLists}${exclTable(m, o)}${foot}</div>`;
   }
@@ -820,7 +844,7 @@ ${"" /* shared with css/app.css — keep the two in step */}
 .dd-cov{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:center;padding:12px 16px;border-radius:10px;background:var(--soft);margin:0 0 14px}
 .dd-big{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}.dd-big small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:4px}
 .dd-kl{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;margin-top:6px}.dd-kl b{font-variant-numeric:tabular-nums}.dd-kl i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:5px}
-.dd-out{color:var(--bad-fg);font-weight:600}@media(max-width:600px){.dd-cov{grid-template-columns:minmax(0,1fr)}}
+.dd-out{color:var(--bad-fg);font-weight:600}.dd-miss{margin-top:4px;line-height:1.5}.dd-dis{background:repeating-linear-gradient(45deg,var(--dd-na),var(--dd-na) 3px,transparent 3px,transparent 6px);border:1px solid var(--dd-na);box-sizing:border-box}i.dd-dis{display:inline-block;width:10px;height:10px;border-radius:3px}.dd-view{margin-bottom:6px}@media(max-width:600px){.dd-cov{grid-template-columns:minmax(0,1fr)}}
 .dd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}@media(max-width:1100px){.dd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.dd-grid{grid-template-columns:minmax(0,1fr)}}
 .dd-panel,.dd-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px;min-width:0}.dd-panel h4,.dd-card h4{margin:0 0 10px;font-size:13.5px}
 .dd-card{display:flex;flex-direction:column;gap:10px}.dd-card h4{margin:0}.dd-panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-bottom:10px;align-items:baseline}.dd-panel-head h4{margin:0}

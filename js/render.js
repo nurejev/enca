@@ -49,9 +49,25 @@ const Render = (() => {
       </tr>`;
   }
 
+  // ↩ Back to persona (n) on a persona header: n = the persona's policies on
+  // a deployment group. Nothing when none is, or when no onTrial is given.
+  function backBtn(key, items, opts) {
+    const f = opts && typeof opts.onTrial === "function" ? opts.onTrial : null;
+    if (!f) return "";
+    let n = 0;
+    for (const x of items) { try { if (f(x.p)) n++; } catch { /* not judged */ } }
+    if (!n) return "";
+    return ` <button class="btn sm dgback-btn" data-dgbackkey="${key}" title="Put ${n === 1 ? "the policy" : `all ${n} policies`} of this persona that ${n === 1 ? "sits" : "sit"} on a deployment group back on ${n === 1 ? "its" : "their"} own include — you pick which in the next step">↩ Back to persona (${n})</button>`;
+  }
+
   // List view grouped by persona (CA number range), with a collapsible header row
   // and a group-level select checkbox.
-  function listRows(policies, selected, stateFilter, query, collapsed) {
+  // opts.onTrial(p) (beta 34104): true for a policy whose include is one
+  // deployment group (🚀 Trial / the Deployment groups import). A persona
+  // with any gets ↩ Back to persona (n) on its header — the whole persona
+  // back on its own include in one run (Pjotr, 16 Dec: "should also have an
+  // option to do it per persona").
+  function listRows(policies, selected, stateFilter, query, collapsed, opts) {
     // Match name + persona label, so "guest" finds Guest admins (named G_Admin).
     const hay = (p) => `${p.name} ${caGroup(p.name).label || ""}`.toLowerCase();
     const vis = policies
@@ -69,7 +85,7 @@ const Render = (() => {
       let html = `<tr class="grouprow${isCollapsed ? " collapsed" : ""}" data-gkey="${key}">
         <td><input type="checkbox" data-gsel="${key}" aria-label="Select ${esc(g.label)}" ${allSel ? "checked" : ""} title="Select whole group"></td>
         <td colspan="6"><span class="caret">▶</span> <b>${esc(g.label)}</b> <span class="mini">${g.items.length} ${g.items.length === 1 ? "policy" : "policies"}${isCollapsed ? " · click to expand" : ""}</span>
-          <button class="btn sm flow-btn" data-flowkey="${key}" title="Visual flow of what applies to this persona (incl. Global)">⑃ Apply flow</button></td>
+          <button class="btn sm flow-btn" data-flowkey="${key}" title="Visual flow of what applies to this persona (incl. Global)">⑃ Apply flow</button>${backBtn(key, g.items, opts)}</td>
       </tr>`;
       if (!isCollapsed) html += g.items
         .sort((a, b) => (a.num ?? 1e9) - (b.num ?? 1e9) || a.p.name.localeCompare(b.p.name))
@@ -151,10 +167,23 @@ const Render = (() => {
       return p ? p.label : null;
     } catch { return null; }
   }
+  const CUSTOM_KEY = 8000;
+  const CUSTOM_LABEL = "Custom policies · CUS (CA800–CA899)";
+  const CUS_NAME = /^\(?(?:NEW|UP)?\)?\s*CA\d{3,4}-[A-Z]+-CUS-/i;
+  function isCustomName(name) {
+    try { return typeof CUSTOM_POLICIES !== "undefined" ? CUSTOM_POLICIES.is(String(name || "").replace(/^\(?(NEW|UP)\)\s*/i, "")) : CUS_NAME.test(String(name || "")); } catch { return false; }
+  }
   function caGroup(name) {
     const m = /CA(\d{3,4})/i.exec(name || "");
     if (!m) return { key: 99999, num: null, label: "Other / unnumbered" };
     const n = +m[1];
+    // 34103 (R95, queue 405 — Pjotr 15 Dec: policies with CUS in the name go
+    // under their own persona, Custom policies): a custom policy is grouped by
+    // the CUS marker, never by the persona its number range would give it
+    // (CA800–CA899 is Corp service accounts in the Limon-IT ranges). Its own
+    // key, CUSTOM_KEY, sorts after every persona; the key read back as a name
+    // ("CA8000", the persona chips and the apply flow do that) lands here too.
+    if (n === CUSTOM_KEY || isCustomName(name)) return { key: CUSTOM_KEY, num: n === CUSTOM_KEY ? null : n, label: CUSTOM_LABEL };
     const base = Math.floor(n / 100) * 100;
     const hi = base + 99;
     // 32817 (R91, Mihai 19 Oct: "persona's are section in the smb"): under
@@ -170,7 +199,7 @@ const Render = (() => {
   }
 
   // Cards view grouped by CA number range, with a collapsible section header per persona.
-  function groupedCards(vis, selected, collapsed) {
+  function groupedCards(vis, selected, collapsed, opts) {
     const groups = new Map();
     vis.forEach(p => {
       const g = caGroup(p.name);
@@ -184,7 +213,7 @@ const Render = (() => {
         <input type="checkbox" data-gsel="${key}" aria-label="Select ${esc(g.label)}" ${allSel ? "checked" : ""} title="Select whole group">
         <span class="caret">▶</span><h3>${esc(g.label)}</h3>
         <span class="mini">${g.items.length} ${g.items.length === 1 ? "policy" : "policies"}${isCollapsed ? " · click to expand" : ""}</span>
-        <button class="btn sm flow-btn" data-flowkey="${key}" title="Visual flow of what applies to this persona (incl. Global)">⑃ Apply flow</button>
+        <button class="btn sm flow-btn" data-flowkey="${key}" title="Visual flow of what applies to this persona (incl. Global)">⑃ Apply flow</button>${backBtn(key, g.items, opts)}
       </div>` +
       (isCollapsed ? "" : g.items
         .sort((a, b) => (a.num ?? 1e9) - (b.num ?? 1e9) || a.p.name.localeCompare(b.p.name))

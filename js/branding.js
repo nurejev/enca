@@ -27,8 +27,8 @@
 const BRANDING = {
   // Product
   name: "ENCA",                                   // short name, shown in the header chip and footer
-  longName: "Conditional Access Baseline Tools",  // descriptive line next to it
-  expansion: "Entra Conditional Access",          // what the short name stands for ("" to hide)
+  longName: "Entra ID Configuration and Administration",  // descriptive line next to it
+  expansion: "Entra ID Configuration and Administration",  // what the short name stands for ("" to hide)
 
   // Organisation
   org: "Limon-IT",
@@ -166,7 +166,7 @@ const Brand = {
   get current() { return ACTIVE_BRANDING || BRANDING; },
   setActive(b) { ACTIVE_BRANDING = b || null; },
 
-  // "ENCA — Conditional Access Baseline Tools"
+  // "ENCA — Entra ID Configuration and Administration"
   // The NEUTRAL product title: the base identity whoever is signed in. It
   // feeds Brand.credit and every export footer, so it must not follow an
   // override — see the note above ACTIVE_BRANDING.
@@ -180,9 +180,9 @@ const Brand = {
   // the publisher's title unless loginTitle was filled in by hand. Neither is
   // an export, and an override exists precisely to change what chrome says.
   get chromeTitle() { const B = Brand.current; return B.longName ? `${B.name} — ${B.longName}` : B.name; },
-  // "ENCA · Conditional Access Baseline Tools · Limon-IT" — the <title>
+  // "ENCA · Entra ID Configuration and Administration · Limon-IT" — the <title>
   get pageTitle() { const B = Brand.current; return [B.name, B.longName, B.org].filter(Boolean).join(" · "); },
-  // "ENCA — Conditional Access Baseline Tools (enca.limon-it.nl)"
+  // "ENCA — Entra ID Configuration and Administration (enca.limon-it.nl)"
   get credit() { return BRANDING.host ? `${Brand.title} (${BRANDING.host})` : Brand.title; },
   // The line every Markdown export ends its header with.
   generatedBy(verb) {

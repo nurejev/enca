@@ -1,10 +1,9 @@
-// 🧩 Custom policies (CUS) — beta 33902, roadmap R95. Mihai, 7 Dec 2026:
+// 🧩 Custom policies (CUS) — beta 34103, queue 405, roadmap R95. Mihai, 7 Dec 2026:
 // Limon-IT's custom policies are named the SMB way with CUS in the place of
 // SMB, numbered from their own series CA800–CA899, and a check or export
 // does not report them as a deviation from SMB (or any baseline).
 // No credentials, external packages or network.
 // Run: node --test tools/custom-policies.test.cjs
-require("./brand-global.cjs");
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
@@ -16,8 +15,8 @@ function world() {
   const ls = new Map();
   const box = { console: { log() {}, warn() {}, error() {} }, Set, Map, URL, structuredClone, JSON, Date, Math, encodeURIComponent, decodeURIComponent, setTimeout, toolHeadTail: () => '',
     localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)) }, document: { dispatchEvent() {} }, CustomEvent: class {},
-    Render: { caGroup }, AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, Brand: { generatedBy: () => 'ENCA' } };
-  vm.createContext(Object.assign(box, { BASELINE_BRAND: globalThis.BASELINE_BRAND }));
+    Render: { caGroup }, AUTH_CONFIG: { scopes: [] }, BRANDING: { name: 'ENCA' }, BASELINE_BRAND: 'Limon-IT', Brand: { generatedBy: () => 'ENCA' } };
+  vm.createContext(box);
   const src = ['customPoliciesData.js', 'groupTemplates.js', 'baselineData.js', 'baselineJoeyData.js', 'joeyPlusData.js', 'baselineSmbData.js', 'baseline.js', 'import.js', 'naming.js']
     .map((f) => read(f)).join('\n;\n');
   vm.runInContext(`${src}\n;globalThis.B = Baseline; globalThis.S = BASELINE_SMB; globalThis.C = CUSTOM_POLICIES; globalThis.N = Naming;`, box);
@@ -88,4 +87,20 @@ test('📏 Naming: CUS in 8xx is no finding; CUS outside the series is', () => {
   assert.equal(m.customSkipped, 2);
   assert.deepEqual(plain(m.findings.map((f) => [f.id, f.kind])), [['c', 'no-range']]);
   assert.match(m.findings[0].why, /custom series/);
+});
+
+test('Render.caGroup: a CUS name is the persona Custom policies, whatever its number', () => {
+  const box = { console, document: { dispatchEvent() {} } };
+  vm.createContext(box);
+  vm.runInContext(`${read('customPoliciesData.js')}\n;${read('render.js')}\n;globalThis.R = Render;`, box);
+  const g800 = box.R.caGroup(CA800), g801 = box.R.caGroup(`(NEW) ${CA801}`), off = box.R.caGroup('CA150-GRANT-CUS-X-Y-AnyPlatform-MFA-v1.0');
+  assert.equal(g800.key, g801.key);
+  assert.equal(g800.key, off.key, 'CUS outside the series is still a custom policy');
+  assert.match(g800.label, /^Custom policies/);
+  assert.equal(g800.num, 800);
+  const corp = box.R.caGroup('CA800-GRANT-CorpServiceAccounts-AnyApp-AnyPlatform-MFA-v1.0');
+  assert.notEqual(corp.key, g800.key, 'a CA800 without CUS keeps its own persona');
+  assert.match(corp.label, /Corp service accounts/);
+  assert.ok(g800.key > box.R.caGroup('CA1200-GRANT-Factory-AnyApp-AnyPlatform-MFA-v1.0').key, 'sorts after every persona');
+  assert.equal(box.R.personaLabel(String(g800.key)), g800.label, 'the persona chip reads the label back from the key');
 });
