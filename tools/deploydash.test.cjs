@@ -514,3 +514,30 @@ test("0.7.3: UAE / UEA read as AE, POL as PL, UK as GB, a short city (SKARB) as 
   for (const p of ["AE", "PL · Warszawa", "PL · Skarbimierz", "UAE", "POL · Warszawa", "PL · SKARB"]) assert.ok(!places.includes(p), `${p} neither missing nor a place of its own`);
   assert.equal(DeployDash.parseRegionCsv("region,code\nBAMSCA,UAE").rows[0].code, "AE");
 });
+
+test("what is missing: left-out split, groups with no live policy, and a list of the disabled", () => {
+  const m = DeployDash.build(fixture());
+  assert.deepEqual(m.outBy, { member: 3, guest: 0 });
+  assert.equal(m.disabledList.length, 1);
+  assert.equal(m.disabledList[0].id, "z");
+  assert.deepEqual(m.disabledList[0].groups, [], "a disabled account outside every deploy group says so");
+  assert.equal(m.noPolicyBy.reduce((a, g) => a + g.n, 0) >= m.noPolicy.length, true);
+  const app = DeployDash.html(m, { app: true });
+  assert.match(app, /in no CAD-SEC-U-DG-\* group — 3 members · 0 guests/);
+  assert.match(app, /1 disabled, not counted <button[^>]*data-dd-list="disabled"/);
+  const list = DeployDash.html(m, { app: true, list: "disabled" });
+  assert.match(list, /Disabled accounts, not counted — 1 user/);
+  assert.match(list, /no deploy group/);
+  assert.doesNotMatch(DeployDash.html(m, { app: false }), /data-dd-list/);
+});
+
+test("Everything view: total includes the disabled, the default stays enabled-only", () => {
+  const m = DeployDash.build(fixture());
+  const def = DeployDash.html(m, { app: true });
+  assert.match(def, /enabled users in the tenant/);
+  assert.doesNotMatch(def, /not reached today/);
+  const all = DeployDash.html(m, { app: true, all: true });
+  assert.match(all, />9<small>accounts in the tenant, disabled included/);
+  assert.match(all, /<b>1<\/b> disabled · not reached today/);
+  assert.match(all, /data-dd-all="0"/);
+});

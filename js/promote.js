@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 415,
+      ws: "ca",
+      title: "📊 Deployment dashboard shows what is missing and has an Everything view with the disabled accounts",
+      tools: ["Deployment"],
+      builds: [34703],
+      risk: "low",
+      what: "js/deploydash.js: build() adds outBy, noPolicyBy and disabledList; covStrip gets a Reached today / Everything toggle (o.all) and missingLine; listTable gets a disabled kind. js/app.js: ddAll state and data-dd-all click.",
+      why: "Pjotr, 21 Dec 2026: the strip should say what exactly is missing, and show the disabled accounts as a second view; the total stays what is reached today (enabled). Low: display only, the coverage numbers are unchanged.",
+      test: [
+        "📊 Deployment dashboard on a tenant with disabled accounts: the big number is the enabled users; under the legend a line names members vs guests left out and the groups with no live policy.",
+        "Click Everything · incl. disabled: the total grows by the disabled count, a hatched part appears in the bar, percentages are over the new total; Reached today · enabled returns to the original.",
+        "Click list them → beside disabled: a list opens with name, UPN, type and the deploy groups each still sits in.",
+        "node --test tools/*.test.cjs: all pass; node tools/check-plain-text.js and check-toolbar-order.js clean.",
+      ],
+    },
+    {
       n: 414,
       ws: "ca",
       title: "📥 Import: a tenant already on the baseline opens with Match & replace or As shipped, not Switch",
