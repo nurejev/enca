@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34708, date: "2026-12-21", title: "Deployment dashboard: licensed and unlicensed users",
+    items: [
+      { kind: "improved", tool: "Deployment", text: "The lists behind the 📊 coverage bar get a Licensed / Unlicensed filter and a Licence column, so the left-out users can be split into people who hold a licence and accounts that do not. A user holds a licence when any licence is assigned to them, directly or through a group. The filtered CSV carries the column too." },
+    ],
+  },
+  {
     build: 34707, date: "2026-12-21", title: "Deployment dashboard: find the left-out users",
     items: [
       { kind: "improved", tool: "Deployment", text: "The lists behind the 📊 coverage bar (left out of every deploy group, in a deploy group with no live policy, disabled) are searchable now. Type part of a name or UPN, pick members or guests, a department or a country, and Show more pages through the rest instead of stopping at 300. Export CSV (filtered) downloads exactly what the filters show. Department and country are read with the users and are empty where the directory has none; the whole-dashboard CSV carries them for the left-out users too." },
