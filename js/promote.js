@@ -182,11 +182,11 @@ const PROMOTE = {
 
   items: [
     {
-      n: 415,
+      n: 416,
       ws: "ca",
       title: "📊 Deployment dashboard shows what is missing and has an Everything view with the disabled accounts",
       tools: ["Deployment"],
-      builds: [34703],
+      builds: [34704],
       risk: "low",
       what: "js/deploydash.js: build() adds outBy, noPolicyBy and disabledList; covStrip gets a Reached today / Everything toggle (o.all) and missingLine; listTable gets a disabled kind. js/app.js: ddAll state and data-dd-all click.",
       why: "Pjotr, 21 Dec 2026: the strip should say what exactly is missing, and show the disabled accounts as a second view; the total stays what is reached today (enabled). Low: display only, the coverage numbers are unchanged.",

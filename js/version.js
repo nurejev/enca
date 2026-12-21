@@ -63,7 +63,7 @@ const APP_BUILD = {
   // 34701+, v2.0.25-beta.N (cycles 345 and 346 are production numbers, never used).
   cycle: 347,
   patchBase: 322,
-  build: 34703,
+  build: 34704,
   date: "2026-12-21",
   // When this build was cut, UTC — set it with `date -u +%Y-%m-%dT%H:%MZ`,
   // never by hand. Builds 25090-25092 and 277 carried a local Amsterdam time
