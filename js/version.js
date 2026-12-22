@@ -63,8 +63,8 @@ const APP_BUILD = {
   // 34701+, v2.0.25-beta.N (cycles 345 and 346 are production numbers, never used).
   cycle: 347,
   patchBase: 322,
-  build: 34705,
-  date: "2026-12-21",
+  build: 34709,
+  date: "2026-12-22",
   // When this build was cut, UTC — set it with `date -u +%Y-%m-%dT%H:%MZ`,
   // never by hand. Builds 25090-25092 and 277 carried a local Amsterdam time
   // in this field, so the sign-in stamp read over an hour into the future:
@@ -73,7 +73,7 @@ const APP_BUILD = {
   // Shown on the sign-in screen with the version:
   // the date alone cannot tell two releases of the same day apart, and "is the
   // thing I just pushed actually live?" is a question about minutes, not days.
-  released: "2026-12-21T15:11Z",
+  released: "2026-12-22T07:58Z",
   get isBeta() { return this.build >= 10000; },
   // Stored UTC, shown in the reader's own timezone with the offset named.
   // A build is cut once, so one absolute instant is the right thing to record —
