@@ -86,7 +86,7 @@ test('the bundle is the catalog: every name but the six E-Admins, nothing else',
   const cat = w.B.catalog('limonit');
   const want = cat.policies.map((p) => clean(p.name)).filter((n) => !/^CA110[0-5]-/.test(n)).sort();
   assert.deepEqual(plain(w.L.names().slice().sort()), plain(want));
-  assert.equal(w.L.count, 101);
+  assert.equal(w.L.count, 102);
   assert.equal(typeof cat.bundle, 'function');
   const b = cat.bundle();
   assert.equal(b.catalogId, 'limonit');
@@ -111,10 +111,10 @@ test('the bundle references nothing it does not carry', () => {
   assert.ok(b.groups.some((g) => g.displayName === 'CAB-SEC-U-BreakGlass'));
 });
 
-test('a full import creates all 101 and the tenant then reads as the catalog: nothing to update, nothing written by the preview', async () => {
+test('a full import creates all 102 and the tenant then reads as the catalog: nothing to update, nothing written by the preview', async () => {
   const w = world();
-  assert.equal(await deployed(w), 101);
-  assert.equal(w.pols.size, 101);
+  assert.equal(await deployed(w), 102);
+  assert.equal(w.pols.size, 102);
   const res = w.B.compare(vms(w), 'limonit');
   const pv = await w.U.preview(res, { Graph: w.Graph });
   assert.equal(pv.items.length, 0, plain(pv.items.map((i) => i.name + ' ' + JSON.stringify(i.changes))).join('\n'));
