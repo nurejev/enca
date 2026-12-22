@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34711, date: "2026-12-22", title: "Baseline: Azure management MFA for everyone is now CA019",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "The MFA policy for all users on Azure management was numbered CA117 but named Global, so it did not show in the Admins persona list. It is now CA019-GRANT-Global-IP-MicrosoftAzureManagement-AnyPlatform-MFA-v1.0 with exclusion group CAB-SEC-U-CA019-Exclusion, in the Global range where it belongs. Content and Off state are unchanged. A tenant that already imported it as CA117 keeps that policy: remove it by hand and import CA019." },
+    ],
+  },
+  {
     build: 34710, date: "2026-12-22", title: "Baseline: CA111 targets the admins, new CA117 covers everyone",
     items: [
       { kind: "improved", tool: "Baseline", text: "CA111 (Azure management, phishing-resistant MFA) now targets CAB-SEC-U-Persona-Admins and the 132 admin roles of CA100, like CA101-CA110, and excludes CAB-SEC-U-AdminServiceAccounts (v3.0.4). It used to target all users. New CA117 keeps all users on Azure management with normal multifactor authentication (v1.0, own exclusion group CAB-SEC-U-CA117-Exclusion, guests and break glass excluded). Why: Azure Owner and Contributor are Azure roles, not Entra roles, so a role-targeted CA111 alone would miss whoever holds them; CA117 catches them. Both are Off in the reference tenant and in the bundled copy, so 📥 Import lands CA117 as the catalog says and 🔄 Update tenant reads CA111 as outdated." },
