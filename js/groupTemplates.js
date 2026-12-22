@@ -260,6 +260,11 @@ const GROUP_TEMPLATES = [
     "mailNickname": "CABSECUCA116Exclusion"
   },
   {
+    "displayName": "CAB-SEC-U-CA117-Exclusion",
+    "description": "CA Baseline group - exclusion for CA117 (MFA for Azure management, all users)",
+    "mailNickname": "CABSECUCA117Exclusion"
+  },
+  {
     "displayName": "CAB-SEC-U-CA200-Exclusion",
     "description": "Description of CAB-SEC-U-CA200-Exclusion",
     "mailNickname": "CABSECUCA200Exclusion"

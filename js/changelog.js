@@ -29,6 +29,37 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34710, date: "2026-12-22", title: "Baseline: CA111 targets the admins, new CA117 covers everyone",
+    items: [
+      { kind: "improved", tool: "Baseline", text: "CA111 (Azure management, phishing-resistant MFA) now targets CAB-SEC-U-Persona-Admins and the 132 admin roles of CA100, like CA101-CA110, and excludes CAB-SEC-U-AdminServiceAccounts (v3.0.4). It used to target all users. New CA117 keeps all users on Azure management with normal multifactor authentication (v1.0, own exclusion group CAB-SEC-U-CA117-Exclusion, guests and break glass excluded). Why: Azure Owner and Contributor are Azure roles, not Entra roles, so a role-targeted CA111 alone would miss whoever holds them; CA117 catches them. Both are Off in the reference tenant and in the bundled copy, so 📥 Import lands CA117 as the catalog says and 🔄 Update tenant reads CA111 as outdated." },
+    ],
+  },
+  {
+    build: 34709, date: "2026-12-22", title: "CA110 spares the Microsoft Admin Portals group",
+    items: [
+      { kind: "fixed", tool: "Baseline", text: "CA110 (block Office 365 for admins) now excludes the Microsoft Admin Portals group instead of the single Microsoft Office 365 Portal app. Per Microsoft Learn the group holds Exchange Admin Center, the Azure portal, Microsoft Office 365 Portal and the Microsoft 365 Security and Compliance Center, and needs no service principal in the tenant (Exchange Admin Center has none in the reference tenant). Microsoft 365 Admin portal and MS-PIM stay excluded as apps. Teams Admin Portal and Microsoft_Azure_PIMCommon are not covered: they are not in the group and their ids are not verified. The reference tenant carries the same change." },
+    ],
+  },
+  {
+    build: 34708, date: "2026-12-21", title: "Deployment dashboard: licensed and unlicensed users",
+    items: [
+      { kind: "improved", tool: "Deployment", text: "The lists behind the 📊 coverage bar get a Licensed / Unlicensed filter and a Licence column, so the left-out users can be split into people who hold a licence and accounts that do not. A user holds a licence when any licence is assigned to them, directly or through a group. The filtered CSV carries the column too." },
+    ],
+  },
+  {
+    build: 34707, date: "2026-12-21", title: "Deployment dashboard: find the left-out users",
+    items: [
+      { kind: "improved", tool: "Deployment", text: "The lists behind the 📊 coverage bar (left out of every deploy group, in a deploy group with no live policy, disabled) are searchable now. Type part of a name or UPN, pick members or guests, a department or a country, and Show more pages through the rest instead of stopping at 300. Export CSV (filtered) downloads exactly what the filters show. Department and country are read with the users and are empty where the directory has none; the whole-dashboard CSV carries them for the left-out users too." },
+    ],
+  },
+  {
+    build: 34706, date: "2026-12-21", title: "Baseline: deploy and update the Limon-IT baseline straight from ENCA",
+    items: [
+      { kind: "new", tool: "Baseline", text: "The Limon-IT baseline now carries its own copy of the policies, like SMB Basic: 101 policies with their full definitions (the six E-Admins stay with 🚨 Create E-Admins). On 🧬 Baseline, Import selected opens ENCA's own copy with the missing and outdated policies ticked, with no backup ZIP to find first. The definitions were read from the reference tenant, not inferred from the catalog text." },
+      { kind: "new", tool: "Baseline", text: "🔄 Update tenant from baseline now also works under the Limon-IT baseline: it previews every change per policy, then updates the ticked policies in place and keeps their state and the tenant's own assignment and exclusions. Agent policies (CA900) are left to the portal, because Graph reads them back in another shape than they are created in." },
+    ],
+  },
+  {
     build: 34704, date: "2026-12-21", title: "Deployment dashboard: what is missing, and the disabled accounts",
     items: [
       { kind: "improved", tool: "Deployment", text: "Under the coverage bar the 📊 dashboard now says what exactly is missing: the left-out users split into members and guests, and for the users in a deploy group with no live policy, which groups lack a policy and how many people sit in each. The big number stays the enabled users, the people a policy reaches today. A second view, Everything · incl. disabled, adds the disabled accounts to the bar as a hatched part and to the Covered donut as its own slice, and the disabled accounts have a list of their own with the deploy groups they still sit in." },
