@@ -182,6 +182,35 @@ const PROMOTE = {
 
   items: [
     {
+      n: 422,
+      ws: "ca",
+      title: "🧬 Baseline: CA111 on admins (group + roles), new CA117 MFA for all users on Azure management",
+      tools: ["Baseline", "Import"],
+      builds: [34710],
+      risk: "medium",
+      what: "js/baselineData.js CA111 v3.0.4 (include Persona-Admins + 132 roles, exclude AdminServiceAccounts) and new CA117 v1.0; groupTemplates CAB-SEC-U-CA117-Exclusion; js/baselineLimonitData.js re-cut from tools/fixtures/limonit-devcf-export.json (102 policies); baseline-limonit test counts 101 to 102.",
+      why: "Pjotr, 22 Dec 2026: the Azure team is separate and nobody here knows who holds Owner or Contributor, so everyone on Azure management keeps MFA (CA117) while admins get the strong grant (CA111). Medium: CA111 loses its all-users scope in tenants that update; CA117 lands Report-only.",
+      test: [
+        "🔄 Update tenant on a tenant with CA111 v3.0.3: CA111 reads outdated, CA117 reads new. Report-only on import.",
+        "Groups: CAB-SEC-U-CA117-Exclusion offered to create.",
+        "node --test tools/*.test.cjs all pass.",
+      ],
+    },
+    {
+      n: 421,
+      ws: "ca",
+      title: "🧬 Baseline: CA110 excludes the Microsoft Admin Portals group",
+      tools: ["Baseline"],
+      builds: [34709],
+      risk: "low",
+      what: "js/baselineData.js CA110 resources: − Microsoft Admin Portals replaces − Microsoft Office 365 Portal. Follows queue 415, ship them together.",
+      why: "Pjotr, 21 Dec 2026: the portals fall under Microsoft Admin Portals; Learn lists four apps in the group, and the group needs no service principal. Low: catalog text only, the reference tenant already carries it.",
+      test: [
+        "🧬 Baseline: CA110 shows − Microsoft Admin Portals among its exclusions.",
+        "node --test tools/*.test.cjs all pass.",
+      ],
+    },
+    {
       n: 420,
       ws: "ca",
       title: "📊 Deployment dashboard lists: Licensed / Unlicensed filter and column",
