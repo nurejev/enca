@@ -9765,6 +9765,66 @@
       "sessionControls": null
     },
     {
+      "displayName": "CA019-GRANT-Global-IP-MicrosoftAzureManagement-AnyPlatform-MFA-v1.0",
+      "state": "disabled",
+      "conditions": {
+        "userRiskLevels": [],
+        "signInRiskLevels": [],
+        "clientAppTypes": [
+          "all"
+        ],
+        "platforms": null,
+        "locations": null,
+        "times": null,
+        "deviceStates": null,
+        "devices": null,
+        "clientApplications": null,
+        "agents": null,
+        "actionsAndDestinations": null,
+        "applications": {
+          "includeApplications": [
+            "797f4846-ba00-4fd7-ba43-dac1f8f63013"
+          ],
+          "excludeApplications": [],
+          "includeUserActions": [],
+          "includeAgentActions": [],
+          "includeAuthenticationContextClassReferences": [],
+          "applicationFilter": null
+        },
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [
+            "5d93cea0-9806-4136-b0b2-c25a46fe3dd5",
+            "0ee28d73-6fbf-4f76-847f-41737bb57242"
+          ],
+          "includeRoles": [],
+          "excludeRoles": [],
+          "includeGuestsOrExternalUsers": null,
+          "userFilter": null,
+          "excludeGuestsOrExternalUsers": {
+            "guestOrExternalUserTypes": "internalGuest,b2bCollaborationGuest,b2bCollaborationMember,b2bDirectConnectUser,otherExternalUser,serviceProvider",
+            "externalTenants": {
+              "@odata.type": "#microsoft.graph.conditionalAccessAllExternalTenants",
+              "membershipKind": "all"
+            }
+          }
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "mfa"
+        ],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
       "displayName": "CA113-BLOCK-Admins-CN-AllApps-Windows-Require Global Secure Access client active-v1.0",
       "state": "enabledForReportingButNotEnforced",
       "conditions": {
@@ -10621,66 +10681,6 @@
         "customAuthenticationFactors": [],
         "termsOfUse": [],
         "authenticationStrength": null
-      },
-      "sessionControls": null
-    },
-    {
-      "displayName": "CA117-GRANT-Global-IP-MicrosoftAzureManagement-AnyPlatform-MFA-v1.0",
-      "state": "disabled",
-      "conditions": {
-        "userRiskLevels": [],
-        "signInRiskLevels": [],
-        "clientAppTypes": [
-          "all"
-        ],
-        "platforms": null,
-        "locations": null,
-        "times": null,
-        "deviceStates": null,
-        "devices": null,
-        "clientApplications": null,
-        "agents": null,
-        "actionsAndDestinations": null,
-        "applications": {
-          "includeApplications": [
-            "797f4846-ba00-4fd7-ba43-dac1f8f63013"
-          ],
-          "excludeApplications": [],
-          "includeUserActions": [],
-          "includeAgentActions": [],
-          "includeAuthenticationContextClassReferences": [],
-          "applicationFilter": null
-        },
-        "users": {
-          "includeUsers": [
-            "All"
-          ],
-          "excludeUsers": [],
-          "includeGroups": [],
-          "excludeGroups": [
-            "5d93cea0-9806-4136-b0b2-c25a46fe3dd5",
-            "0ee28d73-6fbf-4f76-847f-41737bb57242"
-          ],
-          "includeRoles": [],
-          "excludeRoles": [],
-          "includeGuestsOrExternalUsers": null,
-          "userFilter": null,
-          "excludeGuestsOrExternalUsers": {
-            "guestOrExternalUserTypes": "internalGuest,b2bCollaborationGuest,b2bCollaborationMember,b2bDirectConnectUser,otherExternalUser,serviceProvider",
-            "externalTenants": {
-              "@odata.type": "#microsoft.graph.conditionalAccessAllExternalTenants",
-              "membershipKind": "all"
-            }
-          }
-        }
-      },
-      "grantControls": {
-        "operator": "OR",
-        "builtInControls": [
-          "mfa"
-        ],
-        "customAuthenticationFactors": [],
-        "termsOfUse": []
       },
       "sessionControls": null
     }
@@ -11720,6 +11720,17 @@
       "membershipRuleProcessingState": null
     },
     {
+      "id": "0ee28d73-6fbf-4f76-847f-41737bb57242",
+      "displayName": "CAB-SEC-U-CA019-Exclusion",
+      "mailNickname": "CABSECUCA019Exclusion",
+      "description": "CA Baseline group - exclusion for CA019 (MFA for Azure management, all users)",
+      "securityEnabled": true,
+      "mailEnabled": false,
+      "groupTypes": [],
+      "membershipRule": null,
+      "membershipRuleProcessingState": null
+    },
+    {
       "id": "ed3b0dec-9745-45c1-8f7c-a4bf237a18cf",
       "displayName": "CAB-SEC-U-CA214-Exclusion",
       "mailNickname": "CABSECUCA214Exclusion",
@@ -11867,17 +11878,6 @@
       "displayName": "CAB-SEC-U-CA304-Exclusion",
       "mailNickname": "CABSECUCA304Exclusion",
       "description": "Conditional Access target group. Created by ENCA — Conditional Access Baseline Tools.",
-      "securityEnabled": true,
-      "mailEnabled": false,
-      "groupTypes": [],
-      "membershipRule": null,
-      "membershipRuleProcessingState": null
-    },
-    {
-      "id": "0ee28d73-6fbf-4f76-847f-41737bb57242",
-      "displayName": "CAB-SEC-U-CA117-Exclusion",
-      "mailNickname": "CABSECUCA117Exclusion",
-      "description": "CA Baseline group - exclusion for CA117 (MFA for Azure management, all users)",
       "securityEnabled": true,
       "mailEnabled": false,
       "groupTypes": [],
