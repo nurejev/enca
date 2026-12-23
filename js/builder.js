@@ -152,6 +152,7 @@ const Builder = (() => {
       session: { sif: null, persistent: null, appEnforced: false, cae: null, tokenProtection: false, mdca: null, resilience: false },
       state: "enabledForReportingButNotEnforced",
       createExclusionGroup: true, exclusionGroupName: "",
+      extra: {}, // conditions the builder has no field for (workload identities, agent risk) — carried through an edit untouched
       names: {}, // id → display name the draft learnt on the way (pickers, the source policy)
     };
   }
@@ -190,7 +191,11 @@ const Builder = (() => {
     if (d.customName) return d.customName;
     const p = personaOf(d.persona, cat);
     const n = d.number == null ? "nnn" : String(d.number).padStart(3, "0");
-    return `${d.prefix || ""}CA${n}-${kindOf(d)}-${p ? p.word : "Persona"}-${d.words || suggestWords(d)}-v${d.version || "1.0"}`;
+    // an edit keeps the kind and persona word the name already carries (34713):
+    // CA310-SESSION-Guests-… must not become …-Externals-… on a save that
+    // touched something else. The kind follows the controls again once they change it.
+    const kind = d.kindWas && kindOf(d) === d.kindWas.computed ? d.kindWas.name : kindOf(d);
+    return `${d.prefix || ""}CA${n}-${kind}-${d.personaWord || (p ? p.word : "Persona")}-${d.words || suggestWords(d)}-v${d.version || "1.0"}`;
   }
   // The convention's exclusion group for a policy — CloudFellows' shape; the
   // active baseline's own rule (Joey: "<policy> - Exclude") comes through
@@ -215,10 +220,15 @@ const Builder = (() => {
     return { guestOrExternalUserTypes: String(g.guestOrExternalUserTypes), externalTenants };
   }
 
+  // "None" is how Graph says nobody / no app (a workload-identity policy has
+  // includeUsers ["None"]). It stays while it stands alone and goes once
+  // something real is picked beside it.
+  const noneAlone = (list) => list.length > 1 ? list.filter((x) => x !== "None") : list;
   function toRaw(d, cat) {
     const u = d.users, a = d.apps, c = d.cond, g = d.grant, s = d.session;
     const users = {
-      includeUsers: u.includeAll ? ["All"] : uniq(u.includeUsers),
+      ...JSON.parse(JSON.stringify(d.extraUsers || {})),
+      includeUsers: u.includeAll ? ["All"] : noneAlone(uniq(u.includeUsers)),
       excludeUsers: uniq(u.excludeUsers),
       includeGroups: u.includeAll ? [] : uniq(u.includeGroups),
       excludeGroups: uniq(u.excludeGroups),
@@ -241,12 +251,13 @@ const Builder = (() => {
     // rejection it would be papering over.
     if (u.includeGuests && u.includeGuests.guestOrExternalUserTypes) users.includeGuestsOrExternalUsers = guestClause(u.includeGuests);
     if (u.excludeGuests && u.excludeGuests.guestOrExternalUserTypes) users.excludeGuestsOrExternalUsers = guestClause(u.excludeGuests);
-    const apps = { includeApplications: [], excludeApplications: [], includeUserActions: [], includeAuthenticationContextClassReferences: [] };
+    const apps = { ...JSON.parse(JSON.stringify(d.extraApps || {})), includeApplications: [], excludeApplications: [], includeUserActions: [], includeAuthenticationContextClassReferences: [] };
     if (a.target === "actions") apps.includeUserActions = uniq(a.userActions);
     else if (a.target === "contexts") apps.includeAuthenticationContextClassReferences = uniq(a.authContexts);
-    else { apps.includeApplications = a.target === "all" ? ["All"] : uniq(a.includeApplications); apps.excludeApplications = uniq(a.excludeApplications); }
+    else { apps.includeApplications = a.target === "all" ? ["All"] : noneAlone(uniq(a.includeApplications)); apps.excludeApplications = uniq(a.excludeApplications); }
     if (a.filter && a.filter.rule) apps.applicationFilter = { mode: a.filter.mode || "include", rule: a.filter.rule };
     const conditions = {
+      ...JSON.parse(JSON.stringify(d.extra || {})),
       users, applications: apps,
       // every type ticked is what the portal stores as ["all"]; writing the four
       // names instead would make a no-op edit read as a change in the diff
@@ -255,8 +266,8 @@ const Builder = (() => {
     };
     if (c.insiderRisk.length) conditions.insiderRiskLevels = uniq(c.insiderRisk).join(",");
     if (c.platforms.mode === "selected" && c.platforms.include.length) conditions.platforms = { includePlatforms: uniq(c.platforms.include), excludePlatforms: uniq(c.platforms.exclude) };
-    else if (c.platforms.mode === "any" && c.platforms.exclude.length) conditions.platforms = { includePlatforms: ["all"], excludePlatforms: uniq(c.platforms.exclude) };
-    if (c.locations.mode !== "any" || c.locations.excludeTrusted || c.locations.exclude.length) {
+    else if (c.platforms.exclude.length || c.platforms.all) conditions.platforms = { includePlatforms: ["all"], excludePlatforms: uniq(c.platforms.exclude) };
+    if (c.locations.mode !== "any" || c.locations.excludeTrusted || c.locations.exclude.length || c.locations.all) {
       conditions.locations = {
         includeLocations: c.locations.mode === "selected" && c.locations.include.length ? uniq(c.locations.include) : c.locations.mode === "trusted" ? ["AllTrusted"] : ["All"],
         excludeLocations: uniq([...(c.locations.excludeTrusted ? ["AllTrusted"] : []), ...c.locations.exclude]),
@@ -295,25 +306,25 @@ const Builder = (() => {
     const n = caNum(raw.displayName);
     const p = n == null ? null : personas(cat).find((x) => n >= x.lo && n <= x.hi);
     d.persona = p ? p.key : "internals"; d.number = n;
-    const m = /^(\((?:NEW|UP)\)\s*)?CA\d+-(?:GRANT|BLOCK|SESSION)-[^-]+-(.*?)-v(\d+(?:\.\d+)*)\s*$/i.exec(raw.displayName || "");
+    const m = /^(\((?:NEW|UP)\)\s*)?CA\d+-(GRANT|BLOCK|SESSION)-([^-]+)-(.*?)-v(\d+(?:\.\d+)*)\s*$/i.exec(raw.displayName || "");
     // a staging prefix — (NEW), (UP) — stays on an edit: dropping it would
     // rename the policy in what looks like a no-op save
-    if (m) { d.prefix = m[1] || ""; d.words = m[2]; d.version = m[3]; } else d.customName = raw.displayName || "";
+    if (m) { d.prefix = m[1] || ""; d.personaWord = m[3]; d.words = m[4]; d.version = m[5]; } else d.customName = raw.displayName || "";
     d.users = {
       includeAll: (u.includeUsers || []).includes("All"),
-      includeUsers: (u.includeUsers || []).filter((x) => x !== "All" && x !== "None" && x !== "GuestsOrExternalUsers"), excludeUsers: (u.excludeUsers || []).filter((x) => x !== "GuestsOrExternalUsers"),
+      includeUsers: (u.includeUsers || []).filter((x) => x !== "All"), excludeUsers: (u.excludeUsers || []).slice(),
       includeGroups: u.includeGroups || [], excludeGroups: u.excludeGroups || [], includeRoles: u.includeRoles || [], excludeRoles: u.excludeRoles || [],
       includeGuests: u.includeGuestsOrExternalUsers || null, excludeGuests: u.excludeGuestsOrExternalUsers || null,
     };
     const ua = a.includeUserActions || [], ac = a.includeAuthenticationContextClassReferences || [];
     d.apps = ua.length ? { ...d.apps, target: "actions", userActions: ua }
       : ac.length ? { ...d.apps, target: "contexts", authContexts: ac }
-      : { ...d.apps, target: (a.includeApplications || []).includes("All") ? "all" : "selected", includeApplications: (a.includeApplications || []).filter((x) => x !== "All" && x !== "None"), excludeApplications: a.excludeApplications || [] };
+      : { ...d.apps, target: (a.includeApplications || []).includes("All") ? "all" : "selected", includeApplications: (a.includeApplications || []).filter((x) => x !== "All"), excludeApplications: a.excludeApplications || [] };
     if (a.applicationFilter && a.applicationFilter.rule) d.apps.filter = { mode: a.applicationFilter.mode || "include", rule: a.applicationFilter.rule };
     const pl = c.platforms || {}, lo = c.locations || {};
-    d.cond.platforms = (pl.includePlatforms || []).length && !(pl.includePlatforms || []).includes("all") ? { mode: "selected", include: pl.includePlatforms, exclude: pl.excludePlatforms || [] } : { mode: "any", include: [], exclude: pl.excludePlatforms || [] };
+    d.cond.platforms = (pl.includePlatforms || []).length && !(pl.includePlatforms || []).includes("all") ? { mode: "selected", include: pl.includePlatforms, exclude: pl.excludePlatforms || [] } : { mode: "any", include: [], exclude: pl.excludePlatforms || [], all: (pl.includePlatforms || []).includes("all") };
     const inc = lo.includeLocations || [], exc = lo.excludeLocations || [];
-    d.cond.locations = { mode: inc.includes("AllTrusted") ? "trusted" : inc.length && !inc.includes("All") ? "selected" : "any", include: inc.filter((x) => x !== "All" && x !== "AllTrusted"), exclude: exc.filter((x) => x !== "AllTrusted"), excludeTrusted: exc.includes("AllTrusted") };
+    d.cond.locations = { mode: inc.includes("AllTrusted") ? "trusted" : inc.length && !inc.includes("All") ? "selected" : "any", include: inc.filter((x) => x !== "All" && x !== "AllTrusted"), exclude: exc.filter((x) => x !== "AllTrusted"), excludeTrusted: exc.includes("AllTrusted"), all: inc.includes("All") };
     const cat2 = c.clientAppTypes || [];
     d.cond.clientApps = cat2.includes("all") || !cat2.length ? CLIENT_APPS.map((x) => x[0]) : cat2.slice();
     d.cond.signInRisk = c.signInRiskLevels || []; d.cond.userRisk = c.userRiskLevels || [];
@@ -336,6 +347,15 @@ const Builder = (() => {
     };
     d.state = raw.state || "enabledForReportingButNotEnforced";
     d.createExclusionGroup = false;
+    const KNOWN = ["users", "applications", "clientAppTypes", "signInRiskLevels", "userRiskLevels", "insiderRiskLevels", "platforms", "locations", "devices", "authenticationFlows"];
+    const keep = (src, known) => { const o = {}; Object.keys(src).forEach((k) => { if (!known.includes(k) && !/@odata\./.test(k) && src[k] != null && !(Array.isArray(src[k]) && !src[k].length)) o[k] = JSON.parse(JSON.stringify(src[k])); }); return o; };
+    d.extraUsers = keep(u, ["includeUsers", "excludeUsers", "includeGroups", "excludeGroups", "includeRoles", "excludeRoles", "includeGuestsOrExternalUsers", "excludeGuestsOrExternalUsers"]);
+    d.extraApps = keep(a, ["includeApplications", "excludeApplications", "includeUserActions", "includeAuthenticationContextClassReferences", "applicationFilter"]);
+    Object.keys(c).forEach((k) => { if (!KNOWN.includes(k) && !/@odata\./.test(k) && c[k] != null && !(Array.isArray(c[k]) && !c[k].length)) d.extra[k] = JSON.parse(JSON.stringify(c[k])); });
+    if (m) d.kindWas = { name: m[2], computed: kindOf(d) };
+    // whatever the convention cannot give back exactly is edited as it is —
+    // an edit never renames a policy on its own
+    if (!d.customName && raw.displayName && nameOf(d, cat) !== raw.displayName) d.customName = raw.displayName;
     return d;
   }
   // A clone is a new policy: the number is re-issued in the range, the
@@ -345,6 +365,7 @@ const Builder = (() => {
     const d = fromRaw(raw, cat); d.mode = "clone"; d.sourceId = null; d.prefix = "";
     d.number = nextNumber(d.persona, raws, cat).num; d.state = "enabledForReportingButNotEnforced";
     if (d.customName) d.customName = ""; // the composed name, with the new number
+    delete d.extra.id;
     d.createExclusionGroup = true;
     return d;
   }
@@ -451,7 +472,7 @@ const Builder = (() => {
       if (l && l["@odata.type"] === "#microsoft.graph.countryNamedLocation" && !(l.countriesAndRegions || []).length) push(4, "warn", `${l.displayName} is a country location with no countries in it — it matches no sign-in at all.`);
     });
     // 5 · the control
-    if (d.grant.mode === "grant" && d.grant.controls.includes("mfa") && d.grant.strength) push(5, "info", "MFA and an authentication strength together: the strength already implies MFA. One of the two is enough, and the strength says which methods.");
+    if (d.grant.mode === "grant" && d.grant.controls.includes("mfa") && d.grant.strength) push(5, "warn", "Require multifactor authentication and an authentication strength cannot be combined: Entra refuses the pair. Untick the control, or set the strength to No strength.");
     if (d.grant.mode === "grant" && d.grant.controls.includes("compliantDevice") && (d.users.includeGuests || d.persona === "guestusers" || d.persona === "externals")) push(5, "warn", "Requiring a compliant device of external users needs inbound device trust with their home tenant (cross-tenant access settings) — without it the policy is a block. 📘 MS Learn checks lists the exact rule.");
     if (d.grant.mode === "grant" && d.grant.strength && (d.persona === "guestusers" || d.persona === "externals" || d.users.includeGuests)) push(5, "warn", "A phishing-resistant or passwordless strength is unsatisfiable for a B2B guest unless inbound MFA trust is on and their home tenant deployed the method. Check 📘 MS Learn checks → guests before enforcing.");
     // 5 · Require one (OR) — the same judgement as 🛡 Checks → Bypass &

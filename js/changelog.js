@@ -29,6 +29,15 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34713, date: "2026-12-23", title: "Policy builder: an edit changes only what you changed",
+    items: [
+      { kind: "fixed", tool: "Policy builder", text: "Opening a policy in the builder could rename it on save. A name such as CA310-SESSION-Guests became CA310-SESSION-Externals, or SESSION became GRANT, because the name was rebuilt from the persona list and the controls. The name now stays as it is until you change it." },
+      { kind: "fixed", tool: "Policy builder", text: "An edit no longer drops what the builder has no field for: workload identity and agent conditions, a policy that includes nobody (None), all platforms and all locations stated outright. Every policy of the reference tenant now opens and saves with no difference." },
+      { kind: "fixed", tool: "Policy builder", text: "After typing ON, the first click on Create did nothing and a second click was needed. The chosen authentication strength was not always the one highlighted, and the hints about Require one (OR) did not follow the AND or OR choice. Changing the sign-in frequency type keeps its authentication type." },
+      { kind: "improved", tool: "Policy builder", text: "Step 5 warns at once when Require multifactor authentication and an authentication strength are both chosen, instead of only at the last step." },
+    ],
+  },
+  {
     build: 34712, date: "2026-12-23", title: "Policy builder: device filter on or off, and switching a condition off now saves",
     items: [
       { kind: "improved", tool: "Policy builder", text: "Filter for devices is now a switch, as in the Entra portal. On, you choose Include filtered devices in policy or Exclude filtered devices from policy and type the rule. Off, the policy has no device filter." },

@@ -418,3 +418,34 @@ test("edit: a condition switched off is sent as null", () => {
   // never there, never mentioned
   assert.ok(!("locations" in body.conditions) || body.conditions.locations);
 });
+
+// 34713 — opening a policy and saving it untouched writes nothing: every
+// policy of the reference export survives fromRaw → toRaw unchanged.
+test("edit: every reference policy round-trips with no diff and an empty PATCH", () => {
+  const exp = JSON.parse(fs.readFileSync(path.join(root, "tools/fixtures/limonit-devcf-export.json"), "utf8"));
+  const pols = exp.policies.map((p) => p.raw || p).filter((p) => p && p.conditions);
+  assert.ok(pols.length > 90);
+  for (const p of pols) {
+    const d = Builder.fromRaw(p); d.mode = "edit";
+    eq(Builder.patchBody(p, d), {}, p.displayName);
+    assert.equal(Builder.nameOf(d), p.displayName);
+  }
+});
+
+test("edit: a name keeps its kind and persona word; workload conditions are carried", () => {
+  const p = { id: "x", displayName: "CA310-SESSION-Guests-DP-AllApps-AnyPlatform-BlockDownloadUnmanaged-v1.0", state: "enabled",
+    conditions: { users: { includeUsers: ["None"], excludeUsers: [], includeGroups: [], excludeGroups: [], includeRoles: [], excludeRoles: [] }, applications: { includeApplications: ["All"], excludeApplications: [] }, clientAppTypes: ["all"], platforms: { includePlatforms: ["all"], excludePlatforms: ["iOS"] }, locations: { includeLocations: ["All"], excludeLocations: [] },
+      clientApplications: { includeServicePrincipals: ["ServicePrincipalsInMyTenant"], excludeServicePrincipals: [] }, servicePrincipalRiskLevels: ["high"] },
+    grantControls: { operator: "OR", builtInControls: ["mfa"], customAuthenticationFactors: [], termsOfUse: [] }, sessionControls: null };
+  const d = Builder.fromRaw(p); d.mode = "edit";
+  assert.equal(d.customName, "");
+  assert.equal(Builder.nameOf(d), p.displayName);
+  const raw = Builder.toRaw(d);
+  eq(raw.conditions.users.includeUsers, ["None"]);
+  eq(raw.conditions.platforms, { includePlatforms: ["all"], excludePlatforms: ["iOS"] });
+  eq(raw.conditions.servicePrincipalRiskLevels, ["high"]);
+  eq(raw.conditions.clientApplications.includeServicePrincipals, ["ServicePrincipalsInMyTenant"]);
+  eq(Builder.patchBody(p, d), {});
+  d.grant.mode = "block"; // the controls change the kind: the name follows
+  assert.match(Builder.nameOf(d), /^CA310-BLOCK-Guests-/);
+});

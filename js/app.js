@@ -21027,7 +21027,7 @@ This is a directory write. Nothing else changes.`)) return;
     const st = e.target.closest("[data-pbstep]"); if (st) { pbStep = +st.dataset.pbstep; pbRepaint(); return; }
     const go = e.target.closest("[data-pbgo]"); if (go) { pbStep = +go.dataset.pbgo; pbRepaint(); window.scrollTo({ top: 0 }); return; }
     const v = e.target.closest("[data-pbview]"); if (v) { pbView = v.dataset.pbview; pbRepaint(); return; }
-    const per = e.target.closest("[data-pbpersona]"); if (per) { pbDraft.persona = per.dataset.pbpersona; if (pbDraft.mode !== "edit") pbDraft.number = Builder.nextNumber(pbDraft.persona, pbRaws(), pbCat()).num; pbRepaint(); return; }
+    const per = e.target.closest("[data-pbpersona]"); if (per) { pbDraft.persona = per.dataset.pbpersona; delete pbDraft.personaWord; if (pbDraft.mode !== "edit") pbDraft.number = Builder.nextNumber(pbDraft.persona, pbRaws(), pbCat()).num; pbRepaint(); return; }
     const rm = e.target.closest("[data-pbrm]"); if (rm) { pbToggle(rm.dataset.pbrm, rm.dataset.id, false); pbRepaint(); return; }
     const ag = e.target.closest("[data-pbaddgroup]"); if (ag) { pbDraft.names[ag.dataset.pbaddgroup] = ag.dataset.name; pbToggle(ag.dataset.path, ag.dataset.pbaddgroup, true); pbRepaint(); return; }
     const aa = e.target.closest("[data-pbaddapp]"); if (aa) { pbDraft.names[aa.dataset.pbaddapp] = aa.dataset.name; pbToggle(aa.dataset.path, aa.dataset.pbaddapp, true); pbRepaint(); return; }
@@ -21071,13 +21071,17 @@ This is a directory write. Nothing else changes.`)) return;
       else if (p === "apps.filterMode") pbDraft.apps.filter = { mode: val, rule: (pbDraft.apps.filter || {}).rule || "" };
       else if (p === "apps.filterRule") pbDraft.apps.filter = val.trim() ? { mode: (pbDraft.apps.filter || {}).mode || "include", rule: val.trim() } : null;
       else if (p === "grant.strength") pbDraft.grant.strength = val || null;
-      else if (p === "session.sifMode") pbDraft.session.sif = val === "every" ? { everyTime: true } : val === "time" ? { value: 1, type: "hours" } : null;
+      else if (p === "session.sifMode") { const was = pbDraft.session.sif || {}, at = was.authenticationType ? { authenticationType: was.authenticationType } : {}; pbDraft.session.sif = val === "every" ? { everyTime: true, ...at } : val === "time" ? { value: was.value || 1, type: was.type || "hours", ...at } : null; }
       else if (p === "session.sifValue") pbDraft.session.sif = { ...(pbDraft.session.sif || {}), value: Math.max(1, parseInt(val, 10) || 1) };
       else if (p === "session.sifType") pbDraft.session.sif = { ...(pbDraft.session.sif || {}), type: val };
       else if (p === "session.persistent" || p === "session.cae" || p === "session.mdca") pbSet(p, val || null);
       else if (p === "grant.mode") { pbDraft.grant.mode = val; }
       else pbSet(p, val);
-      if (p === "apps.target" || p === "grant.mode" || p === "cond.locations.mode" || p === "cond.platforms.mode" || p === "state" || p === "session.sifMode" || p === "typedOn") pbRepaint();
+      if (p === "apps.target" || p === "grant.mode" || p === "cond.locations.mode" || p === "cond.platforms.mode" || p === "state" || p === "session.sifMode" || p === "grant.strength" || p === "grant.operator") pbRepaint();
+      // typedOn is NOT in that list (34713): its change event fires as the field
+      // loses focus to the Create button, and a repaint there replaced the button
+      // under the mouse, so the first click on Create did nothing.
+      else if (p === "typedOn") return;
       else pbRepaintPreview();
     }
   };
