@@ -20907,13 +20907,16 @@ This is a directory write. Nothing else changes.`)) return;
           <div class="pb-row"><a href="#" class="mini" data-tabgo="blocks:locations">＋ New location — opens the 🌐 Locations tab; the draft is kept</a></div>
           <h4 class="wi-h" style="margin-top:16px">💻 Device platforms</h4>
           <div class="pb-row"><label class="pb-ck"><input type="radio" name="pbPl" data-pb="cond.platforms.mode" value="any"${c.platforms.mode === "any" ? " checked" : ""}> Any platform</label><label class="pb-ck"><input type="radio" name="pbPl" data-pb="cond.platforms.mode" value="selected"${c.platforms.mode === "selected" ? " checked" : ""}> Selected platforms</label></div>
-          ${c.platforms.mode === "selected" ? `<div class="pb-row">${Builder.PLATFORMS.map(([v, l]) => pbCk("cond.platforms.include", v, c.platforms.include.includes(v), esc(l))).join("")}</div>${pbDet("plat:exclude", `Exclude platforms ${c.platforms.exclude.length ? `<span class="tag">${c.platforms.exclude.length}</span>` : ""}`, `<div class="pb-row">${Builder.PLATFORMS.map(([v, l]) => pbCk("cond.platforms.exclude", v, c.platforms.exclude.includes(v), esc(l))).join("")}</div>`)}` : ""}
+          ${c.platforms.mode === "selected" ? `<div class="pb-row">${Builder.PLATFORMS.map(([v, l]) => pbCk("cond.platforms.include", v, c.platforms.include.includes(v), esc(l))).join("")}</div>` : ""}
+          ${c.platforms.mode === "selected" || c.platforms.exclude.length ? pbDet("plat:exclude", `Exclude platforms ${c.platforms.exclude.length ? `<span class="tag">${c.platforms.exclude.length}</span>` : ""}`, `<div class="pb-row">${Builder.PLATFORMS.map(([v, l]) => pbCk("cond.platforms.exclude", v, c.platforms.exclude.includes(v), esc(l))).join("")}</div>`) : ""}
           <h4 class="wi-h" style="margin-top:16px">📲 Client apps</h4>
           <div class="pb-row">${Builder.CLIENT_APPS.map(([v, l]) => pbCk("cond.clientApps", v, c.clientApps.includes(v), esc(l))).join("")}</div>
           <h4 class="wi-h" style="margin-top:16px">🎲 Risk, flows and device filter</h4>
           <div class="pb-row"><span class="mini">Sign-in risk</span>${Builder.RISK.map((r) => pbCk("cond.signInRisk", r, c.signInRisk.includes(r), r)).join("")}<span class="mini" style="margin-left:10px">User risk</span>${Builder.RISK.map((r) => pbCk("cond.userRisk", r, c.userRisk.includes(r), r)).join("")}<span class="mini" style="margin-left:10px">Insider risk</span>${Builder.INSIDER.map((r) => pbCk("cond.insiderRisk", r, c.insiderRisk.includes(r), r)).join("")}</div>
           <div class="pb-row"><span class="mini">Authentication flows</span>${Builder.FLOWS.map(([v, l]) => pbCk("cond.authFlows", v, c.authFlows.includes(v), esc(l))).join("")}</div>
-          <div class="pb-row"><span class="mini">Device filter</span><select data-pb="cond.deviceFilter.mode" style="width:auto">${pbOpt([["exclude", "Exclude devices matching"], ["include", "Include only devices matching"]], c.deviceFilter.mode)}</select><input type="text" data-pb="cond.deviceFilter.rule" value="${esc(c.deviceFilter.rule)}" placeholder='device.trustType -eq "AzureAD"' style="flex:1;min-width:260px"></div>
+          <div class="pb-row"><label class="pb-ck"><input type="checkbox" data-pbflag="deviceFilter"${c.deviceFilter.on ? " checked" : ""}> <b>Filter for devices</b></label><span class="mini muted">${c.deviceFilter.on ? "on" : "off — the policy has no device filter"}</span></div>
+          ${c.deviceFilter.on ? `<div class="pb-row">${[["include", "Include filtered devices in policy"], ["exclude", "Exclude filtered devices from policy"]].map(([v, l]) => `<label class="pb-ck"><input type="radio" name="pbDf" data-pb="cond.deviceFilter.mode" value="${v}"${c.deviceFilter.mode === v ? " checked" : ""}> ${l}</label>`).join("")}</div>
+          <div class="pb-row"><input type="text" data-pb="cond.deviceFilter.rule" value="${esc(c.deviceFilter.rule)}" placeholder='device.trustType -eq "AzureAD"' aria-label="Device filter rule" style="flex:1;min-width:260px"></div>` : ""}
           ${hints}${nav(3, 5)}`;
       }
       case 5: {
@@ -21024,7 +21027,7 @@ This is a directory write. Nothing else changes.`)) return;
     const st = e.target.closest("[data-pbstep]"); if (st) { pbStep = +st.dataset.pbstep; pbRepaint(); return; }
     const go = e.target.closest("[data-pbgo]"); if (go) { pbStep = +go.dataset.pbgo; pbRepaint(); window.scrollTo({ top: 0 }); return; }
     const v = e.target.closest("[data-pbview]"); if (v) { pbView = v.dataset.pbview; pbRepaint(); return; }
-    const per = e.target.closest("[data-pbpersona]"); if (per) { pbDraft.persona = per.dataset.pbpersona; if (pbDraft.mode !== "edit") pbDraft.number = Builder.nextNumber(pbDraft.persona, pbRaws(), pbCat()).num; pbRepaint(); return; }
+    const per = e.target.closest("[data-pbpersona]"); if (per) { pbDraft.persona = per.dataset.pbpersona; delete pbDraft.personaWord; if (pbDraft.mode !== "edit") pbDraft.number = Builder.nextNumber(pbDraft.persona, pbRaws(), pbCat()).num; pbRepaint(); return; }
     const rm = e.target.closest("[data-pbrm]"); if (rm) { pbToggle(rm.dataset.pbrm, rm.dataset.id, false); pbRepaint(); return; }
     const ag = e.target.closest("[data-pbaddgroup]"); if (ag) { pbDraft.names[ag.dataset.pbaddgroup] = ag.dataset.name; pbToggle(ag.dataset.path, ag.dataset.pbaddgroup, true); pbRepaint(); return; }
     const aa = e.target.closest("[data-pbaddapp]"); if (aa) { pbDraft.names[aa.dataset.pbaddapp] = aa.dataset.name; pbToggle(aa.dataset.path, aa.dataset.pbaddapp, true); pbRepaint(); return; }
@@ -21055,6 +21058,7 @@ This is a directory write. Nothing else changes.`)) return;
       if (f === "includeAll") pbDraft.users.includeAll = t.value === "all";
       else if (f === "customName") pbDraft.customName = t.checked ? Builder.nameOf(pbDraft, pbCat()) : "";
       else if (f === "excludeTrusted") pbDraft.cond.locations.excludeTrusted = t.checked;
+      else if (f === "deviceFilter") pbDraft.cond.deviceFilter.on = t.checked;
       else if (f === "createExclusionGroup") pbDraft.createExclusionGroup = t.checked;
       else if (f === "appEnforced") pbDraft.session.appEnforced = t.checked;
       else if (f === "tokenProtection") pbDraft.session.tokenProtection = t.checked;
@@ -21067,13 +21071,17 @@ This is a directory write. Nothing else changes.`)) return;
       else if (p === "apps.filterMode") pbDraft.apps.filter = { mode: val, rule: (pbDraft.apps.filter || {}).rule || "" };
       else if (p === "apps.filterRule") pbDraft.apps.filter = val.trim() ? { mode: (pbDraft.apps.filter || {}).mode || "include", rule: val.trim() } : null;
       else if (p === "grant.strength") pbDraft.grant.strength = val || null;
-      else if (p === "session.sifMode") pbDraft.session.sif = val === "every" ? { everyTime: true } : val === "time" ? { value: 1, type: "hours" } : null;
+      else if (p === "session.sifMode") { const was = pbDraft.session.sif || {}, at = was.authenticationType ? { authenticationType: was.authenticationType } : {}; pbDraft.session.sif = val === "every" ? { everyTime: true, ...at } : val === "time" ? { value: was.value || 1, type: was.type || "hours", ...at } : null; }
       else if (p === "session.sifValue") pbDraft.session.sif = { ...(pbDraft.session.sif || {}), value: Math.max(1, parseInt(val, 10) || 1) };
       else if (p === "session.sifType") pbDraft.session.sif = { ...(pbDraft.session.sif || {}), type: val };
       else if (p === "session.persistent" || p === "session.cae" || p === "session.mdca") pbSet(p, val || null);
       else if (p === "grant.mode") { pbDraft.grant.mode = val; }
       else pbSet(p, val);
-      if (p === "apps.target" || p === "grant.mode" || p === "cond.locations.mode" || p === "cond.platforms.mode" || p === "state" || p === "session.sifMode" || p === "typedOn") pbRepaint();
+      if (p === "apps.target" || p === "grant.mode" || p === "cond.locations.mode" || p === "cond.platforms.mode" || p === "state" || p === "session.sifMode" || p === "grant.strength" || p === "grant.operator") pbRepaint();
+      // typedOn is NOT in that list (34713): its change event fires as the field
+      // loses focus to the Create button, and a repaint there replaced the button
+      // under the mouse, so the first click on Create did nothing.
+      else if (p === "typedOn") return;
       else pbRepaintPreview();
     }
   };
@@ -21110,6 +21118,9 @@ This is a directory write. Nothing else changes.`)) return;
     const panel = $("pbBody").querySelector(".ld-panel"); if (!panel) return;
     panel.querySelector(".ld-title").textContent = Builder.nameOf(pbDraft, pbCat());
     panel.querySelector(".ld-content").innerHTML = pbPreviewHtml();
+    // the open step's one-line summary follows the choice too (include/exclude
+    // used to read the old way until another step was opened)
+    const sum = $("pbBody").querySelector(`[data-pbstep="${pbStep}"] > .mini`); if (sum) sum.innerHTML = Builder.summary(pbDraft, pbStep, pbCtx());
     const nm = $("pbBody").querySelector(".pb-form .pb-name"); if (nm) nm.textContent = Builder.nameOf(pbDraft, pbCat());
     $("pbGo").disabled = pbBusy || !Builder.validate(pbDraft).ok || (pbDraft.mode !== "edit" && pbDraft.state !== "enabledForReportingButNotEnforced");
     if (typeof FlatIcons !== "undefined") FlatIcons.apply(panel);

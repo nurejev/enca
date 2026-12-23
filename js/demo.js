@@ -10,7 +10,7 @@ const DEMO_DATA = {
         clientAppTypes: ["browser", "mobileAppsAndDesktopClients"],
       },
       grantControls: { operator: "OR", builtInControls: [], authenticationStrength: { id: "s1", displayName: "Phishing-resistant MFA" } },
-      sessionControls: { signInFrequency: { isEnabled: true, frequencyInterval: "timeBased", value: 12, type: "hours" } },
+      sessionControls: { signInFrequency: { isEnabled: true, frequencyInterval: "timeBased", value: 12, type: "hours", authenticationType: "primaryAndSecondaryAuthentication" } },
     },
     {
       id: "d2", displayName: "Block legacy authentication", state: "enabled", modifiedDateTime: "2026-05-11T09:00:00Z",
@@ -24,7 +24,7 @@ const DEMO_DATA = {
     {
       id: "d3", displayName: "Require compliant device for Office 365", state: "enabled", modifiedDateTime: "2026-06-02T09:00:00Z",
       conditions: {
-        users: { includeUsers: ["All"], excludeGuestsOrExternalUsers: { guestOrExternalUserTypes: "b2bCollaborationGuest" } },
+        users: { includeUsers: ["All"], excludeGuestsOrExternalUsers: { guestOrExternalUserTypes: "b2bCollaborationGuest", externalTenants: { "@odata.type": "#microsoft.graph.conditionalAccessAllExternalTenants", membershipKind: "all" } } },
         applications: { includeApplications: ["Office365"] },
         platforms: { includePlatforms: ["windows", "macOS"] },
         clientAppTypes: ["browser", "mobileAppsAndDesktopClients"],
@@ -74,7 +74,7 @@ const DEMO_DATA = {
       sessionControls: {
         applicationEnforcedRestrictions: { isEnabled: true },
         persistentBrowser: { isEnabled: true, mode: "never" },
-        signInFrequency: { isEnabled: true, frequencyInterval: "everyTime" },
+        signInFrequency: { isEnabled: true, frequencyInterval: "everyTime", authenticationType: "primaryAndSecondaryAuthentication" },
         secureSignInSession: { isEnabled: true },
         cloudAppSecurity: { isEnabled: true, cloudAppSecurityType: "monitorOnly" },
       },
