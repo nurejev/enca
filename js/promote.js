@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 423,
+      ws: "ca",
+      title: "🏗 Policy builder: device filter on/off, and switching a condition off is saved",
+      tools: ["Policy builder"],
+      builds: [34712],
+      risk: "medium",
+      what: "js/builder.js: cond.deviceFilter.on, validate refuses on without a rule, patchBody sends null for a condition that was switched off (devices, platforms, locations, authenticationFlows, insiderRiskLevels, applicationFilter, guest clauses), toRaw keeps any-platform exclusions. js/app.js step 4: switch plus Include/Exclude radios, exclude platforms shown when set, step summary repaints.",
+      why: "Pjotr, 23 Dec 2026: include/exclude of the device filter did not work well and there was no on/off. Medium: it changes what Save writes to a live policy.",
+      test: [
+        "🗂 Policies → ✎ Edit a report-only test policy with a device filter. Switch include to exclude, Save, check Entra shows exclude.",
+        "Edit it again, switch Filter for devices off, Save: Entra shows Filter for devices not configured, and nothing else on the policy changed.",
+        "Switch it on without a rule: Save stays disabled.",
+        "node --test tools/*.test.cjs all pass.",
+      ],
+    },
+    {
       n: 422,
       ws: "ca",
       title: "🧬 Baseline: CA111 on admins (group + roles), new CA019 MFA for all users on Azure management",

@@ -146,7 +146,7 @@ const Builder = (() => {
         locations: { mode: "any", include: [], exclude: [], excludeTrusted: false },
         clientApps: ["browser", "mobileAppsAndDesktopClients"],
         signInRisk: [], userRisk: [], insiderRisk: [], authFlows: [],
-        deviceFilter: { mode: "exclude", rule: "" },
+        deviceFilter: { on: false, mode: "exclude", rule: "" },
       },
       grant: { mode: "grant", controls: [], strength: null, termsOfUse: [], operator: "OR" },
       session: { sif: null, persistent: null, appEnforced: false, cae: null, tokenProtection: false, mdca: null, resilience: false },
@@ -255,13 +255,14 @@ const Builder = (() => {
     };
     if (c.insiderRisk.length) conditions.insiderRiskLevels = uniq(c.insiderRisk).join(",");
     if (c.platforms.mode === "selected" && c.platforms.include.length) conditions.platforms = { includePlatforms: uniq(c.platforms.include), excludePlatforms: uniq(c.platforms.exclude) };
+    else if (c.platforms.mode === "any" && c.platforms.exclude.length) conditions.platforms = { includePlatforms: ["all"], excludePlatforms: uniq(c.platforms.exclude) };
     if (c.locations.mode !== "any" || c.locations.excludeTrusted || c.locations.exclude.length) {
       conditions.locations = {
         includeLocations: c.locations.mode === "selected" && c.locations.include.length ? uniq(c.locations.include) : c.locations.mode === "trusted" ? ["AllTrusted"] : ["All"],
         excludeLocations: uniq([...(c.locations.excludeTrusted ? ["AllTrusted"] : []), ...c.locations.exclude]),
       };
     }
-    if (c.deviceFilter && c.deviceFilter.rule) conditions.devices = { deviceFilter: { mode: c.deviceFilter.mode || "exclude", rule: c.deviceFilter.rule } };
+    if (c.deviceFilter && c.deviceFilter.on && c.deviceFilter.rule.trim()) conditions.devices = { deviceFilter: { mode: c.deviceFilter.mode || "exclude", rule: c.deviceFilter.rule } };
     if (c.authFlows.length) conditions.authenticationFlows = { transferMethods: uniq(c.authFlows).join(",") };
 
     let grantControls = null;
@@ -318,7 +319,7 @@ const Builder = (() => {
     d.cond.signInRisk = c.signInRiskLevels || []; d.cond.userRisk = c.userRiskLevels || [];
     d.cond.insiderRisk = c.insiderRiskLevels ? String(c.insiderRiskLevels).split(",").map((x) => x.trim()).filter(Boolean) : [];
     d.cond.authFlows = c.authenticationFlows && c.authenticationFlows.transferMethods ? String(c.authenticationFlows.transferMethods).split(",").map((x) => x.trim()).filter((x) => x && x !== "none") : [];
-    const df = c.devices && c.devices.deviceFilter; d.cond.deviceFilter = df && df.rule ? { mode: df.mode || "exclude", rule: df.rule } : { mode: "exclude", rule: "" };
+    const df = c.devices && c.devices.deviceFilter; d.cond.deviceFilter = df && df.rule ? { on: true, mode: df.mode || "exclude", rule: df.rule } : { on: false, mode: "exclude", rule: "" };
     const bic = g.builtInControls || [];
     d.grant = bic.includes("block") ? { mode: "block", controls: [], strength: null, termsOfUse: [], operator: "OR" }
       : { mode: "grant", controls: bic.slice(), strength: g.authenticationStrength ? g.authenticationStrength.id : null, termsOfUse: g.termsOfUse || [], operator: g.operator === "AND" ? "AND" : "OR" };
@@ -407,6 +408,8 @@ const Builder = (() => {
     }
     if (g.controls.includes("approvedApplication")) bad.push("“Require approved client app” was retired on 30 June 2026 and Entra refuses to write it — use “Require app protection policy”.");
     if (g.mode === "grant" && (g.controls.length + (g.strength ? 1 : 0) + g.termsOfUse.length) > 1 && !["AND", "OR"].includes(g.operator)) bad.push("With more than one control, choose AND or OR.");
+    const df = d.cond.deviceFilter;
+    if (df.on && !df.rule.trim()) bad.push("The device filter is on but has no rule — type one, or switch the filter off.");
     if (d.number == null && !d.customName) bad.push("The policy has no CA number — pick a persona, or type a name.");
     if (u.includeAll && !u.excludeGroups.length && !u.excludeUsers.length) warn.push("All users with no exclusion at all: the break-glass account is inside this policy.");
     if (g.mode === "block" && sessionCount(d)) warn.push("A block policy with session controls — the session controls never take effect, because nobody gets a session.");
@@ -559,13 +562,32 @@ const Builder = (() => {
     uniq([...Object.keys(A), ...Object.keys(B)]).sort().forEach((k) => { const a = A[k], b = B[k]; if (String(a ?? "—") !== String(b ?? "—")) rows.push({ path: k, before: a ?? "—", after: b ?? "—" }); });
     return rows;
   }
+  // A PATCH KEEPS WHAT THE BODY LEAVES OUT. toRaw omits a condition that is
+  // switched off, so without an explicit null the tenant keeps the old one —
+  // the same trap as the authentication strength in patchBody below.
+  function clearedConditions(was, now) {
+    const out = { ...now };
+    const clear = (had, obj, key) => { if (had && !(key in obj)) obj[key] = null; };
+    clear(was.devices && was.devices.deviceFilter && was.devices.deviceFilter.rule, out, "devices");
+    clear(was.platforms && (was.platforms.includePlatforms || []).length, out, "platforms");
+    clear(was.locations && (was.locations.includeLocations || []).length, out, "locations");
+    clear(was.authenticationFlows && was.authenticationFlows.transferMethods, out, "authenticationFlows");
+    clear(was.insiderRiskLevels, out, "insiderRiskLevels");
+    const u = was.users || {};
+    out.users = { ...now.users };
+    clear(u.includeGuestsOrExternalUsers, out.users, "includeGuestsOrExternalUsers");
+    clear(u.excludeGuestsOrExternalUsers, out.users, "excludeGuestsOrExternalUsers");
+    out.applications = { ...now.applications };
+    clear(was.applications && was.applications.applicationFilter, out.applications, "applicationFilter");
+    return out;
+  }
   // The PATCH body for an edit: whole sections, only the ones that changed.
   function patchBody(before, d, cat) {
     const after = toRaw(d, cat), body = {};
     const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
     if (after.displayName !== before.displayName) body.displayName = after.displayName;
     if (after.state !== before.state) body.state = after.state;
-    if (!same(canon(after.conditions), canon(before.conditions))) body.conditions = after.conditions;
+    if (!same(canon(after.conditions), canon(before.conditions))) body.conditions = clearedConditions(before.conditions || {}, after.conditions);
     if (!same(canon(after.grantControls), canon(before.grantControls))) {
       body.grantControls = after.grantControls;
       // TAKING AN AUTHENTICATION STRENGTH OFF NEEDS AN EXPLICIT NULL.
@@ -624,7 +646,7 @@ const Builder = (() => {
         if (c.locations.exclude.length) parts.push("not from " + list(c.locations.exclude));
         parts.push(c.clientApps.length === CLIENT_APPS.length ? "any client app" : c.clientApps.map((x) => (CLIENT_APPS.find((y) => y[0] === x) || [x, x])[1].replace(/ \(.*\)/, "")).join(" + "));
         if (c.signInRisk.length) parts.push("sign-in risk " + c.signInRisk.join("/")); if (c.userRisk.length) parts.push("user risk " + c.userRisk.join("/")); if (c.insiderRisk.length) parts.push("insider risk " + c.insiderRisk.join("/"));
-        if (c.authFlows.length) parts.push(c.authFlows.map((f) => (FLOWS.find((x) => x[0] === f) || [f, f])[1]).join(", ")); if (c.deviceFilter.rule) parts.push(`device filter (${c.deviceFilter.mode})`);
+        if (c.authFlows.length) parts.push(c.authFlows.map((f) => (FLOWS.find((x) => x[0] === f) || [f, f])[1]).join(", ")); if (c.deviceFilter.on) parts.push(`device filter (${c.deviceFilter.mode}${c.deviceFilter.rule.trim() ? "" : ", no rule yet"})`);
         return parts.join(" · ");
       }
       case 5: {

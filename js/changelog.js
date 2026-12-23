@@ -29,6 +29,14 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34712, date: "2026-12-23", title: "Policy builder: device filter on or off, and switching a condition off now saves",
+    items: [
+      { kind: "improved", tool: "Policy builder", text: "Filter for devices is now a switch, as in the Entra portal. On, you choose Include filtered devices in policy or Exclude filtered devices from policy and type the rule. Off, the policy has no device filter." },
+      { kind: "fixed", tool: "Policy builder", text: "Editing a policy and removing the device filter did not reach the tenant, so the old filter stayed. The same applied to platforms, locations, authentication flows, insider risk, the application filter and the guest clause. Switching one off is now saved." },
+      { kind: "fixed", tool: "Policy builder", text: "The one-line summary of the open step kept the old include or exclude until you opened another step. A platform condition of any device with exclusions is no longer lost when the policy is saved." },
+    ],
+  },
+  {
     build: 34711, date: "2026-12-22", title: "Baseline: Azure management MFA for everyone is now CA019",
     items: [
       { kind: "fixed", tool: "Baseline", text: "The MFA policy for all users on Azure management was numbered CA117 but named Global, so it did not show in the Admins persona list. It is now CA019-GRANT-Global-IP-MicrosoftAzureManagement-AnyPlatform-MFA-v1.0 with exclusion group CAB-SEC-U-CA019-Exclusion, in the Global range where it belongs. Content and Off state are unchanged. A tenant that already imported it as CA117 keeps that policy: remove it by hand and import CA019." },

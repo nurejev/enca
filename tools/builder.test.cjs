@@ -70,7 +70,7 @@ test("the Graph body carries whole sections, the guest clause whole, and nothing
   d.apps.target = "selected"; d.apps.includeApplications = ["Office365"];
   d.cond.locations = { mode: "any", include: [], exclude: ["l-branch"], excludeTrusted: true };
   d.cond.platforms = { mode: "selected", include: ["windows"], exclude: [] };
-  d.cond.clientApps = ["browser"]; d.cond.signInRisk = ["high"]; d.cond.deviceFilter = { mode: "exclude", rule: 'device.trustType -eq "AzureAD"' };
+  d.cond.clientApps = ["browser"]; d.cond.signInRisk = ["high"]; d.cond.deviceFilter = { on: true, mode: "exclude", rule: 'device.trustType -eq "AzureAD"' };
   d.grant.controls = ["compliantDevice"]; d.grant.strength = "s-pr"; d.grant.termsOfUse = ["tou-1"]; d.grant.operator = "AND";
   d.session.sif = { value: 12, type: "hours" }; d.session.persistent = "never"; d.session.tokenProtection = true;
   const raw = Builder.toRaw(d);
@@ -384,4 +384,37 @@ test("export row key: CA1099 is DevOps, CA1100 is E-Admins", () => {
 test("the Policy builder's own persona list is not extended by the export rows", () => {
   assert.equal(Builder.personas(null).some((p) => p.key === "eadmins"), false);
   assert.equal(Builder.exportPersonas(null).some((p) => p.key === "eadmins"), true);
+});
+
+// 34712 — the device filter has an on/off switch, and switching a condition off
+// reaches the tenant: Graph PATCH keeps a property the body leaves out.
+test("device filter: off writes nothing, on writes the mode and rule", () => {
+  const d = Builder.blank();
+  assert.equal(d.cond.deviceFilter.on, false);
+  d.cond.deviceFilter = { on: false, mode: "include", rule: "device.isCompliant -eq True" };
+  assert.equal(Builder.toRaw(d).conditions.devices, undefined);
+  d.cond.deviceFilter.on = true;
+  eq(Builder.toRaw(d).conditions.devices.deviceFilter, { mode: "include", rule: "device.isCompliant -eq True" });
+  d.cond.deviceFilter.rule = "  ";
+  assert.equal(Builder.toRaw(d).conditions.devices, undefined);
+  assert.ok(Builder.validate(d).bad.some((b) => /device filter/i.test(b)));
+});
+
+test("edit: a condition switched off is sent as null", () => {
+  const before = JSON.parse(JSON.stringify(raws[0]));
+  before.conditions.devices = { deviceFilter: { mode: "include", rule: "device.isCompliant -eq True" } };
+  before.conditions.platforms = { includePlatforms: ["windows"], excludePlatforms: [] };
+  before.conditions.authenticationFlows = { transferMethods: "deviceCodeFlow" };
+  const d = Builder.fromRaw(before); d.mode = "edit";
+  assert.equal(d.cond.deviceFilter.on, true);
+  d.cond.deviceFilter.on = false;
+  let body = Builder.patchBody(before, d);
+  assert.equal(body.conditions.devices, null);
+  assert.equal(body.conditions.platforms.includePlatforms[0], "windows");
+  d.cond.platforms.mode = "any"; d.cond.authFlows = [];
+  body = Builder.patchBody(before, d);
+  assert.equal(body.conditions.platforms, null);
+  assert.equal(body.conditions.authenticationFlows, null);
+  // never there, never mentioned
+  assert.ok(!("locations" in body.conditions) || body.conditions.locations);
 });
