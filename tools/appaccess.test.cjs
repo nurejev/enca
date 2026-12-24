@@ -316,3 +316,12 @@ test("read: the tools' assignments and the two kinds of group with their member 
   assert.deepStrictEqual(t.find((x) => x.appId === CLI).assigned, ["CAB-SEC-U-GraphTools"]);
   assert.strictEqual(t.find((x) => x.appId === GE).present, false);
 });
+
+test("graph tools plan: a user assigned directly keeps access after the restriction, and is named", () => {
+  // a user's own consent leaves a direct assignment on the app
+  const p = A.graphToolsPlan(model(toolRaw({ assigned: { ge: [{ principalId: "u1", principalDisplayName: "Pat Example", principalType: "User" }, { principalId: "g1", principalDisplayName: "CAB-SEC-U-GraphTools", principalType: "Group" }] } })));
+  const w = p.warnings.find((x) => /directly/i.test(x));
+  assert.ok(w && /Pat Example/.test(w) && /Graph Explorer/.test(w), w);
+  assert.ok(!/CAB-SEC-U-GraphTools/.test(w));
+  assert.ok(!A.graphToolsPlan(model(toolRaw())).warnings.some((x) => /directly/i.test(x)));
+});

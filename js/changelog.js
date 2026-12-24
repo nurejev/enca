@@ -31,7 +31,7 @@ const CHANGELOG = [
   {
     build: 34715, date: "2026-12-24", title: "App access review: limit who may use the Graph tools",
     items: [
-      { kind: "new", tool: "App access review", text: "A Graph tools card limits Microsoft Graph Command Line Tools and Graph Explorer to the members of CAB-SEC-U-GraphTools and your break-glass group, on both apps at once, with assignment required. It adds an app that is not in the tenant yet, can create the group, and shows whether admin consent was given. It does not depend on Conditional Access." },
+      { kind: "new", tool: "App access review", text: "A Graph tools card limits Microsoft Graph Command Line Tools and Graph Explorer to the members of CAB-SEC-U-GraphTools and your break-glass group, on both apps at once, with assignment required. It adds an app that is not in the tenant yet, can create the group, and shows whether admin consent was given. It does not depend on Conditional Access. It names users who are assigned to an app directly, for example after their own consent, because they keep access." },
       { kind: "fixed", tool: "App access review", text: "The two Graph tools were not listed until somebody had consented to them. They are listed now as soon as they exist in the tenant." },
       { kind: "fixed", tool: "Import", text: "The warning for an app that could not be added said the policy is imported without it. The policy is not created, and the warning now says so." },
     ],

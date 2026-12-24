@@ -457,7 +457,7 @@ const AppAccess = (() => {
     model.graphTools = GRAPH_TOOLS.map((appId) => {
       const a = apps.find((x) => lc(x.appId) === appId);
       const given = a && raw.assigned && raw.assigned[a.id];
-      return { appId, name: DEV_TOOLS[appId], present: !!a, id: a ? a.id : null, assignmentRequired: !!a && a.assignmentRequired, consented: !!a && a.delAll.length > 0, assigned: given ? given.map((x) => x.principalDisplayName || x.principalId) : null, lastDays: a ? a.lastDays : null };
+      return { appId, name: DEV_TOOLS[appId], present: !!a, id: a ? a.id : null, assignmentRequired: !!a && a.assignmentRequired, consented: !!a && a.delAll.length > 0, assigned: given ? given.map((x) => x.principalDisplayName || x.principalId) : null, direct: (given || []).filter((x) => x.principalType === "User").map((x) => x.principalDisplayName || x.principalId), lastDays: a ? a.lastDays : null };
     });
     model.toolGroups = raw.toolGroups === undefined ? null : raw.toolGroups;
     model.kpi = kpis(model);
@@ -542,6 +542,7 @@ const AppAccess = (() => {
     if (!bg.some((g) => g.members)) out.warnings.push("No break-glass group with members was found — an emergency account could not use these two tools.");
     const unconsented = tools.filter((t) => t.present && !t.consented).map((t) => t.name);
     if (unconsented.length) out.warnings.push(`No admin consent on ${unconsented.join(" and ")}: with assignment required members cannot consent themselves and get Need admin approval. Grant admin consent for the permissions they need first.`);
+    for (const t of tools) if (t.direct && t.direct.length) out.warnings.push(`${t.name}: ${nameList(t.direct)} ${t.direct.length === 1 ? "is" : "are"} assigned directly and ${t.direct.length === 1 ? "keeps" : "keep"} access after the restriction. A user's own consent leaves such an assignment. Remove the ones that should not stay: Entra → Enterprise applications → the app → Users and groups.`);
     out.warnings.push(`Put ${TOOLS_GROUP} in a restricted management administrative unit, or a Groups Administrator can add themselves.`);
     return out;
   }
