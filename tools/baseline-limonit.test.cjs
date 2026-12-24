@@ -86,7 +86,7 @@ test('the bundle is the catalog: every name but the six E-Admins, nothing else',
   const cat = w.B.catalog('limonit');
   const want = cat.policies.map((p) => clean(p.name)).filter((n) => !/^CA110[0-5]-/.test(n)).sort();
   assert.deepEqual(plain(w.L.names().slice().sort()), plain(want));
-  assert.equal(w.L.count, 102);
+  assert.equal(w.L.count, 103);
   assert.equal(typeof cat.bundle, 'function');
   const b = cat.bundle();
   assert.equal(b.catalogId, 'limonit');
@@ -111,10 +111,10 @@ test('the bundle references nothing it does not carry', () => {
   assert.ok(b.groups.some((g) => g.displayName === 'CAB-SEC-U-BreakGlass'));
 });
 
-test('a full import creates all 102 and the tenant then reads as the catalog: nothing to update, nothing written by the preview', async () => {
+test('a full import creates all 103 and the tenant then reads as the catalog: nothing to update, nothing written by the preview', async () => {
   const w = world();
-  assert.equal(await deployed(w), 102);
-  assert.equal(w.pols.size, 102);
+  assert.equal(await deployed(w), 103);
+  assert.equal(w.pols.size, 103);
   const res = w.B.compare(vms(w), 'limonit');
   const pv = await w.U.preview(res, { Graph: w.Graph });
   assert.equal(pv.items.length, 0, plain(pv.items.map((i) => i.name + ' ' + JSON.stringify(i.changes))).join('\n'));
@@ -156,4 +156,17 @@ test('the groups the policies name are created with them, and an existing group 
   const want = new Set(bundle.groups.map((g) => g.displayName));
   assert.deepEqual(plain([...want].filter((n) => !names.includes(n))), []);
   assert.ok(names.includes('CAB-SEC-U-Persona-Admins') && names.includes('CAB-SEC-U-BreakGlass') && names.includes('CAB-SEC-U-CA101-Exclusion'));
+});
+
+test('CA020: the Graph tools are blocked for everyone but CAB-SEC-U-GraphTools', () => {
+  const w = world();
+  const b = w.L.bundle();
+  const p = b.policies.find((x) => x.displayName === 'CA020-BLOCK-Global-ASR-GraphTools-AnyPlatform-v1.0');
+  assert.ok(p, 'CA020 is in the bundle');
+  assert.deepEqual(plain(p.conditions.applications.includeApplications), ['14d82eec-204b-4c2f-b7e8-296a70dab67e', 'de8bc8b5-d9f9-48b1-a8ad-b748da725064']);
+  assert.deepEqual(plain(p.conditions.users.includeUsers), ['All']);
+  assert.ok(!p.conditions.users.excludeGuestsOrExternalUsers, 'guests and service providers are blocked too');
+  assert.deepEqual(plain(p.grantControls.builtInControls), ['block']);
+  assert.deepEqual(plain(p.conditions.users.excludeGroups.map((g) => b.groups.find((x) => x.id === g).displayName).sort()),
+    ['CAB-SEC-U-BreakGlass', 'CAB-SEC-U-CA020-Exclusion', 'CAB-SEC-U-GraphTools']);
 });

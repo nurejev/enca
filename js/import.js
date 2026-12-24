@@ -2375,6 +2375,15 @@ const Importer = (() => {
     }
   }
 
+  // A block on the Graph tools does not hold Graph Command Line Tools: tested
+  // 24 Dec 2026, Conditional Access applied to Graph Explorer only. Say what does.
+  const GRAPH_CLI = "14d82eec-204b-4c2f-b7e8-296a70dab67e";
+  function graphToolsNote(items, results) {
+    const made = new Set(results.filter((r) => r.ok && !r.skipped).map((r) => r.name));
+    return items.filter((it) => made.has(it.name) && (((it.raw.conditions || {}).applications || {}).includeApplications || []).includes(GRAPH_CLI))
+      .map((it) => `${it.name}: in our test this block applied to Graph Explorer, not to Microsoft Graph Command Line Tools. Open 🔑 App access review → Graph tools and set Assignment required on both apps for CAB-SEC-U-GraphTools.`);
+  }
+
   async function importPolicies(items, maps, onStatus, opts = {}) {
     const replace = opts.mode === "replace", switching = opts.mode === "switch", shipped = opts.mode === "shipped";
     const results = [], warnings = [], deferred = [], stateRetry = [];
@@ -2567,6 +2576,7 @@ const Importer = (() => {
       const r = results[i], o = maps.trialOriginals && it.raw && maps.trialOriginals[it.raw.displayName];
       if (r && r.createdId && o && it.personaGroup && !switching && !shipped) { r.trialOriginal = o; r.trialDg = it.personaGroup; r.trialDgId = maps.personaGroupIds && maps.personaGroupIds[it.personaGroup] || null; }
     });
+    warnings.push(...graphToolsNote(items, results));
     return { results, warnings };
   }
 

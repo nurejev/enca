@@ -130,6 +130,11 @@ const GROUP_TEMPLATES = [
     "mailNickname": "CABSECUCA019Exclusion"
   },
   {
+    "displayName": "CAB-SEC-U-CA020-Exclusion",
+    "description": "CA Baseline group - exclusion for CA020 (Graph tools block)",
+    "mailNickname": "CABSECUCA020Exclusion"
+  },
+  {
     "displayName": "CAB-SEC-U-GraphTools",
     "description": "Accounts that may sign in to Microsoft Graph Command Line Tools and Graph Explorer",
     "mailNickname": "CABSECUGraphTools"

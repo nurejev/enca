@@ -29,6 +29,13 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34716, date: "2026-12-24", title: "Baselines: block the Graph tools",
+    items: [
+      { kind: "new", tool: "Baseline", text: "All three baselines have a policy that blocks Microsoft Graph Command Line Tools and Graph Explorer for everyone except CAB-SEC-U-GraphTools: CA020 in Limon-IT, CA014 in SMB Basic 1.0.15 and CA027 in the Joey Verlinden+ additions. Guests and service providers are blocked too. The import creates the groups, and the policy lands as the run lands, so Report-only unless you choose otherwise." },
+      { kind: "new", tool: "Import", text: "After creating such a policy the import says that in our test the block applied to Graph Explorer and not to Graph Command Line Tools, and points to the Graph tools card in App access review to set assignment required on both apps." },
+    ],
+  },
+  {
     build: 34715, date: "2026-12-24", title: "App access review: limit who may use the Graph tools",
     items: [
       { kind: "new", tool: "App access review", text: "A Graph tools card limits Microsoft Graph Command Line Tools and Graph Explorer to the members of CAB-SEC-U-GraphTools and your break-glass group, on both apps at once, with assignment required. It adds an app that is not in the tenant yet, can create the group, and shows whether admin consent was given. It does not depend on Conditional Access. It names users who are assigned to an app directly, for example after their own consent, because they keep access." },

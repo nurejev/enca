@@ -182,6 +182,22 @@ const PROMOTE = {
 
   items: [
     {
+      n: 426,
+      ws: "ca",
+      title: "Baselines: the Graph tools block policy (CA020, CA014, CA027)",
+      tools: ["Baseline", "Import"],
+      builds: [34716],
+      risk: "medium",
+      what: "js/baselineData.js + js/baselineLimonitData.js: Limon-IT CA020. js/baselineSmbData.js: SMB Basic 1.0.15 with CA014. js/joeyPlusData.js: CA027. js/groupTemplates.js: CAB-SEC-U-CA020-Exclusion. js/import.js: note after creating a policy that names Graph Command Line Tools. CA020 and its groups were added to the bundle by hand, not read from the reference tenant.",
+      why: "Restrict the two Graph tools from the baselines. Medium: once switched On the policy refuses everyone outside CAB-SEC-U-GraphTools, guests and service providers included.",
+      test: [
+        "Baseline on a test tenant, each of the three catalogs: the Graph tools policy shows as missing. Import it Report-only.",
+        "The policy names the two apps, excludes the break-glass group, its own exclusion group and CAB-SEC-U-GraphTools, and the import shows the note about App access review.",
+        "Sign in to Graph Explorer with an account outside the group: the sign-in log shows Report-only failure for the policy.",
+        "node --test tools/baseline-limonit.test.cjs tools/baseline-smb.test.cjs tools/joeyplus.test.cjs passes.",
+      ],
+    },
+    {
       n: 425,
       ws: "entra",
       title: "🔑 App access review: restrict Graph Command Line Tools and Graph Explorer",
