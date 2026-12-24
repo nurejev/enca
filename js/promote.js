@@ -193,7 +193,8 @@ const PROMOTE = {
       test: [
         "On a test tenant, quarantine two or three apps in one run: each row ends as quarantined, none as failed.",
         "Enable them again from the same screen: each row ends as enabled.",
-        "node --test tools/appaccess.test.cjs passes.",
+        "Disable a test device in Entra device cleanup and re-enable it: neither row ends as failed.",
+        "node --test tools/appaccess.test.cjs tools/devicecleanup.test.cjs passes.",
       ],
     },
     {
