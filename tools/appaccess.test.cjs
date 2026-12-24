@@ -220,3 +220,108 @@ test("report and CSV: every app, the matrix, the settings, plain text — no HTM
   assert.match(c[0], /^"App","AppId","Origin"/);
   assert.ok(A.permCsv(m).split("\r\n").length > m.apps.length);
 });
+
+// ---- Graph tools: Graph Command Line Tools and Graph Explorer ----------
+const CLI = "14d82eec-204b-4c2f-b7e8-296a70dab67e", GE = "de8bc8b5-d9f9-48b1-a8ad-b748da725064";
+const MSOWN = "f8cdef31-a31e-4b4a-93e4-5f571e91255a";
+const toolSp = (id, appId, extra) => Object.assign({ id, appId, displayName: appId === CLI ? "Microsoft Graph Command Line Tools" : "Graph Explorer", appOwnerOrganizationId: MSOWN, accountEnabled: true, appRoleAssignmentRequired: false, appRoleAssignments: [] }, extra || {});
+const toolRaw = (extra) => Object.assign({ sps: [toolSp("cli", CLI), toolSp("ge", GE)], grants: [], toolGroups: [{ id: "g1", displayName: "CAB-SEC-U-GraphTools", members: 2 }, { id: "bg", displayName: "CAB-SEC-U-BreakGlass", members: 1 }], assigned: {} }, extra || {});
+const model = (raw) => A.analyze(raw, { tenantId: "t1", now: NOW });
+
+test("graph tools: a freshly added app without any consent is still a row, queued, suggested restrict", () => {
+  const m = model(toolRaw({ activity: {} }));
+  const ge = m.apps.find((a) => a.appId === GE);
+  assert.ok(ge, "no grant and no role, but it can be signed in to");
+  assert.strictEqual(ge.acts, "user", "so the drawer offers Restrict");
+  assert.ok(ge.queue);
+  assert.strictEqual(ge.suggest, "restrict", "unused must not turn into remove");
+  assert.match(ge.why, /assignment/i);
+  assert.ok(!/  |undefined/.test(ge.why));
+});
+
+test("graph tools plan: both apps, the tools group first, break-glass with it", () => {
+  const p = A.graphToolsPlan(model(toolRaw()));
+  assert.strictEqual(p.can, true);
+  assert.deepStrictEqual(p.apps.map((a) => a.id).sort(), ["cli", "ge"]);
+  assert.deepStrictEqual(p.groups.map((g) => g.id), ["g1", "bg"]);
+  assert.ok(p.warnings.some((w) => /admin consent/i.test(w)), "no tenant-wide grant: members would hit Need admin approval");
+});
+
+test("graph tools plan: refused while an app is missing, the group is missing or empty", () => {
+  let p = A.graphToolsPlan(model(toolRaw({ sps: [toolSp("cli", CLI)] })));
+  assert.strictEqual(p.can, false); assert.match(p.why, /Graph Explorer/);
+  assert.deepStrictEqual(p.missing.map((x) => x.appId), [GE]);
+  p = A.graphToolsPlan(model(toolRaw({ toolGroups: [] })));
+  assert.strictEqual(p.can, false); assert.match(p.why, /CAB-SEC-U-GraphTools/); assert.strictEqual(p.needsGroup, true);
+  p = A.graphToolsPlan(model(toolRaw({ toolGroups: [{ id: "g1", displayName: "CAB-SEC-U-GraphTools", members: 0 }] })));
+  assert.strictEqual(p.can, false); assert.match(p.why, /no member/i);
+  p = A.graphToolsPlan(model(toolRaw({ toolGroups: [{ id: "g1", displayName: "CAB-SEC-U-GraphTools", members: 1 }] })));
+  assert.strictEqual(p.can, true); assert.ok(p.warnings.some((w) => /break-glass/i.test(w)));
+  p = A.graphToolsPlan(model(toolRaw({ toolGroups: null })));
+  assert.strictEqual(p.can, false, "groups not read is not the same as no group"); assert.strictEqual(p.needsGroup, false);
+});
+
+function toolIO(sps, opts) {
+  const o = opts || {}, calls = [];
+  return { calls,
+    read: async (url) => { const s = sps.find((x) => url.includes(`/servicePrincipals/${x.id}?`)); return s ? Object.assign({ appRoles: [] }, s) : null; },
+    all: async (url) => (o.all ? o.all(url) : []),
+    patch: async (url, body) => { calls.push(["PATCH", url, body]); Object.assign(sps.find((x) => url.endsWith(`/${x.id}`)), body); },
+    post: async (url, body) => { calls.push(["POST", url, body]); if (o.fail && o.fail(url, body)) throw new Error("refused"); return { id: "new", displayName: body.displayName }; },
+  };
+}
+
+test("restrict with several groups: every group assigned before assignment is required; one refusal leaves it off", async () => {
+  const sps = [toolSp("cli", CLI)];
+  let io = toolIO(sps);
+  const op = { kind: "restrict", app: { id: "cli", appId: CLI, name: "CLI", ms: false, devTool: true }, groupIds: ["g1", "bg"] };
+  let [r] = await A.apply([op], { io });
+  assert.strictEqual(r.outcome, "restricted");
+  assert.deepStrictEqual(io.calls.map((c) => c[0] === "POST" ? c[2].principalId : "PATCH"), ["g1", "bg", "PATCH"]);
+  const two = [toolSp("cli", CLI)];
+  io = toolIO(two, { fail: (u, b) => b.principalId === "bg" });
+  [r] = await A.apply([op], { io });
+  assert.strictEqual(r.outcome, "failed");
+  assert.strictEqual(two[0].appRoleAssignmentRequired, false, "a lockout of break-glass must not happen");
+});
+
+test("add a missing app, create the group: each checks first", async () => {
+  let io = toolIO([]);
+  let [r] = await A.apply([{ kind: "instantiate", app: { appId: GE, name: "Graph Explorer" } }], { io });
+  assert.strictEqual(r.outcome, "added");
+  assert.deepStrictEqual(io.calls[0], ["POST", "/v1.0/servicePrincipals", { appId: GE }]);
+  io = toolIO([], { all: () => [{ id: "x", appId: GE }] });
+  [r] = await A.apply([{ kind: "instantiate", app: { appId: GE, name: "Graph Explorer" } }], { io });
+  assert.strictEqual(r.outcome, "skipped"); assert.strictEqual(io.calls.length, 0);
+  io = toolIO([]);
+  [r] = await A.apply([{ kind: "group", app: { name: A.TOOLS_GROUP } }], { io });
+  assert.strictEqual(r.outcome, "created");
+  assert.deepStrictEqual([io.calls[0][1], io.calls[0][2].securityEnabled, io.calls[0][2].mailEnabled, io.calls[0][2].mailNickname], ["/v1.0/groups", true, false, "CABSECUGraphTools"]);
+  io = toolIO([], { all: () => [{ id: "g1" }] });
+  [r] = await A.apply([{ kind: "group", app: { name: A.TOOLS_GROUP } }], { io });
+  assert.strictEqual(r.outcome, "skipped"); assert.strictEqual(io.calls.length, 0);
+});
+
+test("read: the tools' assignments and the two kinds of group with their member counts", async () => {
+  const io = { all: async (url) => {
+    if (/\/servicePrincipals\?\$select/.test(url)) return [toolSp("cli", CLI)];
+    if (/servicePrincipals\/cli\/appRoleAssignedTo/.test(url)) return [{ principalId: "g1", principalDisplayName: "CAB-SEC-U-GraphTools", principalType: "Group" }];
+    if (/\/groups\?\$filter/.test(url)) return [{ id: "g1", displayName: "CAB-SEC-U-GraphTools" }];
+    if (/\/groups\/g1\/members/.test(url)) return [{ id: "u1" }, { id: "u2" }];
+    return [];
+  }, one: async () => ({}) };
+  const raw = await A.read(io, {});
+  assert.deepStrictEqual(raw.toolGroups, [{ id: "g1", displayName: "CAB-SEC-U-GraphTools", members: 2 }]);
+  const t = A.analyze(raw, { tenantId: "t1", now: NOW }).graphTools;
+  assert.deepStrictEqual(t.find((x) => x.appId === CLI).assigned, ["CAB-SEC-U-GraphTools"]);
+  assert.strictEqual(t.find((x) => x.appId === GE).present, false);
+});
+
+test("graph tools plan: a user assigned directly keeps access after the restriction, and is named", () => {
+  // a user's own consent leaves a direct assignment on the app
+  const p = A.graphToolsPlan(model(toolRaw({ assigned: { ge: [{ principalId: "u1", principalDisplayName: "Pat Example", principalType: "User" }, { principalId: "g1", principalDisplayName: "CAB-SEC-U-GraphTools", principalType: "Group" }] } })));
+  const w = p.warnings.find((x) => /directly/i.test(x));
+  assert.ok(w && /Pat Example/.test(w) && /Graph Explorer/.test(w), w);
+  assert.ok(!/CAB-SEC-U-GraphTools/.test(w));
+  assert.ok(!A.graphToolsPlan(model(toolRaw())).warnings.some((x) => /directly/i.test(x)));
+});

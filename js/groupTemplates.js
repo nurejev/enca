@@ -130,6 +130,16 @@ const GROUP_TEMPLATES = [
     "mailNickname": "CABSECUCA019Exclusion"
   },
   {
+    "displayName": "CAB-SEC-U-CA020-Exclusion",
+    "description": "CA Baseline group - exclusion for CA020 (Graph tools block)",
+    "mailNickname": "CABSECUCA020Exclusion"
+  },
+  {
+    "displayName": "CAB-SEC-U-GraphTools",
+    "description": "Accounts that may sign in to Microsoft Graph Command Line Tools and Graph Explorer",
+    "mailNickname": "CABSECUGraphTools"
+  },
+  {
     "displayName": "CAB-SEC-U-AdminServiceAccounts",
     "description": "CA Baseline group - service accounts that hold an Entra admin role (active or eligible). Excluded from the admin policies CA101-CA110 and CA112, which now target the admin roles as well as CAB-SEC-U-Persona-Admins; they get their own policy or an app binding instead of personal MFA",
     "mailNickname": "CABSECUAdminServiceAccounts"

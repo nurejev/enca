@@ -65,6 +65,7 @@ const AppAccess = (() => {
     notes: ["Application.ReadWrite.All"],
     assign: ["Application.ReadWrite.All", "AppRoleAssignment.ReadWrite.All"],
     revoke: ["Application.ReadWrite.All", "DelegatedPermissionGrant.ReadWrite.All", "AppRoleAssignment.ReadWrite.All"],
+    group: ["Group.ReadWrite.All"],
     acrp: ["Policy.ReadWrite.ConsentRequest"],
     audit: ["AuditLog.Read.All"],
   };
@@ -85,6 +86,13 @@ const AppAccess = (() => {
     "9bc3ab49-b65d-410a-85ad-de819febfddc": "SharePoint Online Management Shell",
     "12128f48-ec9e-42f0-b203-ea49fb6af367": "Microsoft Teams PowerShell",
   };
+  // The two tools that reach Microsoft Graph as whoever signs in. It is not
+  // proven that Conditional Access stops them, so who may sign in is set on
+  // the app itself (assignment required), and they are listed even before
+  // anybody consented.
+  const GRAPH_TOOLS = ["14d82eec-204b-4c2f-b7e8-296a70dab67e", "de8bc8b5-d9f9-48b1-a8ad-b748da725064"];
+  const TOOLS_GROUP = "CAB-SEC-U-GraphTools";
+  const BG_GROUPS = ["CAB-SEC-U-BreakGlass", "CA-BreakGlassAccounts - Exclude"];
   // Partner tenants (Mihai 18 Oct: "PARTNERS LIMON-IT, DOVILO, Cloudfellows").
   // Editable on the screen; this is the default list.
   const PARTNERS_DEFAULT = [
@@ -256,6 +264,18 @@ const AppAccess = (() => {
     try { out.settings.authz = await io.one(`${V1}/policies/authorizationPolicy?$select=defaultUserRolePermissions`); } catch (e) { out.settings.authzErr = String(e.message || e); }
     try { out.settings.acrp = await io.one(`${V1}/policies/adminConsentRequestPolicy`); } catch (e) { out.settings.acrpErr = String(e.message || e); }
     try { out.settings.classes = await io.all(`${V1}/servicePrincipals(appId='${GRAPH_APP}')/delegatedPermissionClassifications`); } catch (e) { out.settings.classesErr = String(e.message || e); }
+    step("Reading who may sign in to the Graph tools…");
+    out.assigned = {};
+    for (const sp of out.sps.filter((x) => GRAPH_TOOLS.includes(lc(x.appId)))) {
+      try { out.assigned[sp.id] = await io.all(`${V1}/servicePrincipals/${sp.id}/appRoleAssignedTo?$select=principalId,principalDisplayName,principalType&$top=999`); }
+      catch (e) { out.notes.push(`Assignments of ${sp.displayName} not read: ${e.message || e}`); }
+    }
+    try {
+      const found = await io.all(`${V1}/groups?$filter=${encodeURIComponent(`displayName in (${[TOOLS_GROUP, ...BG_GROUPS].map((n) => `'${n}'`).join(",")})`)}&$select=id,displayName`);
+      out.toolGroups = [];
+      // direct members only: assignment does not honour nested groups
+      for (const g of found) out.toolGroups.push({ id: g.id, displayName: g.displayName, members: ((await io.all(`${V1}/groups/${g.id}/members?$select=id&$top=999`)) || []).length });
+    } catch (e) { out.toolGroups = null; out.notes.push(`Graph tools groups not read: ${e.message || e}`); }
     if (o.audit) Object.assign(out, await readAudit(io, o));
     return out;
   }
@@ -367,7 +387,8 @@ const AppAccess = (() => {
       if (!roleOf.has(r.principalId)) roleOf.set(r.principalId, []);
       roleOf.get(r.principalId).push({ name: d.name, templateId: lc(d.templateId), scope: r.directoryScopeId || "/" });
     }
-    const ids = new Set([...perms.keys(), ...roleOf.keys()]);
+    const tools = sps.filter((sp) => GRAPH_TOOLS.includes(lc(sp.appId)));
+    const ids = new Set([...perms.keys(), ...roleOf.keys(), ...tools.map((sp) => sp.id)]);
     const consentsBy = new Map();
     for (const e of raw.consents || []) { if (!consentsBy.has(e.spId)) consentsBy.set(e.spId, []); consentsBy.get(e.spId).push(e); }
     const apps = [];
@@ -393,8 +414,9 @@ const AppAccess = (() => {
       if (eam && exoAdmin) bump("high", "mail", "Exchange.ManageAsApp + Exchange role");
       const appPerms = list.filter((p) => p.type === "app"), delAll = list.filter((p) => p.type === "del" && p.all), delOne = list.filter((p) => p.type === "del" && !p.all);
       const consentUsers = [...new Set(delOne.map((p) => p.principalId))];
-      const acts = appPerms.length && (delAll.length || delOne.length) ? "both" : appPerms.length ? "app" : delAll.length || delOne.length ? "user" : "role";
-      const everyUser = delAll.length > 0 && sp.appRoleAssignmentRequired !== true;
+      const graphTool = GRAPH_TOOLS.includes(lc(sp.appId));
+      const acts = appPerms.length && (delAll.length || delOne.length) ? "both" : appPerms.length ? "app" : delAll.length || delOne.length || (graphTool && !roles.length) ? "user" : "role";
+      const everyUser = (delAll.length > 0 || graphTool) && sp.appRoleAssignmentRequired !== true;
       const delTier = delAll.reduce((t, p) => max(t, p.tier), "info");
       const last = raw.activity ? (Object.prototype.hasOwnProperty.call(raw.activity, lc(sp.appId)) ? raw.activity[lc(sp.appId)] : null) : undefined;
       const lastDays = last ? Math.floor((now - Date.parse(last)) / DAY) : null;
@@ -419,7 +441,7 @@ const AppAccess = (() => {
       if (origin.kind === "tp" && appPerms.length) flags.push({ k: "vendorkeys", sev: "info", t: "Acts on its own with keys held in the vendor's tenant — you can revoke or disable, not rotate" });
       if (origin.kind === "partner") flags.push({ k: "multi", sev: "info", t: `Multi-tenant registration from ${origin.partner} — check whether your own registration replaces it` });
       if (self) flags.push({ k: "self", sev: "info", t: "The registration ENCA is signed in with" });
-      apps.push({ id, sp, appId: sp.appId, name: sp.displayName || sp.appId, origin, tier, caps, perms: list, appPerms, delAll, delOne, consentUsers, roles, acts, everyUser, delTier, assignmentRequired: sp.appRoleAssignmentRequired === true, enabled: sp.accountEnabled !== false, last, lastDays, unused, creds, decision, self, flags, consents: consentsBy.get(id) || [], appSet, created: sp.createdDateTime });
+      apps.push({ id, sp, appId: sp.appId, name: sp.displayName || sp.appId, origin, tier, caps, perms: list, appPerms, delAll, delOne, consentUsers, roles, acts, everyUser, delTier, assignmentRequired: sp.appRoleAssignmentRequired === true, enabled: sp.accountEnabled !== false, last, lastDays, unused, creds, decision, self, flags, consents: consentsBy.get(id) || [], appSet, created: sp.createdDateTime, graphTool });
     }
     // duplicates: two of your registrations with the same app-only permission set (3 or more)
     const sets = new Map();
@@ -432,6 +454,12 @@ const AppAccess = (() => {
     for (const a of apps) { a.ms = a.origin.kind === "ms" && !a.origin.devTool; a.why = whyOf(a); a.suggest = suggestOf(a); a.queue = inQueue(a); }
     apps.sort((x, y) => RANK[y.tier] - RANK[x.tier] || Number(y.queue) - Number(x.queue) || x.name.localeCompare(y.name));
     const model = { apps, readAt: raw.readAt, total: sps.length, grants: (raw.grants || []).length, appPerms: apps.reduce((n, a) => n + a.appPerms.length, 0), roleHolders: apps.filter((a) => a.roles.length).length, roleCount: (raw.roles || []).length, rolesRead: raw.roles != null, appsRead: raw.apps != null, activityRead: !!raw.activity, consentsRead: !!raw.consents, auditErr: raw.activityErr || raw.consentsErr || null, recapped: raw.recapped || [], notes: raw.notes || [], userGrants: userGrants.map((g) => Object.assign(g, { app: byId.get(g.clientId) })), settings: settingsOf(raw.settings || {}), sharedCerts };
+    model.graphTools = GRAPH_TOOLS.map((appId) => {
+      const a = apps.find((x) => lc(x.appId) === appId);
+      const given = a && raw.assigned && raw.assigned[a.id];
+      return { appId, name: DEV_TOOLS[appId], present: !!a, id: a ? a.id : null, assignmentRequired: !!a && a.assignmentRequired, consented: !!a && a.delAll.length > 0, assigned: given ? given.map((x) => x.principalDisplayName || x.principalId) : null, direct: (given || []).filter((x) => x.principalType === "User").map((x) => x.principalDisplayName || x.principalId), lastDays: a ? a.lastDays : null };
+    });
+    model.toolGroups = raw.toolGroups === undefined ? null : raw.toolGroups;
     model.kpi = kpis(model);
     model.matrix = matrix(apps);
     return model;
@@ -439,6 +467,7 @@ const AppAccess = (() => {
   function permList(items, n) { const shown = items.slice(0, n); return shown.join(", ") + (items.length > n ? ` +${items.length - n}` : ""); }
   function whyOf(a) {
     if (a.ms && !a.origin.devTool) return "Microsoft's own app. " + (a.delAll.some((p) => p.cap === "files") ? "Its SharePoint API access is approved in the SharePoint admin center." : "It signs people in to a Microsoft service.");
+    if (a.graphTool && !a.perms.length && !a.roles.length) return a.assignmentRequired ? "Nobody has consented yet; only assigned users and groups can sign in to it." : "Nobody has consented yet. Every user can sign in to it and ask for consent — assignment is not required.";
     const prio = (k) => { const i = MATRIX_ROWS.indexOf(k); return i < 0 ? 99 : i; };
     const top = [...a.caps.entries()].filter(([, v]) => v.tier === a.tier).sort((x, y) => prio(x[0]) - prio(y[0]));
     const verbs = top.slice(0, 2).map(([k]) => (CAPS[k] || CAPS.read).verb);
@@ -454,6 +483,8 @@ const AppAccess = (() => {
     if (a.self || (a.ms && !a.origin.devTool)) return null;
     if (a.decision && a.decision.decision !== "Enabled again") return null;
     if (!a.enabled) return "remove";
+    // a Graph tool is restricted, not removed: it is used on the day it is needed
+    if (a.graphTool && !a.assignmentRequired) return "restrict";
     if (a.flags.some((f) => f.k === "duplicate") && a.unused) return "remove";
     if (a.unused && RANK[a.tier] >= RANK.high) return "quarantine";
     if (a.unused) return "remove";
@@ -466,7 +497,7 @@ const AppAccess = (() => {
   function inQueue(a) {
     if (a.self || (a.ms && !a.origin.devTool)) return false;
     if (a.decision && a.decision.decision !== "Enabled again") return false;
-    return RANK[a.tier] >= RANK.high || (a.origin.kind === "tp" && !a.origin.verified) || a.unused || !a.enabled || a.flags.some((f) => f.k === "expired" || f.k === "msdisabled");
+    return (a.graphTool && !a.assignmentRequired) || RANK[a.tier] >= RANK.high || (a.origin.kind === "tp" && !a.origin.verified) || a.unused || !a.enabled || a.flags.some((f) => f.k === "expired" || f.k === "msdisabled");
   }
   function kpis(m) {
     const live = m.apps.filter((a) => !(a.ms && !a.origin.devTool));
@@ -496,6 +527,26 @@ const AppAccess = (() => {
     }
     return rows;
   }
+  // ---- Graph tools -------------------------------------------------------
+  // Restrict BOTH apps to the tools group and the break-glass group(s).
+  function graphToolsPlan(m) {
+    const tools = (m && m.graphTools) || [];
+    const groups = m && m.toolGroups, find = (n) => (groups || []).find((g) => lc(g.displayName) === lc(n));
+    const main = find(TOOLS_GROUP), bg = BG_GROUPS.map(find).filter(Boolean);
+    const out = { can: false, why: "", needsGroup: !!groups && !main, missing: tools.filter((t) => !t.present), apps: tools.filter((t) => t.present).map((t) => m.apps.find((a) => a.id === t.id)), groups: main ? [main, ...bg] : [], warnings: [] };
+    if (out.missing.length) out.why = `${out.missing.map((t) => t.name).join(" and ")} ${out.missing.length === 1 ? "is" : "are"} not in this tenant yet — add ${out.missing.length === 1 ? "it" : "them"} first, or that way in stays open`;
+    else if (!groups) out.why = "The groups could not be read";
+    else if (!main) out.why = `The group ${TOOLS_GROUP} does not exist — create it and add the accounts that need the tools`;
+    else if (!main.members) out.why = `${TOOLS_GROUP} has no member — add the accounts that need the tools first (direct members; nested groups do not count)`;
+    out.can = !out.why;
+    if (!bg.some((g) => g.members)) out.warnings.push("No break-glass group with members was found — an emergency account could not use these two tools.");
+    const unconsented = tools.filter((t) => t.present && !t.consented).map((t) => t.name);
+    if (unconsented.length) out.warnings.push(`No admin consent on ${unconsented.join(" and ")}: with assignment required members cannot consent themselves and get Need admin approval. Grant admin consent for the permissions they need first.`);
+    for (const t of tools) if (t.direct && t.direct.length) out.warnings.push(`${t.name}: ${nameList(t.direct)} ${t.direct.length === 1 ? "is" : "are"} assigned directly and ${t.direct.length === 1 ? "keeps" : "keep"} access after the restriction. A user's own consent leaves such an assignment. Remove the ones that should not stay: Entra → Enterprise applications → the app → Users and groups.`);
+    out.warnings.push(`Put ${TOOLS_GROUP} in a restricted management administrative unit, or a Groups Administrator can add themselves.`);
+    return out;
+  }
+
   // ---- settings checks ---------------------------------------------------
   function settingsOf(s) {
     const out = [];
@@ -540,6 +591,18 @@ const AppAccess = (() => {
     const res = { kind: op.kind, id: a.id, name: a.name, outcome: "failed", detail: "" };
     if (why) return Object.assign(res, { outcome: "refused", detail: why });
     const today = (ctx && ctx.today) || new Date().toISOString().slice(0, 10);
+    if (op.kind === "instantiate") {
+      const have = await io.all(`${V1}/servicePrincipals?$filter=${encodeURIComponent(`appId eq '${a.appId}'`)}&$select=id`);
+      if (have && have.length) return Object.assign(res, { outcome: "skipped", detail: "already in this tenant" });
+      const made = await io.post(`${V1}/servicePrincipals`, { appId: a.appId });
+      return Object.assign(res, made && made.id ? { id: made.id, outcome: "added", detail: "service principal created — Entra can take a minute to show it everywhere" } : { detail: "Graph returned no service principal" });
+    }
+    if (op.kind === "group") {
+      const have = await io.all(`${V1}/groups?$filter=${encodeURIComponent(`displayName eq '${a.name}'`)}&$select=id`);
+      if (have && have.length) return Object.assign(res, { outcome: "skipped", detail: "a group with this name already exists" });
+      const made = await io.post(`${V1}/groups`, { displayName: a.name, description: "Accounts that may sign in to Microsoft Graph Command Line Tools and Graph Explorer", mailNickname: a.name.replace(/[^A-Za-z0-9]/g, ""), securityEnabled: true, mailEnabled: false });
+      return Object.assign(res, made && made.id ? { id: made.id, outcome: "created", detail: "empty security group — add the accounts that need the tools" } : { detail: "Graph returned no group" });
+    }
     const sp = await io.read(SPR(a.id));
     if (!sp) return Object.assign(res, { outcome: "skipped", detail: "gone — no longer in the directory" });
     const note = (decision) => withStamp(sp.notes, stamp(decision, { date: today, by: op.by, review: op.review, reason: op.reason }));
@@ -556,14 +619,17 @@ const AppAccess = (() => {
       return Object.assign(res, back && back.accountEnabled === want ? { outcome: want ? "enabled" : "quarantined", detail: `read back accountEnabled: ${want}` } : { detail: "read back still " + (back ? `accountEnabled: ${back.accountEnabled}` : "missing") });
     }
     if (op.kind === "restrict") {
-      if (!op.groupId) return Object.assign(res, { outcome: "skipped", detail: "no group chosen" });
+      const groupIds = op.groupIds && op.groupIds.length ? op.groupIds : op.groupId ? [op.groupId] : [];
+      if (!groupIds.length) return Object.assign(res, { outcome: "skipped", detail: "no group chosen" });
       const userRole = (sp.appRoles || []).find((r) => (r.allowedMemberTypes || []).includes("User") && r.isEnabled !== false);
-      // the group FIRST, so switching assignment on never locks it out
-      try { await io.post(`${V1}/servicePrincipals/${a.id}/appRoleAssignedTo`, { principalId: op.groupId, resourceId: a.id, appRoleId: userRole ? userRole.id : DEFAULT_ROLE }); }
-      catch (e) { if (!/already exists/i.test(String(e.message || e))) throw e; }
+      // every group FIRST, so switching assignment on never locks one out
+      for (const principalId of groupIds) {
+        try { await io.post(`${V1}/servicePrincipals/${a.id}/appRoleAssignedTo`, { principalId, resourceId: a.id, appRoleId: userRole ? userRole.id : DEFAULT_ROLE }); }
+        catch (e) { if (!/already exists/i.test(String(e.message || e))) throw e; }
+      }
       await io.patch(`${V1}/servicePrincipals/${a.id}`, { appRoleAssignmentRequired: true, notes: note("Restricted") });
       const back = await io.read(SPR(a.id));
-      return Object.assign(res, back && back.appRoleAssignmentRequired === true ? { outcome: "restricted", detail: `assignment required · group assigned${userRole ? ` as ${userRole.displayName || userRole.value}` : ""}` } : { detail: "read back without assignment required" });
+      return Object.assign(res, back && back.appRoleAssignmentRequired === true ? { outcome: "restricted", detail: `assignment required · ${groupIds.length === 1 ? "group" : `${groupIds.length} groups`} assigned${userRole ? ` as ${userRole.displayName || userRole.value}` : ""}` } : { detail: "read back without assignment required" });
     }
     if (op.kind === "revoke" || op.kind === "remove") {
       if (op.kind === "remove" && sp.accountEnabled !== false) return Object.assign(res, { outcome: "refused", detail: "quarantine it first — an app goes dark before it goes" });
@@ -764,11 +830,13 @@ const AppAccess = (() => {
     return {
       tenantId: T, readAt: t, notes: [], recapped: [{ id: "a-lokka", n: lokkaPerms.length }],
       sps, grants, resources, apps: regs, roles, roleDefs, activity, consents,
+      toolGroups: [{ id: "grp-demo-bg", displayName: "CAB-SEC-U-BreakGlass", members: 2 }], assigned: {},
       settings: { authz: { defaultUserRolePermissions: { allowedToCreateApps: false, permissionGrantPoliciesAssigned: ["ManagePermissionGrantsForOwnedResource.microsoft-dynamically-managed-permissions-for-chat", "ManagePermissionGrantsForSelf.microsoft-user-default-recommended", "ManagePermissionGrantsForSelf.microsoft-user-default-allow-consent-apps"] } }, acrp: { isEnabled: false, notifyReviewers: false, remindersEnabled: false, requestDurationInDays: 0, reviewers: [] }, classes: [] },
     };
   }
 
   return { V1, EXPAND_CAP, UNUSED_DAYS, SCOPES, RANK, TIER_LABEL, CAPS, DEV_TOOLS, MS_TENANTS, PARTNERS_DEFAULT, GRAPH_APP, DECISIONS,
-    tierOf, parseCustomCsv, originOf, partnerMap, read, readAudit, parseStamp, stamp, withStamp, thumb, nameList, credsOf, analyze, settingsOf, acrpBody, refuse, apply, restore, setAcrp, markdown, csv, permCsv, demo };
+    tierOf, parseCustomCsv, originOf, partnerMap, read, readAudit, parseStamp, stamp, withStamp, thumb, nameList, credsOf, analyze, settingsOf, acrpBody, refuse, apply, restore, setAcrp, markdown, csv, permCsv, demo,
+    GRAPH_TOOLS, TOOLS_GROUP, graphToolsPlan };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = AppAccess;

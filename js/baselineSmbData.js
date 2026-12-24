@@ -32,7 +32,7 @@
 // written the CloudFellows way: CAnnn-KIND-SMB-Persona-…-vX.Y. "SMB" is the
 // marker this catalog claims a name by — a CA001 without it is someone
 // else's CA001.
-//   BASE  CA001–CA013  replaces security defaults (+ registration, device
+//   BASE  CA001–CA014  replaces security defaults (+ registration, device
 //                      join, unmanaged desktop sessions — 1.0.2; app
 //                      protection — 1.0.4; EU countries only — 1.0.6)
 //   ADM   CA101–CA103  admins, stricter than security defaults (1.0.10: CA103
@@ -128,6 +128,12 @@ const BASELINE_SMB = (() => {
     return null;
   };
   const G_TSD = gid(888888);
+  // 1.0.15: who may still sign in to the two Graph tools (CA014)
+  const GT = "CAB-SEC-U-GraphTools";
+  const GT_TXT = "Accounts that may sign in to Microsoft Graph Command Line Tools and Graph Explorer — excluded from CA014. Members only while they need the tools.";
+  const G_GT = gid(777777);
+  const GRAPH_CLI = "14d82eec-204b-4c2f-b7e8-296a70dab67e";        // Microsoft Graph Command Line Tools
+  const GRAPH_EXPLORER = "de8bc8b5-d9f9-48b1-a8ad-b748da725064";   // Graph Explorer
   const AZURE_VM_SIGNIN = "372140e0-b3b7-4226-8ef9-d57986796201";   // Azure Windows VM Sign-In
   const DEFENDER_XPLAT = "a0e84e36-b067-4d5c-ab4a-3db38e598ae2";    // MicrosoftDefenderATP XPlat
   const DEFENDER_TVM = "e724aa31-0f56-4018-b8be-f8cb82ca1196";      // Microsoft Defender for Mobile TVM
@@ -206,10 +212,12 @@ const BASELINE_SMB = (() => {
     // CA003 blocks the device code flow alone; authentication transfer is its
     // own policy, CA013. Microsoft Learn describes one policy per flow, and
     // one policy for both does not work reliably
-    3: "1.0.14", 13: "1.0.14" };
+    3: "1.0.14", 13: "1.0.14",
+    // 1.0.15 (CR 2026-12-23): CA014, the Graph tools block
+    14: "1.0.15" };
   // the catalog's own release: the newest policy version in it
-  const CATALOG_RELEASE = "1.0.14";
-  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11", 13: "1.0.14", 902: "1.0.12" };
+  const CATALOG_RELEASE = "1.0.15";
+  const ADDED_IN = { 7: "1.0.2", 8: "1.0.2", 9: "1.0.4", 205: "1.0.3", 10: "1.0.6", 103: "1.0.10", 11: "1.0.11", 12: "1.0.11", 13: "1.0.14", 14: "1.0.15", 902: "1.0.12" };
   const add = (num, kind, persona, words, entry, raw) => {
     const version = VERSION[num] || RELEASE;
     const name = `CA${String(num).padStart(3, "0")}-${kind}-SMB-${persona}-${words}-v${version}`;
@@ -373,6 +381,16 @@ const BASELINE_SMB = (() => {
       description: "Blocks authentication transfer, the hand-over of a signed-in session to another device by scanning a QR code (Outlook on Windows to Outlook on a phone). Security defaults does not block it, so this policy is not part of the ⇄ switch: it lands Report-only and goes On after seven days of measuring. Until then authentication transfer is not blocked. CA003 does the same for the device code flow." },
     { conditions: cond(everyoneButSync(13), { authenticationFlows: { transferMethods: "authenticationTransfer" } }), grantControls: block });
 
+  // 1.0.15 (change request 23 Dec 2026): the two Graph tools only for the
+  // accounts in CAB-SEC-U-GraphTools. Guests and service providers included,
+  // no sync roles to leave out (they never sign in to these apps). Tested
+  // 24 Dec: Conditional Access applied to Graph Explorer, not to Graph Command
+  // Line Tools — that one is held by Assignment required (🔑 App access review).
+  add(14, "BLOCK", "Global", "GraphTools-AnyPlatform",
+    { persona: "🌐 Base", include: ["All users"], graphTools: true, resources: "Microsoft Graph Command Line Tools · Graph Explorer", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Block access", block: true, session: "",
+      description: "Blocks Microsoft Graph Command Line Tools and Graph Explorer for everyone except CAB-SEC-U-GraphTools. In our test Conditional Access applied to Graph Explorer but not to Graph Command Line Tools: also set Assignment required on both apps for that group (🔑 App access review → Graph tools)." },
+    { conditions: { ...cond(everyone(14)), applications: apps({ includeApplications: [GRAPH_CLI, GRAPH_EXPLORER] }) }, grantControls: block });
+
   // ADM — admins, stricter than security defaults
   add(101, "GRANT", "Admins", "AnyApp-AnyPlatform-PhishingResistantMFA",
     { persona: "🛡 Admins", include: [ROLES_TXT], resources: "All resources", network: "Any network or location", conditions: ["Client apps: Any client app"], grant: "Authentication strength: Phishing-resistant MFA", block: false, session: "",
@@ -518,6 +536,7 @@ const BASELINE_SMB = (() => {
     p.raw.conditions.applications = JSON.parse(JSON.stringify(p.raw.conditions.applications));
     const u = p.raw.conditions.users, a = p.raw.conditions.applications;
     const why = [];
+    if (p.entry.graphTools) u.excludeGroups.push(G_GT);
     if (EXCLUDE.shared.includes(p.num)) { u.excludeGroups.push(G_TSD); p.entry.sharedDevices = true; }
     if (EXCLUDE.vm.includes(p.num)) { a.excludeApplications.push(AZURE_VM_SIGNIN); why.push("Azure Windows VM Sign-In"); }
     if (EXCLUDE.defender.includes(p.num)) { a.excludeApplications.push(DEFENDER_XPLAT, DEFENDER_TVM); why.push("MicrosoftDefenderATP XPlat", "Microsoft Defender for Mobile TVM"); }
@@ -544,7 +563,7 @@ const BASELINE_SMB = (() => {
     groupFilterPrefix: "CAB-SEC-U-",
     defaultAuName: "CA-RMAU-SMB-BASE",
     exclusionShape: "CAB-SEC-U-SMB-CAnnn-Exclusion",
-    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA013), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass (CA901–CA902), which also holds the break-glass accounts.",
+    unitNote: "SMB Basic has no personas: one restricted unit per section — CA-RMAU-SMB-BASE (CA001–CA014), CA-RMAU-SMB-ADM (CA101–CA103), CA-RMAU-SMB-CN (CA201–CA205) — plus CA-RMAU-BreakGlass (CA901–CA902), which also holds the break-glass accounts.",
     adminRoles: ADMIN_ROLES.map(([id, name]) => ({ id, name })),
     syncRoles: SYNC_ROLES.map(([id, name]) => ({ id, name })),
     personas: [
@@ -557,14 +576,14 @@ const BASELINE_SMB = (() => {
       { key: "global", label: "🌐 All users", group: null },
       { key: "breakglass", label: "🚨 Break-glass", group: BG },
     ],
-    predefined: [BG, TSD],
+    predefined: [BG, TSD, GT],
     sharedDevicesGroup: TSD,
-    groups: [BG, TSD, "one CAB-SEC-U-SMB-CAnnn-Exclusion group per policy"],
+    groups: [BG, TSD, GT, "one CAB-SEC-U-SMB-CAnnn-Exclusion group per policy"],
     namedLocations: ["SMB - Allowed countries", "SMB - Allowed EU countries", "All Compliant Network locations"],
     note: "Needs Entra ID P1 (Microsoft 365 Business Premium includes it). CA011 and CA012 (sign-in and user risk, medium and high) are optional and need Entra ID P2: the import leaves them unticked in a tenant without it. CA201–CA204 need Global Secure Access with Conditional Access signalling on — they land Off; the admin roles are not held to the compliant network (1.0.9). CA901 needs the Passkey (FIDO2) method on for the break-glass accounts; allow synced passkeys in its profile if they use one. CA902 ends a break-glass session after 3 hours and never keeps it in the browser (1.0.12).",
     policies: P.map((p) => ({ num: p.num, name: p.name, version: p.version, tag: p.version === RELEASE || ADDED_IN[p.num] ? "NEW" : "UP", ...p.entry,
       // the CloudFellows entry shape: groups first, then the other exclusions
-      exclude: [`${excl(p.num)} (group)`, ...(p.num >= 900 ? [] : [`${BG} (group)`]), ...(p.entry.sharedDevices ? [`${TSD} (group)`] : []), ...((p.entry.exclude || []).filter((x) => !/\(group\)$/.test(x)))] })),
+      exclude: [`${excl(p.num)} (group)`, ...(p.num >= 900 ? [] : [`${BG} (group)`]), ...(p.entry.sharedDevices ? [`${TSD} (group)`] : []), ...(p.entry.graphTools ? [`${GT} (group)`] : []), ...((p.entry.exclude || []).filter((x) => !/\(group\)$/.test(x)))] })),
   };
 
   // ---- the contract (same shape as Joey Verlinden's: catalog first) ----
@@ -590,7 +609,7 @@ const BASELINE_SMB = (() => {
     if (!n) return null;
     if (n === norm(c.breakGlassGroup)) return "BreakGlass";
     // the shared-device group is excluded across sections: filed with Base
-    if (n === norm(TSD)) return "GLO";
+    if (n === norm(TSD) || n === norm(GT)) return "GLO";
     const m = EXCL_RE.exec(String(name || "").trim());
     if (!m) return null;
     // only a group this catalog defines — not every number in a range
@@ -612,6 +631,7 @@ const BASELINE_SMB = (() => {
       description: "Break-glass (emergency access) accounts — excluded from every SMB Basic policy except CA901, which asks them for a passkey, and CA902, which ends their sessions after 3 hours. Keep it to the two emergency accounts." },
       { displayName: TSD, mailNickname: nick(TSD), persona: "GLO", dynamic: !!tsdRule(), membershipRule: tsdRule(),
         description: "Teams Rooms, Teams phones and panels and Surface Hub resource accounts — excluded from the SMB Basic controls they cannot meet (MFA, device-code block, sign-in frequency, persistent browser, the compliant network, app protection). Dynamic membership on the service plans that exist only in device licences, as in the " + BASELINE_BRAND + " baseline; 📞 Teams devices tunes the rule to this tenant's licences." }];
+    out.push({ displayName: GT, mailNickname: nick(GT), persona: "GLO", description: GT_TXT });
     for (const p of c.policies || []) {
       out.push({ displayName: excl(p.num), mailNickname: nick(excl(p.num)), persona: c.personaOfPolicy(c, p.name), policy: p.name,
         description: `Exclusion group for ${p.name} (SMB Basic ${c.release}). Members are exempt from that one policy.` });
@@ -631,6 +651,7 @@ const BASELINE_SMB = (() => {
       return { id: G_TSD, displayName: TSD, mailNickname: nick(TSD), description: cat.templates(cat)[1].description, securityEnabled: true, mailEnabled: false,
         groupTypes: rule ? ["DynamicMembership"] : [], ...(rule ? { membershipRule: rule, membershipRuleProcessingState: "On" } : {}) };
     })(),
+    { id: G_GT, displayName: GT, mailNickname: nick(GT), description: GT_TXT, securityEnabled: true, mailEnabled: false, groupTypes: [] },
     ...P.map((p) => ({ id: gid(p.num), displayName: excl(p.num), mailNickname: nick(excl(p.num)),
       description: `Exclusion group for ${p.name} (SMB Basic ${CATALOG_RELEASE}). Members are exempt from that one policy.`, securityEnabled: true, mailEnabled: false, groupTypes: [] })),
   ];
