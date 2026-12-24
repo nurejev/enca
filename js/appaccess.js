@@ -577,7 +577,7 @@ const AppAccess = (() => {
   }
 
   // ---- writes ------------------------------------------------------------
-  // io: { read(url) → obj|null, patch(url, body), post(url, body) → obj, del(url), put(url, body) }
+  // io: { read(url) → obj|null, patch(url, body), post(url, body) → obj, del(url), put(url, body), pause?(ms) }
   // op: { kind, app: {id, appId, name, ms, devTool}, by, reason, review, groupId, revoke: [items], record }
   function refuse(op, ctx) {
     const a = op.app || {};
@@ -586,6 +586,19 @@ const AppAccess = (() => {
     return null;
   }
   const SPR = (id) => `${V1}/servicePrincipals/${id}?$select=id,appId,displayName,accountEnabled,appRoleAssignmentRequired,notes,appRoles`;
+  // Graph can answer a read right after a write from a replica that does not have
+  // it yet, so one stale read is not a failure: read again with a growing pause
+  // (about 15 s in all) and judge the last answer.
+  const CONFIRM_WAITS = [500, 1000, 2000, 4000, 8000];
+  async function readBack(io, url, ok) {
+    const pause = io.pause || ((ms) => new Promise((r) => setTimeout(r, ms)));
+    let back = await io.read(url);
+    for (let n = 0; n < CONFIRM_WAITS.length && !ok(back); n++) {
+      await pause(CONFIRM_WAITS[n]);
+      back = await io.read(url);
+    }
+    return back;
+  }
   async function applyOne(op, io, ctx) {
     const a = op.app, why = refuse(op, ctx);
     const res = { kind: op.kind, id: a.id, name: a.name, outcome: "failed", detail: "" };
@@ -608,14 +621,14 @@ const AppAccess = (() => {
     const note = (decision) => withStamp(sp.notes, stamp(decision, { date: today, by: op.by, review: op.review, reason: op.reason }));
     if (op.kind === "approve") {
       await io.patch(`${V1}/servicePrincipals/${a.id}`, { notes: note("Approved") });
-      const back = await io.read(SPR(a.id));
+      const back = await readBack(io, SPR(a.id), (b) => (parseStamp(b && b.notes) || {}).decision === "Approved");
       return Object.assign(res, (parseStamp(back && back.notes) || {}).decision === "Approved" ? { outcome: "approved", detail: "decision written to the app's Notes" } : { detail: "read back without the decision" });
     }
     if (op.kind === "quarantine" || op.kind === "enable") {
       const want = op.kind === "enable";
       if (sp.accountEnabled === want) return Object.assign(res, { outcome: "skipped", detail: want ? "already enabled" : "already disabled" });
       await io.patch(`${V1}/servicePrincipals/${a.id}`, { accountEnabled: want, notes: note(want ? "Enabled again" : "Quarantined") });
-      const back = await io.read(SPR(a.id));
+      const back = await readBack(io, SPR(a.id), (b) => !!b && b.accountEnabled === want);
       return Object.assign(res, back && back.accountEnabled === want ? { outcome: want ? "enabled" : "quarantined", detail: `read back accountEnabled: ${want}` } : { detail: "read back still " + (back ? `accountEnabled: ${back.accountEnabled}` : "missing") });
     }
     if (op.kind === "restrict") {
@@ -628,7 +641,7 @@ const AppAccess = (() => {
         catch (e) { if (!/already exists/i.test(String(e.message || e))) throw e; }
       }
       await io.patch(`${V1}/servicePrincipals/${a.id}`, { appRoleAssignmentRequired: true, notes: note("Restricted") });
-      const back = await io.read(SPR(a.id));
+      const back = await readBack(io, SPR(a.id), (b) => !!b && b.appRoleAssignmentRequired === true);
       return Object.assign(res, back && back.appRoleAssignmentRequired === true ? { outcome: "restricted", detail: `assignment required · ${groupIds.length === 1 ? "group" : `${groupIds.length} groups`} assigned${userRole ? ` as ${userRole.displayName || userRole.value}` : ""}` } : { detail: "read back without assignment required" });
     }
     if (op.kind === "revoke" || op.kind === "remove") {
@@ -658,7 +671,7 @@ const AppAccess = (() => {
       if (failed.length) return Object.assign(res, { outcome: "partly", detail: `${undone.length} revoked, ${failed.length} refused — the app was NOT deleted: ${failed.join("; ")}` });
       try { await io.patch(`${V1}/servicePrincipals/${a.id}`, { notes: note("Removed") }); } catch { /* best effort, it goes now */ }
       await io.del(`${V1}/servicePrincipals/${a.id}`);
-      const back = await io.read(SPR(a.id));
+      const back = await readBack(io, SPR(a.id), (b) => !b);
       return Object.assign(res, !back ? { outcome: "removed", detail: `${undone.length} permission${undone.length === 1 ? "" : "s"} revoked · deleted (restorable for 30 days)` } : { outcome: "partly", detail: "permissions revoked, but the app still reads back" });
     }
     return Object.assign(res, { detail: `unknown action ${op.kind}` });
@@ -692,7 +705,7 @@ const AppAccess = (() => {
         back.push(u);
       } catch (e) { if (/already exists/i.test(String(e.message || e))) back.push(u); else failed.push(`${u.value || (u.scopes || []).join(" ")}: ${String(e.message || e).slice(0, 160)}`); }
     }
-    const sp = await io.read(SPR(rec.id));
+    const sp = await readBack(io, SPR(rec.id), (b) => !!b);
     if (!sp) return Object.assign(res, { detail: "the app did not come back — restore it under Entra → Enterprise apps → Deleted applications (30 days)" });
     return Object.assign(res, failed.length ? { outcome: "partly", detail: `${back.length} granted back · ${failed.length} refused (Microsoft Graph application permissions need Privileged Role Administrator): ${failed.join("; ")}` } : { outcome: "restored", detail: `${rec.removed ? "restored · " : ""}${back.length} permission${back.length === 1 ? "" : "s"} granted back` });
   }
@@ -714,7 +727,7 @@ const AppAccess = (() => {
     const body = acrpBody(on, groupId || null, days);
     if (!on && before) body.reviewers = before.reviewers || [];
     await io.put(`${V1}/policies/adminConsentRequestPolicy`, body);
-    const back = await io.read(`${V1}/policies/adminConsentRequestPolicy`);
+    const back = await readBack(io, `${V1}/policies/adminConsentRequestPolicy`, (b) => !!b && b.isEnabled === !!on);
     return { ok: !!back && back.isEnabled === !!on, before, after: back };
   }
 

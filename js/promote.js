@@ -182,6 +182,21 @@ const PROMOTE = {
 
   items: [
     {
+      n: 427,
+      ws: "entra",
+      title: "App access review: no false error after a write",
+      tools: ["App access review"],
+      builds: [34718],
+      risk: "low",
+      what: "js/appaccess.js: readBack() repeats the read after a write (0.5, 1, 2, 4, 8 s) until it shows the change; used by approve, quarantine, enable, restrict, remove, restore and admin consent requests.",
+      why: "Quarantine worked but the run showed failed: the read came before Entra showed the change.",
+      test: [
+        "On a test tenant, quarantine two or three apps in one run: each row ends as quarantined, none as failed.",
+        "Enable them again from the same screen: each row ends as enabled.",
+        "node --test tools/appaccess.test.cjs passes.",
+      ],
+    },
+    {
       n: 426,
       ws: "ca",
       title: "Baselines: the Graph tools block policy (CA020, CA014, CA027)",

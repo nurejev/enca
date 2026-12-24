@@ -325,3 +325,39 @@ test("graph tools plan: a user assigned directly keeps access after the restrict
   assert.ok(!/CAB-SEC-U-GraphTools/.test(w));
   assert.ok(!A.graphToolsPlan(model(toolRaw())).warnings.some((x) => /directly/i.test(x)));
 });
+
+// Graph answers a read right after a write from a replica that may not have it yet
+function lagIO(state, stale) {
+  const io = writeIO(state), read = io.read, waits = [];
+  let old = null, left = 0;
+  for (const verb of ["patch", "del", "put"]) {
+    const write = io[verb];
+    io[verb] = async (url, body) => { old = await read(url.split("?")[0]); left = stale; return write(url, body); };
+  }
+  io.read = async (url) => (left > 0 ? (left--, old && Object.assign({}, old)) : read(url));
+  io.pause = async (ms) => { waits.push(ms); };
+  return Object.assign(io, { waits });
+}
+
+test("writes: a read-back that is behind the write is read again, not reported as failed", async () => {
+  const one = async (op, sp) => { const state = { sps: [sp], acrp: {} }, io = lagIO(state, 2); const [r] = await A.apply([Object.assign({ app: { id: "s1", appId: "a1", name: "One" } }, op)], { io }); return { r, io }; };
+  const q = await one({ kind: "quarantine" }, { id: "s1", appId: "a1", accountEnabled: true });
+  assert.deepStrictEqual([q.r.outcome, q.r.detail], ["quarantined", "read back accountEnabled: false"]);
+  assert.strictEqual(q.io.waits.length, 2);
+  assert.strictEqual((await one({ kind: "enable" }, { id: "s1", appId: "a1", accountEnabled: false })).r.outcome, "enabled");
+  assert.strictEqual((await one({ kind: "approve" }, { id: "s1", appId: "a1", accountEnabled: true })).r.outcome, "approved");
+  assert.strictEqual((await one({ kind: "restrict", groupId: "grp1" }, { id: "s1", appId: "a1", accountEnabled: true })).r.outcome, "restricted");
+  assert.strictEqual((await one({ kind: "remove" }, { id: "s1", appId: "a1", accountEnabled: false })).r.outcome, "removed");
+  const acrp = { sps: [], acrp: { isEnabled: false, reviewers: [] } };
+  assert.ok((await A.setAcrp(lagIO(acrp, 2), true, "grp1", 14)).ok);
+});
+
+test("writes: a change that never reads back still fails, after a bounded wait", async () => {
+  const state = { sps: [{ id: "s1", appId: "a1", accountEnabled: true }] };
+  const io = lagIO(state, Infinity);
+  const [r] = await A.apply([{ kind: "quarantine", app: { id: "s1", appId: "a1", name: "One" } }], { io });
+  assert.strictEqual(r.outcome, "failed");
+  assert.match(r.detail, /still accountEnabled: true/);
+  const total = io.waits.reduce((a, b) => a + b, 0);
+  assert.ok(total >= 10000 && total <= 30000, `waited ${total} ms`);
+});
