@@ -29,6 +29,12 @@
 // ======================================================================
 const CHANGELOG = [
   {
+    build: 34719, date: "2026-12-24", title: "Entra device cleanup: no false error after a change",
+    items: [
+      { kind: "fixed", tool: "Entra device cleanup", text: "Disable, re-enable and delete read the device again for about 15 seconds before they report a failure, because Entra can take a few seconds to show a change." },
+    ],
+  },
+  {
     build: 34718, date: "2026-12-24", title: "App access review: no false error after quarantine",
     items: [
       { kind: "fixed", tool: "App access review", text: "Quarantine could show failed with \"read back still accountEnabled: true\" although the app was switched off. Entra can take a few seconds to show a change, so ENCA now reads again for about 15 seconds before it reports a failure. The same applies to enable, approve, restrict, remove, restore and admin consent requests." },
