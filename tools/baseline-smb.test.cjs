@@ -65,15 +65,15 @@ function world(opts = {}) {
 }
 const nameOf = (w, gid) => (w.groups.get(gid) || {}).displayName || `MISSING ${gid}`;
 
-test('the catalog: 23 policies in four sections (1.0.14: CA013, authentication transfer split from CA003; 1.0.10: CA103 the admins\' country block, CA104 withdrawn; 1.0.11: CA011 and CA012, the risk policies for Entra ID P2; 1.0.12: CA902, break-glass sessions), numbered where every tool reads a CA number', () => {
+test('the catalog: 24 policies in four sections (1.0.15: CA014, the Graph tools block; 1.0.14: CA013, authentication transfer split from CA003; 1.0.10: CA103 the admins\' country block, CA104 withdrawn; 1.0.11: CA011 and CA012, the risk policies for Entra ID P2; 1.0.12: CA902, break-glass sessions), numbered where every tool reads a CA number', () => {
   const { S } = world();
-  assert.equal(S.policies.length, 23);
-  assert.deepEqual(plain(S.policies.map((p) => p.num)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 101, 102, 103, 201, 202, 203, 204, 205, 901, 902]);
+  assert.equal(S.policies.length, 24);
+  assert.deepEqual(plain(S.policies.map((p) => p.num)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 101, 102, 103, 201, 202, 203, 204, 205, 901, 902]);
   for (const p of S.policies) {
-    assert.match(p.name, /^CA\d{3}-(GRANT|BLOCK|SESSION)-SMB-[A-Za-z]+-.+-v1\.0(\.([1-9]|1[0-4]))?$/, p.name);
+    assert.match(p.name, /^CA\d{3}-(GRANT|BLOCK|SESSION)-SMB-[A-Za-z]+-.+-v1\.0(\.([1-9]|1[0-5]))?$/, p.name);
     assert.equal(S.personaOfPolicy(S, p.name) != null, true, `${p.name} has a section`);
   }
-  assert.equal(new Set(S.policies.map((p) => p.name)).size, 23, 'names are unique');
+  assert.equal(new Set(S.policies.map((p) => p.name)).size, 24, 'names are unique');
   assert.equal(S.adminRoles.length, 16, 'the 16 roles security defaults names (Learn, Oct 2026)');
 });
 
@@ -99,7 +99,7 @@ test('the contract: exclusion group per policy, a unit per section, break-glass 
   assert.equal(c.codeForGroup('CAB-SEC-U-CA001-Exclusion'), null, "CloudFellows' group is not SMB's");
   assert.deepEqual(plain(['GLO', 'ADM', 'CN', 'BreakGlass'].map((k) => c.auName(k))), ['CA-RMAU-SMB-BASE', 'CA-RMAU-SMB-ADM', 'CA-RMAU-SMB-CN', 'CA-RMAU-BreakGlass']);
   assert.equal(c.personaOfPolicy('CA001-GRANT-Global-IP-AnyApp-AnyPlatform-MFA-v1.0.3'), null, "a CA001 without SMB is someone else's");
-  assert.equal(c.templates().length, 25, 'break-glass + shared devices + one per policy');
+  assert.equal(c.templates().length, 27, 'break-glass + shared devices + Graph tools + one per policy');
 });
 
 test('among the catalogs: third, no shared E-Admins expected, Emergency_Access groups not expected', () => {
@@ -110,14 +110,14 @@ test('among the catalogs: third, no shared E-Admins expected, Emergency_Access g
   assert.ok(B.sharedPolicies(B.catalog('joey')).length > 0, 'Joey still gets them');
   assert.equal(B.sharedGroups(smb).filter((g) => g.family === 'eadmins' && g.expected).length, 0);
   const r = B.compare([], 'smb');
-  assert.equal(r.rows.filter((x) => x.status === 'missing').length, 23);
+  assert.equal(r.rows.filter((x) => x.status === 'missing').length, 24);
 });
 
 test('compare: a tenant holding the SMB policies is Up to date, and CloudFellows names do not pass for them', () => {
   const { B, S } = world();
   const vms = S.policies.map((p) => ({ id: `t${p.num}`, name: p.name }));
   const r = B.compare(vms, 'smb');
-  assert.equal(r.rows.filter((x) => x.status === 'ok').length, 23);
+  assert.equal(r.rows.filter((x) => x.status === 'ok').length, 24);
   const cf = B.compare([{ id: 'x', name: 'CA001-BLOCK-Global-ASR-AnyApp-AnyPlatform-CountryWhitelist-v1.0.2' }], 'smb');
   assert.notEqual(cf.rows.find((x) => x.num === 1).status, 'ok');
 });
@@ -128,7 +128,7 @@ test('import of ENCA\'s own copy: groups, location and passkey strength by name;
   assert.equal(w.I.catalogOfBundle(bundle), 'smb');
   const prepared = w.I.prepareBundle(bundle);
   const chosen = w.I.plan(prepared, []).filter((p) => !p.exists);
-  assert.equal(chosen.length, 23);
+  assert.equal(chosen.length, 24);
   // 1.0.14: CA006 and CA007 are user actions, which have no Report-only: they land Off
   assert.deepEqual(plain(chosen.filter((p) => p.forceOff).map((p) => p.num)), [6, 7, 201, 202, 203, 204]);
   const scoped = w.I.scopeBundle(prepared, chosen.map((p) => p.raw));
@@ -137,10 +137,10 @@ test('import of ENCA\'s own copy: groups, location and passkey strength by name;
   const bad = res.results.filter((r) => !r.ok);
   assert.deepEqual(plain(bad.map((r) => `${r.name}: ${r.error}`)), []);
   const created = [...w.pols.values()];
-  assert.equal(created.length, 23);
+  assert.equal(created.length, 24);
   const st = Object.fromEntries(created.map((p) => [p.displayName.slice(0, 5), p.state]));
   for (const k of ['CA006', 'CA007', 'CA201', 'CA202', 'CA203', 'CA204']) assert.equal(st[k], 'disabled', k);
-  for (const k of ['CA001', 'CA002', 'CA003', 'CA004', 'CA005', 'CA008', 'CA009', 'CA010', 'CA011', 'CA012', 'CA013', 'CA101', 'CA102', 'CA103', 'CA205', 'CA901', 'CA902']) assert.equal(st[k], 'enabledForReportingButNotEnforced', k);
+  for (const k of ['CA001', 'CA002', 'CA003', 'CA004', 'CA005', 'CA008', 'CA009', 'CA010', 'CA011', 'CA012', 'CA013', 'CA014', 'CA101', 'CA102', 'CA103', 'CA205', 'CA901', 'CA902']) assert.equal(st[k], 'enabledForReportingButNotEnforced', k);
   // every exclusion is this tenant's group, by name
   const by = (n) => created.find((p) => p.displayName.startsWith(n));
   assert.deepEqual(by('CA001').conditions.users.excludeGroups.map((g) => nameOf(w, g)).sort(), ['CAB-SEC-U-BreakGlass', 'CAB-SEC-U-SMB-CA001-Exclusion', 'CAB-SEC-U-TeamsSharedDevices']);
@@ -148,7 +148,7 @@ test('import of ENCA\'s own copy: groups, location and passkey strength by name;
   assert.deepEqual(by('CA901').conditions.users.excludeGroups.map((g) => nameOf(w, g)), ['CAB-SEC-U-SMB-CA901-Exclusion']);
   assert.equal(by('CA004').conditions.users.includeRoles.length, 16);
   assert.deepEqual(by('CA001').conditions.users.includeUsers, ['All'], 'as shipped: All users, never a deploy group');
-  assert.equal(w.groups.size, 25);
+  assert.equal(w.groups.size, 27);
   assert.ok(w.posts.some(([u, b]) => u === '/identity/conditionalAccess/namedLocations' && b.displayName === 'SMB - Allowed countries'));
   assert.ok(w.posts.some(([u, b]) => u === '/identity/conditionalAccess/namedLocations' && b.displayName === 'SMB - Allowed EU countries' && b.countriesAndRegions.length === 32));
   assert.ok(w.posts.some(([u, b]) => /authenticationStrengthPolicies/.test(u) && b.displayName === 'SMB - Passkey (FIDO2)' && b.allowedCombinations.join() === 'fido2'));
@@ -163,7 +163,7 @@ test('import on a tenant without Global Secure Access: the compliant-network pol
   const dep = await w.I.ensureDependencies(scoped, () => {}, { matchedNames: chosen.map((p) => p.name) });
   const res = await w.I.importPolicies(chosen, dep.maps, () => {}, { mode: 'shipped', freshWaits: [1, 1, 1] });
   assert.deepEqual(plain(res.results.filter((r) => !r.ok).map((r) => r.name.slice(0, 5)).sort()), ['CA201', 'CA202', 'CA203', 'CA204']);
-  assert.equal(res.results.filter((r) => r.ok).length, 19);
+  assert.equal(res.results.filter((r) => r.ok).length, 20);
   // 1.0.7: CA010 lands without its compliant network exception, and says so
   const ca010 = [...w.pols.values()].find((p) => p.displayName.startsWith('CA010'));
   assert.equal(ca010.conditions.locations.excludeLocations.length, 1, 'only the EU location');
@@ -215,7 +215,7 @@ test('32817 exclusions: every policy its own group, break-glass out of all but C
     const u = p.conditions.users, num = +/CA(\d{3})/.exec(p.displayName)[1];
     const ex = (u.excludeGroups || []).map((g) => gname[g]).sort();
     const want = [`CAB-SEC-U-SMB-CA${String(num).padStart(3, '0')}-Exclusion`, ...(num >= 900 ? [] : ['CAB-SEC-U-BreakGlass']),
-      ...([1, 3, 8, 9, 11, 12, 13, 201, 202, 203, 204].includes(num) ? ['CAB-SEC-U-TeamsSharedDevices'] : [])].sort();
+      ...([1, 3, 8, 9, 11, 12, 13, 201, 202, 203, 204].includes(num) ? ['CAB-SEC-U-TeamsSharedDevices'] : []), ...(num === 14 ? ['CAB-SEC-U-GraphTools'] : [])].sort();
     assert.deepEqual(plain(ex), want, p.displayName);
     const everyoneEverywhere = (u.includeUsers || []).includes('All') && (p.conditions.applications.includeApplications || []).includes('All');
     // 1.0.2: CA005 (admin portals + Azure management, all users) leaves them out too
@@ -279,14 +279,14 @@ test('32817 gap matrix under SMB Basic: sections, not CloudFellows personas — 
 
 test('32817 a tenant on 1.0: the eight changed policies read Outdated, and Match & replace brings the sync-role exclusion along', async () => {
   const w = world();
-  const v10 = (n) => n.replace(/-v1\.0\.([1-9]|14)$/, '-v1.0').replace('-Passkey-', '-FIDO2-').replace('-AdminPortalsAndAzureMgmt-', '-AzureManagement-');
-  // 1.0 had no CA007 and CA008 (added in 1.0.2), CA009, CA205, CA010, CA011, CA012, CA013 or CA902
-  const tenant = w.S.bundle().policies.filter((p) => !/^CA(00[789]|01[0123]|205|902)-/.test(p.displayName)).map((p, i) => ({ ...JSON.parse(JSON.stringify(p)), id: `t${i}`, displayName: v10(p.displayName) }));
+  const v10 = (n) => n.replace(/-v1\.0\.([1-9]|14|15)$/, '-v1.0').replace('-Passkey-', '-FIDO2-').replace('-AdminPortalsAndAzureMgmt-', '-AzureManagement-');
+  // 1.0 had no CA007 and CA008 (added in 1.0.2), CA009, CA205, CA010, CA011, CA012, CA013, CA014 or CA902
+  const tenant = w.S.bundle().policies.filter((p) => !/^CA(00[789]|01[01234]|205|902)-/.test(p.displayName)).map((p, i) => ({ ...JSON.parse(JSON.stringify(p)), id: `t${i}`, displayName: v10(p.displayName) }));
   for (const t of tenant) { delete t.conditions.users.excludeRoles; t.state = 'enabledForReportingButNotEnforced'; w.pols.set(t.id, t); }
   const r = w.B.compare(tenant.map((t) => ({ id: t.id, name: t.displayName })), 'smb');
   assert.deepEqual(plain(r.rows.filter((x) => x.status === 'outdated').map((x) => x.num).sort((a, b) => a - b)), [1, 2, 3, 5, 201, 202, 203, 204, 901]);
   assert.equal(r.rows.filter((x) => x.status === 'ok').length, 5);
-  assert.deepEqual(plain(r.rows.filter((x) => x.status === 'missing').map((x) => x.num)), [7, 8, 9, 10, 11, 12, 13, 205, 902]);
+  assert.deepEqual(plain(r.rows.filter((x) => x.status === 'missing').map((x) => x.num)), [7, 8, 9, 10, 11, 12, 13, 14, 205, 902]);
   const prepared = w.I.prepareBundle(w.S.bundle());
   const chosen = w.I.plan(prepared, tenant).filter((p) => p.upgrade && p.num === 1);
   assert.equal(chosen.length, 1);
@@ -302,7 +302,7 @@ test('1.0.2 (the guide\'s Appendix 1): CA005 adds the admin portals, CA007 guard
   const { S } = world();
   const b = S.bundle();
   const by = (n) => b.policies.find((p) => p.displayName.startsWith(n));
-  assert.equal(S.release, '1.0.14');
+  assert.equal(S.release, '1.0.15');
   assert.deepEqual(plain(by('CA005').conditions.applications.includeApplications), ['MicrosoftAdminPortals', '797f4846-ba00-4fd7-ba43-dac1f8f63013']);
   const ca7 = by('CA007');
   assert.equal(ca7.displayName, 'CA007-GRANT-SMB-Global-RegisterOrJoinDevices-AnyPlatform-MFA-v1.0.2');
@@ -433,9 +433,9 @@ test('33007 gimi: every CA number held twice is shown on its row, the older vers
     'CA901-GRANT-SMB-BreakGlass-AnyApp-AnyPlatform-FIDO2-v1.0'];
   // 1.0.9: the catalog no longer holds CA103, so its v1.0 copy is not a row here
   const vms = [...old.filter((n) => !n.startsWith('CA103')).map((n, i) => ({ id: `o${i}`, name: n, state: 'off' })), ...S.policies.map((p) => ({ id: `t${p.num}`, name: p.name, state: 'off' }))];
-  assert.equal(vms.length, 32);
+  assert.equal(vms.length, 33);
   const r = B.compare(vms, 'smb');
-  assert.equal(r.rows.filter((x) => x.status === 'ok').length, 23);
+  assert.equal(r.rows.filter((x) => x.status === 'ok').length, 24);
   const doubled = r.rows.filter((x) => (x.others || []).length);
   assert.deepEqual(plain(doubled.map((x) => x.num)), [1, 2, 3, 5, 201, 202, 203, 204, 901]);
   const ca1 = r.rows.find((x) => x.num === 1);
@@ -506,7 +506,7 @@ test('1.0.9 (the SMB review, Mihai 30 Oct): admins are not held to the compliant
 test('1.0.10 (Mihai 30 Oct: "103 may become: admins outside the allowed countries only through a compliant network connection"): CA103 replaces CA104', async () => {
   const { S } = world();
   const b = S.bundle();
-  assert.equal(S.release, '1.0.14');
+  assert.equal(S.release, '1.0.15');
   const p = b.policies.find((x) => x.displayName.startsWith('CA103'));
   assert.equal(p.displayName, 'CA103-BLOCK-SMB-Admins-AnyApp-AnyPlatform-OutsideAllowedCountriesUnlessCompliantNetwork-v1.0.10');
   const L = b.namedLocations.find((l) => l.displayName === 'SMB - Allowed countries');
@@ -596,8 +596,8 @@ test('34102 (Pjotr 15 Dec: "ik zou checkboxen hier verwachten, en dan een import
   const r = B.compare([], 'smb');
   const off = new Set([r.toImport[0].baseline.name]);
   const html = B.renderTable(r, 'all', '', new Set(), { pick: { off } });
-  assert.equal((html.match(/data-blpick="/g) || []).length, 23);
-  assert.equal((html.match(/data-blpick="[^"]+" checked/g) || []).length, 22);
+  assert.equal((html.match(/data-blpick="/g) || []).length, 24);
+  assert.equal((html.match(/data-blpick="[^"]+" checked/g) || []).length, 23);
   assert.match(html, /data-blpickall="1"\s+title=/, 'select-all is not ticked while one is unticked');
   assert.doesNotMatch(B.renderTable(r, 'all', '', new Set(), {}), /data-blpick/, 'no ticks without pick');
 });
@@ -616,9 +616,32 @@ test('1.0.14 (CR 2026-12-04, Pjotr 18 Dec): CA003 blocks the device code flow al
   assert.deepEqual(plain(ca13.conditions.users.excludeRoles.slice().sort()), plain(ca3.conditions.users.excludeRoles.slice().sort()), 'the same sync roles as CA003');
   assert.deepEqual(plain(ca13.conditions.users.excludeGroups.map((g) => gname[g]).sort()), ['CAB-SEC-U-BreakGlass', 'CAB-SEC-U-SMB-CA013-Exclusion', 'CAB-SEC-U-TeamsSharedDevices']);
   assert.deepEqual(plain(ca3.conditions.users.excludeGroups.map((g) => gname[g]).sort()), ['CAB-SEC-U-BreakGlass', 'CAB-SEC-U-SMB-CA003-Exclusion', 'CAB-SEC-U-TeamsSharedDevices']);
-  assert.equal(S.release, '1.0.14');
+  assert.equal(S.release, '1.0.15');
   assert.ok(!S.replacing().some((n) => n.startsWith('CA013')), 'security defaults does not block authentication transfer: CA013 is not in the switch');
   assert.ok(S.replacing().some((n) => n.startsWith('CA003')));
   assert.deepEqual(plain(S.landsOff().map((n) => n.slice(0, 5))), ['CA006', 'CA007', 'CA201', 'CA202', 'CA203', 'CA204']);
-  assert.match(S.unitNote, /CA001–CA013/);
+  assert.match(S.unitNote, /CA001–CA014/);
+});
+
+test('1.0.15 CA014: the Graph tools are blocked for everyone but CAB-SEC-U-GraphTools, and the import says what CA does not hold', async () => {
+  const w = world();
+  const p = w.S.bundle().policies.find((x) => x.displayName.startsWith('CA014-'));
+  assert.equal(p.displayName, 'CA014-BLOCK-SMB-Global-GraphTools-AnyPlatform-v1.0.15');
+  assert.deepEqual(plain(p.conditions.applications.includeApplications), ['14d82eec-204b-4c2f-b7e8-296a70dab67e', 'de8bc8b5-d9f9-48b1-a8ad-b748da725064']);
+  const u = p.conditions.users;
+  assert.deepEqual(plain(u.includeUsers), ['All']);
+  assert.equal(u.excludeGuestsOrExternalUsers, undefined, 'guests and service providers are blocked too');
+  assert.deepEqual(plain(u.excludeRoles), []);
+  assert.deepEqual(plain(p.grantControls.builtInControls), ['block']);
+  const groups = w.S.bundle().groups;
+  assert.deepEqual(plain(u.excludeGroups.map((g) => groups.find((x) => x.id === g).displayName)),
+    ['CAB-SEC-U-SMB-CA014-Exclusion', 'CAB-SEC-U-BreakGlass', 'CAB-SEC-U-GraphTools']);
+  const entry = w.S.policies.find((x) => x.num === 14);
+  assert.ok(entry.exclude.includes('CAB-SEC-U-GraphTools (group)'));
+  const prepared = w.I.prepareBundle(w.S.bundle());
+  const chosen = w.I.plan(prepared, []).filter((x) => x.name.startsWith('CA014-'));
+  const dep = await w.I.ensureDependencies(w.I.scopeBundle(prepared, chosen.map((x) => x.raw)), () => {}, { matchedNames: chosen.map((x) => x.name) });
+  const res = await w.I.importPolicies(chosen, dep.maps, () => {}, { mode: 'shipped', readWaits: { missing: [1], stale: [1] }, landState: 'enabledForReportingButNotEnforced' });
+  assert.ok(res.results.every((r) => r.ok), JSON.stringify(res.results));
+  assert.ok(res.warnings.some((x) => /CA014-.*Command Line Tools.*App access review.*CAB-SEC-U-GraphTools/.test(x)), res.warnings.join('\n'));
 });

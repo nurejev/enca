@@ -276,12 +276,12 @@ test('e06: the old Deployment groups mode keeps each shipped include (groups as 
   assert.equal(t.pols.get(by.CA100.createdId).conditions.users.includeRoles.length, 132);
 });
 
-test('e02/e03/e04: Joey+ — 48 policies with CA018–CA023; the preview and the run: CA019 Report-only, CA020–CA023 Off under the new default', async () => {
+test('e02/e03/e04: Joey+ — 49 policies with CA018–CA023 and CA027; the preview and the run: CA019 Report-only, CA020–CA023 Off under the new default', async () => {
   const t = tenant();
   const joey = t.B.catalog('joey');
   const all = [...joey.policies, ...t.B.sharedPolicies(joey)];
-  assert.equal(all.length, 48);
-  for (const n of [18, 19, 20, 21, 22, 23]) assert.ok(all.some((p) => p.num === n && p.shared === 'Joey+'), `CA0${n}`);
+  assert.equal(all.length, 49);
+  for (const n of [18, 19, 20, 21, 22, 23, 27]) assert.ok(all.some((p) => p.num === n && p.shared === 'Joey+'), `CA0${n}`);
   const ea = t.I.mergeShared({ catalogId: 'joey', fromRepository: true, groups: [], namedLocations: [], authStrengths: [], authContexts: [], termsOfUse: [], policies: [] }, t.E.bundle(), { breakGlassFrom: 'CAB-SEC-U-BreakGlass', breakGlassTo: 'CA-BreakGlassAccounts - Exclude' });
   const m = t.I.mergeShared(ea.bundle, t.J.bundle(), { match: t.J.isPlus, forceOff: t.J.forceOff });
   const plan = t.I.plan(t.I.prepareBundle(m.bundle), []);

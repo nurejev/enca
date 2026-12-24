@@ -182,6 +182,39 @@ const PROMOTE = {
 
   items: [
     {
+      n: 426,
+      ws: "ca",
+      title: "Baselines: the Graph tools block policy (CA020, CA014, CA027)",
+      tools: ["Baseline", "Import"],
+      builds: [34716],
+      risk: "medium",
+      what: "js/baselineData.js + js/baselineLimonitData.js: Limon-IT CA020. js/baselineSmbData.js: SMB Basic 1.0.15 with CA014. js/joeyPlusData.js: CA027. js/groupTemplates.js: CAB-SEC-U-CA020-Exclusion. js/import.js: note after creating a policy that names Graph Command Line Tools. CA020 and its groups were added to the bundle by hand, not read from the reference tenant.",
+      why: "Restrict the two Graph tools from the baselines. Medium: once switched On the policy refuses everyone outside CAB-SEC-U-GraphTools, guests and service providers included.",
+      test: [
+        "Baseline on a test tenant, each of the three catalogs: the Graph tools policy shows as missing. Import it Report-only.",
+        "The policy names the two apps, excludes the break-glass group, its own exclusion group and CAB-SEC-U-GraphTools, and the import shows the note about App access review.",
+        "Sign in to Graph Explorer with an account outside the group: the sign-in log shows Report-only failure for the policy.",
+        "node --test tools/baseline-limonit.test.cjs tools/baseline-smb.test.cjs tools/joeyplus.test.cjs passes.",
+      ],
+    },
+    {
+      n: 425,
+      ws: "entra",
+      title: "🔑 App access review: restrict Graph Command Line Tools and Graph Explorer",
+      tools: ["App access review"],
+      builds: [34715],
+      risk: "medium",
+      what: "js/appaccess.js: the two Graph tools are rows without any grant, graphToolsPlan, write kinds instantiate and group, restrict takes several groups. js/app.js: Graph tools card. js/groupTemplates.js: CAB-SEC-U-GraphTools. js/import.js: warning text.",
+      why: "Who may use the two Graph tools, without depending on Conditional Access. Medium: restricting takes effect at once and refuses everyone outside the groups.",
+      test: [
+        "App access review on a test tenant: the Graph tools card shows both apps. Add Graph Explorer if it is missing.",
+        "Create CAB-SEC-U-GraphTools, add one test account, refresh. Grant admin consent on both apps for what that account needs.",
+        "Note the sign-in logs of both apps first. Then Restrict both, type RESTRICT: Decisions shows both restricted.",
+        "An account outside the group gets AADSTS50105 in Connect-MgGraph and Graph Explorer; the member signs in without Need admin approval.",
+        "node --test tools/appaccess.test.cjs passes.",
+      ],
+    },
+    {
       n: 423,
       ws: "ca",
       title: "🏗 Policy builder: device filter on/off, and switching a condition off is saved",

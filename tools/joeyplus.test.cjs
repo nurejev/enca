@@ -26,15 +26,16 @@ const NAMES = [
   'CA021-Global-AttackSurfaceReduction-AllApps-macOS-BLOCK-OutsideCompliantNetwork',
   'CA022-Global-AttackSurfaceReduction-AllApps-iOS-BLOCK-OutsideCompliantNetwork',
   'CA023-Global-AttackSurfaceReduction-AllApps-Android-BLOCK-OutsideCompliantNetwork',
+  'CA027-Global-AttackSurfaceReduction-GraphTools-AnyPlatform-BLOCK',
 ];
 const CN = '3d46dbda-8382-466a-856d-eb00cbc6b910';
 
-test('bundle: six policies with the names of the Joey+ release, every id explained, fresh copies', () => {
+test('bundle: seven policies with the names of the Joey+ release, every id explained, fresh copies', () => {
   const b = box(); vm.runInContext(`${read('joeyPlusData.js')}\n;globalThis.J = JOEY_PLUS;`, b);
   const J = b.J, x = J.bundle();
   assert.deepEqual(plain(J.names()), NAMES);
-  assert.deepEqual(plain(J.forceOff), NAMES.slice(2), 'only CA020–CA023 are forced Off');
-  assert.equal(x.policies.length, 6);
+  assert.deepEqual(plain(J.forceOff), NAMES.slice(2, 6), 'only CA020–CA023 are forced Off');
+  assert.equal(x.policies.length, 7);
   assert.ok(x.policies.every((p) => p.state === 'disabled' && !p.id));
   const blob = JSON.stringify(x.policies);
   for (const id of blob.match(/7a7a0000-[0-9a-f-]{27}/g)) assert.ok(x.groups.some((g) => g.id === id), `${id} has a group`);
@@ -81,13 +82,13 @@ function catalogBox() {
   return b;
 }
 
-test('Baseline.sharedPolicies: the six under Joey only, beside the E-Admins; not under CloudFellows or SMB', () => {
+test('Baseline.sharedPolicies: the seven under Joey only, beside the E-Admins; not under CloudFellows or SMB', () => {
   const b = catalogBox();
   const joey = b.B.sharedPolicies(b.B.catalog('joey'));
   const plus = joey.filter((p) => p.shared === 'Joey+');
   assert.deepEqual(plain(plus.map((p) => p.name)), NAMES);
   assert.ok(joey.some((p) => p.shared === 'CloudFellows'), 'the E-Admins stay');
-  assert.ok(plus.every((p) => p.num >= 18 && p.num <= 23 && p.exclude.includes(`${p.name} - Exclude (group)`)));
+  assert.ok(plus.every((p) => [18, 19, 20, 21, 22, 23, 27].includes(p.num) && p.exclude.includes(`${p.name} - Exclude (group)`)));
   assert.equal(b.B.sharedPolicies(b.B.catalog('limonit')).length, 0);
   assert.equal(b.B.sharedPolicies(b.B.catalog('smb')).filter((p) => p.shared === 'Joey+').length, 0);
 });
@@ -150,8 +151,8 @@ test('mergeShared: default is still the E-Admins only; Joey+ through opts.match,
   assert.equal(ea.bundle.forceOff.length, 6, 'E-Admins: all forced Off as before');
   const m = w.I.mergeShared(ea.bundle, w.J.bundle(), { match: w.J.isPlus, forceOff: w.J.forceOff });
   assert.deepEqual(plain(m.added), NAMES);
-  assert.equal(m.bundle.policies.length, 13);
-  assert.ok(NAMES.slice(2).every((n) => m.bundle.forceOff.includes(n)) && !m.bundle.forceOff.includes(NAMES[0]) && !m.bundle.forceOff.includes(NAMES[1]));
+  assert.equal(m.bundle.policies.length, 14);
+  assert.ok(NAMES.slice(2, 6).every((n) => m.bundle.forceOff.includes(n)) && !m.bundle.forceOff.includes(NAMES[0]) && !m.bundle.forceOff.includes(NAMES[1]));
   assert.equal(w.I.prepareBundle(m.bundle).groups.filter((g) => g.displayName === 'CA-BreakGlassAccounts - Exclude').length, 1, 'one break-glass group once prepared');
   assert.equal(w.I.mergeShared(m.bundle, w.J.bundle(), { match: w.J.isPlus }).added.length, 0, 'never taken twice');
 });
@@ -169,10 +170,27 @@ test('import: Joey + E-Admins + Joey+ — CA018/CA019 land Report-only, CA020–
   const st = Object.fromEntries(res.results.map((r) => [r.name.slice(0, 6).replace(/-$/, ''), r.state]));
   assert.equal(st.CA018, 'enabledForReportingButNotEnforced');
   assert.equal(st.CA019, 'enabledForReportingButNotEnforced');
+  assert.equal(st.CA027, 'enabledForReportingButNotEnforced');
   for (const k of ['CA020', 'CA021', 'CA022', 'CA023', 'CA1100', 'CA1105']) assert.equal(st[k], 'disabled', `${k} lands Off`);
   const names = [...w.groups.values()].map((g) => g.displayName);
   assert.ok(names.includes('CAB-SEC-U-ExternalAdmins') && names.includes(`${NAMES[2]} - Exclude`));
   const cn = w.posts.find(([u, b]) => u === '/identity/conditionalAccess/policies' && b.displayName === NAMES[2])[1];
   assert.deepEqual(plain(cn.conditions.locations.excludeLocations), [CN], 'the compliant network location by its fixed id');
   assert.ok(!JSON.stringify(cn).includes('7a7a0000'), 'no placeholder id reaches the tenant');
+});
+
+test('definitions: CA027 blocks the Graph tools, guests included, but CAB-SEC-U-GraphTools and both break-glass groups', () => {
+  const b = box(); vm.runInContext(`${read('joeyPlusData.js')}\n;globalThis.J = JOEY_PLUS;`, b);
+  const x = b.J.bundle();
+  const p = x.policies.find((q) => q.displayName === NAMES[6]);
+  assert.deepEqual(plain(p.conditions.applications.includeApplications), ['14d82eec-204b-4c2f-b7e8-296a70dab67e', 'de8bc8b5-d9f9-48b1-a8ad-b748da725064']);
+  const u = p.conditions.users;
+  assert.deepEqual(plain(u.includeUsers), ['All']);
+  assert.ok(!u.excludeGuestsOrExternalUsers);
+  assert.deepEqual(plain(u.excludeRoles), []);
+  assert.deepEqual(plain(u.excludeGroups.map((g) => x.groups.find((q) => q.id === g).displayName)),
+    [`${NAMES[6]} - Exclude`, 'CA-BreakGlassAccounts - Exclude', 'CAB-SEC-U-BreakGlass', 'CAB-SEC-U-GraphTools']);
+  assert.deepEqual(plain(p.grantControls.builtInControls), ['block']);
+  const entry = b.J.entries().find((e) => e.num === 27);
+  assert.ok(entry.exclude.includes('CAB-SEC-U-GraphTools (group)'));
 });

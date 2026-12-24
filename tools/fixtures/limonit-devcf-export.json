@@ -5,7 +5,8 @@
     "notes": [
       "termsOfUse: not exported, Graph returned 403 (Agreement.Read.All missing); referenced agreement ids: 0b600ece-735d-4013-a3dc-ae82db78c37b, f200eeb3-b90d-4bec-92f3-b6c3c6df1535",
       "authStrengths: only the strengths referenced by the exported policies",
-      "namedLocations: only the 2 referenced by id (CountryWhitelist, All Compliant Network locations); 'All'/'AllTrusted' are built-in keywords; 2 unreferenced IP locations omitted"
+      "namedLocations: only the 2 referenced by id (CountryWhitelist, All Compliant Network locations); 'All'/'AllTrusted' are built-in keywords; 2 unreferenced IP locations omitted",
+      "CA020 (Graph tools, change request 23 Dec 2026) and its groups CAB-SEC-U-CA020-Exclusion and CAB-SEC-U-GraphTools were added by hand on 24 Dec 2026, not read from the reference tenant (it does not hold the policy)"
     ]
   },
   "policies": [
@@ -10683,6 +10684,62 @@
         "authenticationStrength": null
       },
       "sessionControls": null
+    },
+    {
+      "displayName": "CA020-BLOCK-Global-ASR-GraphTools-AnyPlatform-v1.0",
+      "state": "disabled",
+      "conditions": {
+        "userRiskLevels": [],
+        "signInRiskLevels": [],
+        "clientAppTypes": [
+          "all"
+        ],
+        "platforms": null,
+        "locations": null,
+        "times": null,
+        "deviceStates": null,
+        "devices": null,
+        "clientApplications": null,
+        "agents": null,
+        "actionsAndDestinations": null,
+        "applications": {
+          "includeApplications": [
+            "14d82eec-204b-4c2f-b7e8-296a70dab67e",
+            "de8bc8b5-d9f9-48b1-a8ad-b748da725064"
+          ],
+          "excludeApplications": [],
+          "includeUserActions": [],
+          "includeAgentActions": [],
+          "includeAuthenticationContextClassReferences": [],
+          "applicationFilter": null
+        },
+        "users": {
+          "includeUsers": [
+            "All"
+          ],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [
+            "5d93cea0-9806-4136-b0b2-c25a46fe3dd5",
+            "5c5c0000-0000-4000-8000-000000000020",
+            "5c5c0000-0000-4000-8000-000000000021"
+          ],
+          "includeRoles": [],
+          "excludeRoles": [],
+          "includeGuestsOrExternalUsers": null,
+          "userFilter": null,
+          "excludeGuestsOrExternalUsers": null
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": [
+          "block"
+        ],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
     }
   ],
   "groups": [
@@ -11883,6 +11940,28 @@
       "groupTypes": [],
       "membershipRule": null,
       "membershipRuleProcessingState": null
+    },
+    {
+      "id": "5c5c0000-0000-4000-8000-000000000020",
+      "displayName": "CAB-SEC-U-CA020-Exclusion",
+      "mailNickname": "CABSECUCA020Exclusion",
+      "description": "CA Baseline group - exclusion for CA020 (Graph tools block)",
+      "securityEnabled": true,
+      "mailEnabled": false,
+      "groupTypes": [],
+      "membershipRule": null,
+      "membershipRuleProcessingState": null
+    },
+    {
+      "id": "5c5c0000-0000-4000-8000-000000000021",
+      "displayName": "CAB-SEC-U-GraphTools",
+      "mailNickname": "CABSECUGraphTools",
+      "description": "Accounts that may sign in to Microsoft Graph Command Line Tools and Graph Explorer",
+      "securityEnabled": true,
+      "mailEnabled": false,
+      "groupTypes": [],
+      "membershipRule": null,
+      "membershipRuleProcessingState": null
     }
   ],
   "namedLocations": [
@@ -12140,6 +12219,8 @@
     "d4ebce55-015a-49b5-a083-c84d1797ae8c": "Microsoft Intune Enrollment",
     "dcad865d-9257-4521-ad4d-bae3e137b345": "Microsoft SharePoint Online - SharePoint Home",
     "e724aa31-0f56-4018-b8be-f8cb82ca1196": "Microsoft Defender for Mobile TVM",
-    "ea890292-c8c8-4433-b5ea-b09d0668e1a6": "Azure Credential Configuration Endpoint Service"
+    "ea890292-c8c8-4433-b5ea-b09d0668e1a6": "Azure Credential Configuration Endpoint Service",
+    "14d82eec-204b-4c2f-b7e8-296a70dab67e": "Microsoft Graph Command Line Tools",
+    "de8bc8b5-d9f9-48b1-a8ad-b748da725064": "Graph Explorer"
   }
 }

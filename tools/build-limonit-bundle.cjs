@@ -69,6 +69,9 @@ const head = `// ===============================================================
 // js/baselineSmbData.js and js/eadminsData.js (a raw backup bundle), so the
 // import and the update take it like any ZIP.
 //
+// ONE EXCEPTION: CA020 (Graph tools, 24 Dec 2026) and its groups were added
+// by hand to the export; the reference tenant does not hold that policy.
+//
 // NOT HERE: the six 🚨 E-Admins (CA1100–CA1105, js/eadminsData.js, 🚨 Create
 // E-Admins) and the older copies a tenant may still hold. The group, location
 // and strength ids are the reference tenant's and are never written into a

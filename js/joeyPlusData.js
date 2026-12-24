@@ -25,6 +25,10 @@
 //          exempt); land Off until 🌐 Global Secure Access shows the chain
 //          green (forceOff)
 //
+//   CA027  Microsoft Graph Command Line Tools and Graph Explorer only for
+//          CAB-SEC-U-GraphTools (change request 23 Dec 2026); guests and
+//          service providers blocked too; lands as the run lands
+//
 // Names follow Joey's convention: CAnnn-Persona-Goal-App-Platform-Action,
 // no version, persona Global (CA000–CA099), exclusion group
 // "<policy name> - Exclude" in CA-RMAU-Global-Exclusions. Externals left out
@@ -52,8 +56,12 @@ const JOEY_PLUS = (() => {
   const BG = "CA-BreakGlassAccounts - Exclude";      // Joey's break-glass group
   const SA = "CA-ServiceAccounts";                   // Joey's service-accounts group
   const XA = "CAB-SEC-U-ExternalAdmins";             // external admins (Joey+ 1.2)
+  const GT = "CAB-SEC-U-GraphTools";                 // who may still use the Graph tools (CA027)
+  const BG2 = "CAB-SEC-U-BreakGlass";                // the second break-glass group CA027 leaves out
+  const GRAPH_CLI = "14d82eec-204b-4c2f-b7e8-296a70dab67e";     // Microsoft Graph Command Line Tools
+  const GRAPH_EXPLORER = "de8bc8b5-d9f9-48b1-a8ad-b748da725064";// Graph Explorer
   const gid = (n) => `7a7a0000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-  const G_BG = gid(999999), G_SA = gid(999998), G_XA = gid(999997);
+  const G_BG = gid(999999), G_SA = gid(999998), G_XA = gid(999997), G_GT = gid(999996), G_BG2 = gid(999995);
   const EXT = () => ({
     guestOrExternalUserTypes: "internalGuest,b2bCollaborationGuest,b2bCollaborationMember,b2bDirectConnectUser,otherExternalUser,serviceProvider",
     externalTenants: { "@odata.type": "#microsoft.graph.conditionalAccessAllExternalTenants", membershipKind: "all" },
@@ -101,15 +109,25 @@ const JOEY_PLUS = (() => {
         locations: { includeLocations: ["All"], excludeLocations: [CN_LOCATION] } }), grantControls: block }, true);
   }
 
+  // not through users(): no guest or sync-role exclusion on this one
+  add(27, "CA027-Global-AttackSurfaceReduction-GraphTools-AnyPlatform-BLOCK",
+    { grant: "Block access", resources: "Microsoft Graph Command Line Tools · Graph Explorer", platform: "Any", network: "Any network or location",
+      exclude: [`${BG2} (group)`, `${GT} (group)`],
+      description: `Joey+ addition: blocks Microsoft Graph Command Line Tools and Graph Explorer for everyone except ${GT}, guests and service providers included. In our test Conditional Access applied to Graph Explorer but not to Graph Command Line Tools: also set Assignment required on both apps for that group (🔑 App access review → Graph tools).` },
+    { conditions: cond({ includeUsers: ["All"], excludeUsers: [], includeGroups: [], includeRoles: [], excludeRoles: [], excludeGroups: [gid(27), G_BG, G_BG2, G_GT] },
+      { applications: apps({ includeApplications: [GRAPH_CLI, GRAPH_EXPLORER] }) }), grantControls: block });
+
   const group = (id, displayName, description) => ({ id, displayName, mailNickname: displayName.replace(/[^A-Za-z0-9]/g, "").slice(0, 60),
     description, securityEnabled: true, mailEnabled: false, groupTypes: [] });
   const groups = [
     group(G_BG, BG, "Break-glass (emergency access) accounts — excluded from every policy in the Conditional Access Baseline by Joey Verlinden. Keep it to the emergency accounts only."),
     group(G_SA, SA, "Service accounts targeted by the CA300 block of the Conditional Access Baseline by Joey Verlinden."),
     group(G_XA, XA, "External admins who cannot run this tenant's Global Secure Access client — left out of CA020–CA023 (Joey+). Filled by hand; review every quarter."),
+    group(G_BG2, BG2, "Break-glass (emergency access) accounts — the second group CA027 (Joey+) leaves out. Keep it to the emergency accounts only."),
+    group(G_GT, GT, "Accounts that may sign in to Microsoft Graph Command Line Tools and Graph Explorer — excluded from CA027 (Joey+). Members only while they need the tools."),
     ...P.map((p) => group(gid(p.num), excl(p.name), `Exclusion group for ${p.name} (Joey Verlinden+ addition). Members are exempt from that one policy.`)),
   ];
-  const source = { label: "ENCA's Joey+ additions (CA018–CA023)", release: "R26.11", read: "2026-11-03" };
+  const source = { label: "ENCA's Joey+ additions (CA018–CA023, CA027)", release: "R26.11", read: "2026-11-03" };
   const NAMES = P.map((p) => p.name);
   const lc = (s) => String(s || "").replace(/^\(?(NEW|UP)\)\s*/i, "").trim().toLowerCase();
   const isPlus = (name) => NAMES.some((n) => n.toLowerCase() === lc(name));
