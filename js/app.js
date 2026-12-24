@@ -31638,6 +31638,8 @@ This is a directory write. Nothing else changes.`)) return;
         m = /\/servicePrincipals\/([^/]+)\/appRoleAssignments$/.exec(url);
         if (m) { const s = r.sps.find((x) => x.id === m[1]); s.appRoleAssignments = (s.appRoleAssignments || []).concat([{ id: `ara-back-${Date.now()}`, appRoleId: body.appRoleId, resourceId: body.resourceId }]); return {}; }
         if (/\/oauth2PermissionGrants$/.test(url)) { r.grants.push(Object.assign({ id: `g-back-${Date.now()}` }, body)); return {}; }
+        if (/\/v1\.0\/servicePrincipals$/.test(url)) { const s = { id: `sp-new-${Date.now()}`, appId: body.appId, displayName: AppAccess.DEV_TOOLS[body.appId], appOwnerOrganizationId: "f8cdef31-a31e-4b4a-93e4-5f571e91255a", accountEnabled: true, appRoleAssignmentRequired: false, appRoleAssignments: [] }; r.sps.push(s); return s; }
+        if (/\/v1\.0\/groups$/.test(url)) { const g = { id: `grp-new-${Date.now()}`, displayName: body.displayName, members: 1 }; r.toolGroups = (r.toolGroups || []).concat([g]); return g; }
         return {};   // appRoleAssignedTo (a group) — nothing to show in the demo
       },
       del: async (url) => {
@@ -31792,7 +31794,34 @@ This is a directory write. Nothing else changes.`)) return;
     else content = aaDecisionsHtml();
     const partners = aa.showPartners ? aaPartnersHtml() : "";
     const extra = [m.notes.length ? `<div class="scope-note">${m.notes.map(esc).join(" · ")}</div>` : "", aa.raw && (aa.raw.activityErr || aa.raw.consentsErr) ? `<div class="scope-note">Last use / consent events: ${esc(aa.raw.activityErr || aa.raw.consentsErr)}</div>` : "", aa.custom ? `<div class="mini" style="margin:0 0 8px">📥 Your table: <b>${aa.custom.size}</b> rule${aa.custom.size === 1 ? "" : "s"} from ${esc(aa.customName)} win over ENCA’s tiers · <a href="#" data-aacustomoff>remove</a></div>` : ""].join("");
-    body.innerHTML = `${partners}${extra}${posture}${kpis}${tabs}<div class="aa-pane">${content}</div>`;
+    body.innerHTML = `${partners}${extra}${posture}${aa.confirm ? "" : aaToolsHtml()}${kpis}${tabs}<div class="aa-pane">${content}</div>`;
+  }
+  // Graph Command Line Tools and Graph Explorer: who may sign in, set on the
+  // apps themselves. One card, both apps, the same group(s) on each.
+  function aaToolsHtml() {
+    const m = aa.model, plan = AppAccess.graphToolsPlan(m);
+    const lines = m.graphTools.map((t) => `<li><b>${esc(t.name)}</b> — ${!t.present ? `<span class="aa-warn">not in this tenant yet</span> <button class="btn sm" data-aatools="add:${esc(t.appId)}">＋ Add to this tenant…</button>` : `${t.assignmentRequired ? "assignment required" : '<span class="aa-warn">every user can sign in</span>'}${t.assigned && t.assigned.length ? ` · assigned: ${esc(t.assigned.join(", "))}` : ""} · ${t.consented ? "admin consent given" : "no admin consent"} <button class="btn sm" data-aaopen="${esc(t.id)}">Open</button>`}</li>`).join("");
+    const done = m.graphTools.every((t) => t.assignmentRequired);
+    const warns = plan.can ? plan.warnings.map((w) => `<p class="mini" style="margin:4px 0 0;color:var(--report)">⚠ ${esc(w)}</p>`).join("") : `<p class="mini muted" style="margin:4px 0 0">${esc(plan.why)}.</p>`;
+    return `<div class="list-card aa-card"><h3>Graph tools ${done ? '<span class="tag ok">assigned users only</span>' : ""}</h3><p class="mini muted" style="margin:0 0 4px">Both reach Microsoft Graph as whoever signs in. It is not proven that Conditional Access stops them; assignment required does not depend on it.</p><ul class="mini" style="margin:4px 0 0 18px;padding:0">${lines}</ul>${warns}<div class="aa-filters" style="margin-top:8px">${plan.needsGroup ? `<button class="btn sm" data-aatools="group">＋ Create ${esc(AppAccess.TOOLS_GROUP)}…</button>` : ""}<button class="btn sm" data-aatools="restrict"${plan.can ? "" : " disabled"}>👥 Restrict both to ${esc(AppAccess.TOOLS_GROUP)}… <span class="tag block">writes</span></button></div></div>`;
+  }
+  function aaToolsStart(what) {
+    const m = aa.model;
+    if (what === "group") aa.confirm = { kind: "group", title: `＋ Create ${AppAccess.TOOLS_GROUP}`, word: "", scopes: AppAccess.SCOPES.group, verb: "creating", needs: "Group.ReadWrite.All — and the signed-in account needs Groups Administrator.", impact: "An empty security group; nothing changes for anybody yet. Add the accounts that need the tools.", back: "Delete the group in Entra.", diff: [`POST /v1.0/groups   ${AppAccess.TOOLS_GROUP} (security, assigned membership)`], ops: [{ kind: "group", app: { name: AppAccess.TOOLS_GROUP } }] };
+    else if (what.startsWith("add:")) {
+      const t = m.graphTools.find((x) => x.appId === what.slice(4)); if (!t) return;
+      aa.confirm = { kind: "instantiate", title: `＋ Add ${t.name} to this tenant`, word: "", scopes: AppAccess.SCOPES.notes, verb: "adding", impact: "Creates the service principal, without any consent or assignment. Until it is restricted, any user can sign in to it, as they can today.", back: "Delete the enterprise app in Entra.", diff: [`POST /v1.0/servicePrincipals   { appId: ${t.appId} }`], ops: [{ kind: "instantiate", app: { appId: t.appId, name: t.name } }] };
+    } else {
+      const plan = AppAccess.graphToolsPlan(m); if (!plan.can) return;
+      const names = plan.groups.map((g) => g.displayName).join(" and ");
+      const c = aaPlan("restrict", plan.apps, { group: plan.groups[0] });
+      c.ops.forEach((op) => { op.groupIds = plan.groups.map((g) => g.id); });
+      c.title = `👥 Restrict both Graph tools to ${names}`;
+      c.impact = `Takes effect at once; there is no report-only. Everyone who is not a direct member of ${names} is refused at sign-in (AADSTS50105), partners included. Assigning a group needs Entra ID P1. ${plan.warnings.join(" ")}`;
+      c.diff = plan.apps.map((a) => `${a.name}   + assignment ${names} (first) · appRoleAssignmentRequired ${a.assignmentRequired} → true · last sign-in: ${a.lastDays == null ? "none on record or not read" : `${a.lastDays} days ago`}`);
+      aa.confirm = c;
+    }
+    aa.armed = ""; renderAa();
   }
   function aaListHtml() {
     const rows = aaFiltered(), m = aa.model;
@@ -31929,7 +31958,7 @@ This is a directory write. Nothing else changes.`)) return;
   }
   function aaConfirmHtml() {
     const c = aa.confirm;
-    const needs = `${c.scopes.join(", ")} — and the signed-in account needs Cloud Application Administrator or Application Administrator.`;
+    const needs = c.needs || `${c.scopes.join(", ")} — and the signed-in account needs Cloud Application Administrator or Application Administrator.`;
     return `<div class="list-card aa-card aa-confirm"><h3>${esc(c.title)}</h3><p class="mini muted">${c.kind === "approve" ? "Nothing about the app changes." : "Read again just before each write and read back after it — the run ledger shows every outcome."}</p><pre class="aa-diff">${c.diff.map(esc).join("\n")}</pre><div class="aa-facts"><div class="aa-f warn"><b>Impact</b>${esc(c.impact)}</div><div class="aa-f ok"><b>Way back</b>${esc(c.back)}</div><div class="aa-f"><b>Needs</b>${esc(needs)}</div></div>${c.word ? `<label class="mini" style="display:flex;gap:8px;align-items:center;margin-top:10px">Type <b>${c.word}</b> to go on <input id="aaConfirm" class="txt" autocomplete="off" value="${esc(aa.armed)}" style="width:150px"></label>` : ""}<div class="aa-filters" style="margin-top:10px"><button class="btn" data-aacancel>Cancel</button><button class="btn primary" data-aarun${c.word && aa.armed.trim() !== c.word ? " disabled" : ""}>${esc(c.title.replace(/^\S+\s/, ""))} <span class="tag block">writes</span></button></div></div>`;
   }
   async function aaRun() {
@@ -32004,6 +32033,7 @@ This is a directory write. Nothing else changes.`)) return;
     if ((el = pick("[data-aaclear]"))) { aa.sel.clear(); renderAa(); return; }
     if ((el = pick("[data-aaaudit]"))) { e.preventDefault(); aaAudit(); return; }
     if ((el = pick("[data-aacustomoff]"))) { e.preventDefault(); aa.custom = null; aa.model = aaAnalyze(); renderAa(); return; }
+    if ((el = pick("[data-aatools]"))) { aaToolsStart(el.dataset.aatools); return; }
     if ((el = pick("[data-aacancel]"))) { aa.confirm = null; renderAa(); return; }
     if ((el = pick("[data-aarun]"))) { aaRun(); return; }
     if ((el = pick("[data-aago]"))) { const apps = aa.model.apps.filter((a) => aa.sel.has(a.id)); aaStart(el.dataset.aago, apps); return; }

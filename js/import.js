@@ -1362,7 +1362,7 @@ const Importer = (() => {
         } catch (e) {
           maps.missingApps.add(appId);
           log.warnings.push(`${appLabel(appId)} has no service principal in this tenant and could not be created (${e.message}). `
-            + `A policy that includes or excludes it is rejected by Graph with a bare 400, so it is imported without that app reference instead — see the change report.`);
+            + `A policy that includes or excludes it is rejected by Graph with a bare 400, so that policy is not created. Add the app to the tenant and import again: only what is missing is created.`);
         }
       }
     }

@@ -182,6 +182,23 @@ const PROMOTE = {
 
   items: [
     {
+      n: 425,
+      ws: "entra",
+      title: "🔑 App access review: restrict Graph Command Line Tools and Graph Explorer",
+      tools: ["App access review"],
+      builds: [34715],
+      risk: "medium",
+      what: "js/appaccess.js: the two Graph tools are rows without any grant, graphToolsPlan, write kinds instantiate and group, restrict takes several groups. js/app.js: Graph tools card. js/groupTemplates.js: CAB-SEC-U-GraphTools. js/import.js: warning text.",
+      why: "Who may use the two Graph tools, without depending on Conditional Access. Medium: restricting takes effect at once and refuses everyone outside the groups.",
+      test: [
+        "App access review on a test tenant: the Graph tools card shows both apps. Add Graph Explorer if it is missing.",
+        "Create CAB-SEC-U-GraphTools, add one test account, refresh. Grant admin consent on both apps for what that account needs.",
+        "Note the sign-in logs of both apps first. Then Restrict both, type RESTRICT: Decisions shows both restricted.",
+        "An account outside the group gets AADSTS50105 in Connect-MgGraph and Graph Explorer; the member signs in without Need admin approval.",
+        "node --test tools/appaccess.test.cjs passes.",
+      ],
+    },
+    {
       n: 423,
       ws: "ca",
       title: "🏗 Policy builder: device filter on/off, and switching a condition off is saved",
