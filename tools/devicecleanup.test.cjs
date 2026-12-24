@@ -24,6 +24,7 @@ function fakeIO(devices, opts) {
   const o = opts || {}, calls = [];
   const find = (url) => devices.find((d) => url.includes(`/devices/${d.id}`));
   return { calls,
+    pause: async () => {},
     read: async (url) => { calls.push(["read", url]); if (o.wake && url.includes(o.wake) && url.includes("approximateLast")) { const d = find(url); return Object.assign({}, d, { approximateLastSignInDateTime: ago(1) }); } const d = find(url); return d ? Object.assign({}, d) : null; },
     patch: async (url, body) => { calls.push(["patch", url, body]); if (o.forbid) throw new Error("Graph request failed (403): Insufficient privileges"); if (!o.noop) Object.assign(find(url), body); },
     del: async (url) => { calls.push(["del", url]); const i = devices.indexOf(find(url)); if (!o.sticky) devices.splice(i, 1); },
@@ -62,6 +63,19 @@ test("apply: re-enable has no wake-up check; a read-back that disagrees fails; a
   const L = { stopped: true, start() {}, done() {}, skip() {}, fail() {} };
   r = await D.apply([{ kind: "disable", d: { id: "s" } }], { io: fakeIO([dev("s", 45, true)]), now: NOW, ledger: L });
   assert.deepStrictEqual([r[0].outcome, r[0].detail], ["skipped", "stopped"]);
+});
+
+test("apply: a read-back that is behind the write is read again, not reported as failed", async () => {
+  for (const [kind, d] of [["disable", dev("s", 45, true)], ["enable", dev("s", 40, false)], ["delete", dev("s", 120, false)]]) {
+    const io = fakeIO([d]), read = io.read, waits = [];
+    let old = null, left = 0;
+    for (const verb of ["patch", "del"]) { const write = io[verb]; io[verb] = async (url, body) => { old = await read(url); left = 2; return write(url, body); }; }
+    io.read = async (url) => (left > 0 ? (left--, Object.assign({}, old)) : read(url));
+    io.pause = async (ms) => { waits.push(ms); };
+    const [r] = await D.apply([{ kind, d: { id: "s" } }], { io, now: NOW });
+    assert.strictEqual(r.outcome, `${kind}d`);
+    assert.strictEqual(waits.length, 2);
+  }
 });
 
 test("markdown: summary, actions with outcomes, BitLocker warning, unknowns", () => {

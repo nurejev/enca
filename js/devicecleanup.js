@@ -95,6 +95,18 @@ const DeviceCleanup = (() => {
   // ops: [{ kind: "disable"|"delete"|"enable", d, days }]
   // opts.ledger: ENCA's RunLedger (or nothing) — one row per op, Stop honoured
   // between rows; what goes in `results` is what the row says.
+  // Graph can answer a read right after a write from a replica that does not have
+  // it yet: read again with a growing pause (about 15 s in all), then judge.
+  const CONFIRM_WAITS = [500, 1000, 2000, 4000, 8000];
+  async function readBack(io, url, ok) {
+    const pause = io.pause || ((ms) => new Promise((r) => setTimeout(r, ms)));
+    let back = await io.read(url);
+    for (let n = 0; n < CONFIRM_WAITS.length && !ok(back); n++) {
+      await pause(CONFIRM_WAITS[n]);
+      back = await io.read(url);
+    }
+    return back;
+  }
   async function apply(ops, opts) {
     const o = opts || {}, io = o.io || graphIO();
     const now = o.now || Date.now();
@@ -122,7 +134,7 @@ const DeviceCleanup = (() => {
           if (fresh.accountEnabled !== false) { out(i, { op, outcome: "skipped", detail: "already enabled" }); continue; }
           if (L) L.start(i, "re-enabling…");
           await io.patch(url, { accountEnabled: true });
-          const back = await io.read(`${url}?$select=accountEnabled`);
+          const back = await readBack(io, `${url}?$select=accountEnabled`, (b) => !!b && b.accountEnabled === true);
           if (!back || back.accountEnabled !== true) throw new Error("the write went through but the read-back does not say enabled — check the portal");
           out(i, { op, outcome: "enabled", detail: "verified by read-back" });
           continue;
@@ -137,7 +149,7 @@ const DeviceCleanup = (() => {
           if (fresh.accountEnabled === false) { out(i, { op, outcome: "skipped", detail: "already disabled" }); continue; }
           if (L) L.start(i, "disabling…");
           await io.patch(url, { accountEnabled: false });
-          const back = await io.read(`${url}?$select=accountEnabled`);
+          const back = await readBack(io, `${url}?$select=accountEnabled`, (b) => !!b && b.accountEnabled === false);
           if (!back || back.accountEnabled !== false) throw new Error("the write went through but the read-back does not say disabled — check the portal");
           out(i, { op, outcome: "disabled", detail: "verified by read-back" });
         } else {
@@ -146,7 +158,7 @@ const DeviceCleanup = (() => {
           if (L) L.start(i, "deleting…");
           await io.del(url);
           let still = null;
-          try { still = await io.read(`${url}?$select=id`); } catch { still = null; }
+          try { still = await readBack(io, `${url}?$select=id`, (b) => !b); } catch { still = null; }
           if (still) throw new Error("the delete returned but the device still reads back — check the portal");
           out(i, { op, outcome: "deleted", detail: "verified — the directory no longer returns it" });
         }
